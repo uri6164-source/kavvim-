@@ -149,11 +149,12 @@ function combo(opts, val, free) {
   function close() { hits.hidden = true; q.setAttribute('aria-expanded', 'false'); }
   function set(v) { var was = cur; cur = v; q.value = label(v); close(); if (String(was) !== String(v) && box.onchange) box.onchange(); }
   function open(typed) {
+    if (box.mute && box.mute()) { close(); return; }
     var m = match(opts.filter(function (o) { return o[0] !== ''; }), typed || '', function (o) { return o[1]; }), top = !typed && empty ? [empty] : [];
     hits.replaceChildren(top.concat(m.slice(0, 8)).map(function (o) { return el('button', { type: 'button', tabindex: -1, 'class': String(o[0]) === String(cur) ? 'cur' : null, onclick: function () { set(o[0]); } }, o[1]); }), m.length > 8 ? el('p', { 'class': 'note more' }, 'ועוד ' + (m.length - 8) + '. להקליד כדי למצוא') : null, m.length || free ? null : el('p', { 'class': 'note more' }, 'אין סיווג כזה'));
     q.setAttribute('aria-expanded', 'true'); showHits(hits); if (free && !m.length) close();
   }
-  q.oninput = function (e) { if (free) cur = q.value; open(q.value); }; q.onfocus = function () { q.select(); open(); }; q.onclick = function () { if (hits.hidden) open(); };
+  q.oninput = function (e) { if (free) cur = q.value; open(q.value); }; q.onfocus = function () { q.select(); if (!free) open(); }; q.onclick = function () { if (hits.hidden && !free) open(); };
   q.onkeydown = function (e) { pickKeys(e, hits, open, close, !free && q.value.trim() && q.value !== label(cur)); if (e.key === 'Enter' && free && !hits.hidden) { e.preventDefault(); close(); } };
   hits.onmousedown = function (e) { e.preventDefault(); };
   // יציאה בלי בחירה: שדה ריק מנקה, ואחרת חוזר מה שהיה
@@ -421,8 +422,12 @@ async function edit(sec, r, after, pend, opts) {
   function add(k, label, cls) { f[k] = el('input', { value: o[k] || '' }); (cls === 'w' ? where : grid).push(field(label, f[k], cls === 'w' ? null : cls)); }
   if (sec === 'resident') { add('first_name', 'שם', 's3'); add('wife_name', 'שם האישה', 's3'); }
   if (sec === 'business') { add('contact_name', 'איש קשר'); }
-    f.street = el('input', { value: o.street || o.address_text || '', list: 'dlStreets', autocomplete: 'off' }); f.house = el('input', { value: o.street ? (o.house || '') : '' });
-  where.push(field('רחוב או כתובת', f.street, 's4'), field('בית', f.house, 's2')); f.city = el('input', { value: o.city || '', placeholder: 'מודיעין עילית' }); where.push(field('עיר', f.city)); if (sec !== 'resident') add('description', sec === 'business' ? 'טקסט במדריך, אחרי השם' : sec === 'gemach' ? 'פרטים' : 'תיאור', 'w');
+    var cut = o.street ? null : (o.address_text || '').match(/^([^,\d]+?)\s+(\d+[^\s,]*)$/);
+  // הרשימה רק מציעה רחובות. אפשר לרשום כל רחוב, ובעיר אחרת היא לא מציעה כלום
+  f.street = combo(S.streets.map(function (s) { return [s.name, s.name]; }), o.street || (cut ? cut[1] : o.address_text) || '', true); f.street.onchange = function () { dirty = true; };
+  f.house = el('input', { value: o.street ? (o.house || '') : cut ? cut[2] : '' });
+  function otherCity() { var c = f.city.value.trim(); return c && !/^מו?דיעין[ -]עי?לית$/.test(c) ? c : ''; } f.street.mute = otherCity;
+  where.push(field('רחוב או כתובת', f.street, 's4'), field('בית', f.house, 's2')); f.city = el('input', { value: o.city || '', placeholder: 'רק אם זה לא במודיעין עילית' }); where.push(field('עיר', f.city)); if (sec !== 'resident') add('description', sec === 'business' ? 'טקסט במדריך, אחרי השם' : sec === 'gemach' ? 'פרטים' : 'תיאור', 'w');
   f.in_guide = el('input', { type: 'checkbox', checked: o.in_guide !== false });
   f.notes = el('textarea', { rows: 1, 'aria-label': 'הערות פנימיות', value: o.notes || '' }); f.publish = el('input', { type: 'checkbox', checked: o.publish !== false });
   var phones = el('div'), cats = el('div');
@@ -535,9 +540,9 @@ async function edit(sec, r, after, pend, opts) {
         // השתנתה רק המודעה: לא נוגעים בפרטי העסק
         if (!dirty && adDrafts().length) { if (!await ask('לשמור את השינויים?', [el('b', {}, o.name), adList()], 'שמירה')) return; await saveAds(); S.touched = null; shut(); say('נשמר'); if (after) await after(); return; }
         var ph = [].map.call(phones.children, function (w) { var n = w.querySelector('input').value.trim(); if (!n) return null; var p = phone(n); if (p.bad) throw new Error('מספר לא תקין: ' + n); return { n: p.n, k: w.querySelector('select').value, p: w.querySelector('.pub').checked, w: w.querySelector('.wa').checked }; }).filter(Boolean);
-        var typed = f.street.value.trim(), st = typed ? street(typed) : null, full = typed && !f.house.value.trim() && !(st && st.sure) ? address(typed) : null;
+        var away = otherCity(), typed = f.street.value.trim(), st = typed && !away ? street(typed) : null, full = typed && !away && !f.house.value.trim() && !(st && st.sure) ? address(typed) : null;
         if (full && full.street_id && !full.notes.length) { st = { id: full.street_id, sure: true }; f.house.value = full.house; }
-        var p = { name: f.name.value, street_id: st && st.sure ? st.id : null, house: f.house.value, publish: f.publish.checked, in_guide: f.in_guide.checked, city: /^מודיעין[ -]עילית$/.test(f.city.value.trim()) ? '' : f.city.value, notes: f.notes.value, phones: ph,
+        var p = { name: f.name.value, street_id: st && st.sure ? st.id : null, house: f.house.value, publish: f.publish.checked, in_guide: f.in_guide.checked, city: away, notes: f.notes.value, phones: ph,
           address_text: typed && !(st && st.sure) ? (typed + ' ' + f.house.value).trim() : '', categories: chosen,
           emails: [].map.call(mails.children, function (w) { return { a: w.querySelector('input').value.trim(), p: w.querySelector('[type=checkbox]').checked }; }).filter(function (m) { return m.a; }) };
         if (!p.street_id) p.house = '';
@@ -552,7 +557,7 @@ async function edit(sec, r, after, pend, opts) {
         // אישור לפני כל שמירה, ובתוכו אזהרה אם מספר חדש כבר רשום במקום אחר, בכל הרשימות
         var had = (r && r.id ? r.phones : []).map(function (z) { return z.n; }), fresh = ph.map(function (z) { return z.n; }).filter(function (n) { return had.indexOf(n) < 0; });
         var own = fresh.length ? await rpc('phone_owners', { p_numbers: fresh, p_section: sec, p_id: isNew ? null : r.id }) : [];
-        if (!await ask(isNew ? 'להוסיף ולשמור?' : 'לשמור את השינויים?', [el('b', {}, [p.name, p.first_name].filter(Boolean).join(' ')), el('span', { style: 'display:block' }, ph.map(function (z) { return fmt(z.n); }).join(', ')), chosen.length ? el('span', { style: 'display:block' }, chosen.join(', ')) : null, adList(),
+        if (!await ask(isNew ? 'להוסיף ולשמור?' : 'לשמור את השינויים?', [el('b', {}, [p.name, p.first_name].filter(Boolean).join(' ')), el('span', { style: 'display:block' }, ph.map(function (z) { return fmt(z.n); }).join(', ')), typed ? el('span', { style: 'display:block' }, [(typed + ' ' + f.house.value).trim(), away].filter(Boolean).join(', ')) : null, chosen.length ? el('span', { style: 'display:block' }, chosen.join(', ')) : null, adList(),
           own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', { style: 'margin-top:5px' }, kt(z.section), [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
         if (SITE.length) { p.site = Object.assign({}, o.site); SITE.forEach(function (x) { p.site[x[0]] = sf[x[0]].value.trim() || null; }); }
         if (!confBox.hidden) p.confirmed = conf.checked;
