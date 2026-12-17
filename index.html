@@ -22,14 +22,14 @@ body.in nav button{color:#fff;text-align:right;border:0;border-inline-start:5px 
 .gd{columns:280px;column-gap:28px;font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);padding:16px}.gd p{margin:0;break-inside:avoid}.gd .h{color:var(--red);font-weight:700;font-size:18px;margin:8px 0 4px;break-after:avoid}.gd .r{display:flex;align-items:end}.gd .r i{flex:1;border-bottom:1px dotted #777;margin:0 4px 4px;min-width:14px}.gd .r b.num{flex:none}
 h1{font-size:24px;margin:0 0 16px}h2{font-size:18px;margin:24px 0 8px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:16px}.bar .grow{flex:1;min-width:220px}
-.box{background:#fff;border:1px solid var(--line);border-radius:2px;padding:16px;margin-bottom:16px}
-button,.file{font:inherit;background:var(--main);color:#fff;border:1px solid var(--main);border-radius:2px;padding:8px 16px;cursor:pointer}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+button,.file{font:inherit;background:var(--main);color:#fff;border:1px solid var(--main);border-radius:8px;padding:8px 16px;cursor:pointer}
 button.sec{background:#fff;color:var(--main)}button.red{background:#fff;color:var(--bad);border-color:var(--bad)}
 button.link{background:none;border:0;color:var(--main);padding:4px;text-decoration:underline}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
 label{display:block;font-size:14px;font-weight:600}
-input,select,textarea{font:inherit;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #9c9c9c;border-radius:2px;background:#fff;color:var(--ink)}
+input,select,textarea{font:inherit;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #9c9c9c;border-radius:8px;background:#fff;color:var(--ink)}
 input[type=checkbox]{width:18px;height:18px;margin:0 0 0 8px;vertical-align:middle}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.wide{grid-column:1/-1}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}
@@ -38,29 +38,40 @@ tbody tr.go{cursor:pointer}tbody tr.go:hover{background:#f5f5f5}
 .num{direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block}
 .tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;background:var(--pale);color:var(--ink);margin-inline-end:4px}.tag.g{background:#e3f6e7;color:#237032}
 .tag.w{background:var(--warnbg);color:var(--warn)}.tag.b{background:var(--badbg);color:var(--bad)}
-.note{color:var(--soft);font-size:14px}.warnbox{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:2px;margin-bottom:12px}
+.note{color:var(--soft);font-size:14px}.warnbox{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:8px;margin-bottom:12px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.facts button{background:#fff;color:var(--ink);border-color:var(--line);text-align:right;padding:14px}
 .facts b{display:block;font-size:26px;line-height:1.2}
-dialog{border:0;border-radius:2px;padding:24px;width:min(760px,94vw);max-height:92vh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#000000a6}
+dialog{border:0;border-radius:14px;padding:24px;width:min(760px,94vw);max-height:92vh;overflow:auto;color:var(--ink)}dialog::backdrop{background:#000000a6}
 .row{display:flex;gap:8px;align-items:center;margin-top:8px}.row>*{width:auto}.row input:not([type=checkbox]){flex:1;min-width:0;margin:0}.row select{margin:0}
-.row{flex-wrap:wrap}.pick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:2px;margin-top:4px}.pick button{display:block;width:100%;text-align:right;background:#fff;color:var(--ink);border:0;border-radius:0;padding:6px 10px}.pick button:hover,.pick button:focus{background:var(--pale)}.chips .tag{font-size:15px;padding:3px 6px 3px 2px;margin-bottom:6px}.chips .tag button{padding:0 6px}code{direction:ltr;unicode-bidi:isolate;background:var(--bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.row{flex-wrap:wrap}.pick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:4px}.pick button{display:block;width:100%;text-align:right;background:#fff;color:var(--ink);border:0;border-radius:0;padding:6px 10px}.pick button:hover,.pick button:focus{background:var(--pale)}.chips .tag{font-size:15px;padding:3px 6px 3px 2px;margin-bottom:6px}.chips .tag button{padding:0 6px}code{direction:ltr;unicode-bidi:isolate;background:var(--bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
 .sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.sub button{background:#fff;color:var(--ink);border-color:var(--line)}.sub button[aria-pressed=true]{border-color:var(--main);color:var(--main);font-weight:700;box-shadow:inset 0 -3px var(--red)}
 .st{--c:#52606d;--b:#e9edf0}.st-ok{--c:#237032;--b:#e3f6e7}.st-fixed{--c:#7a5c00;--b:#fff1bf}.st-name{--c:#1864ab;--b:#dcecfc}.st-check{--c:#b0380a;--b:#ffe6d6}.st-bad{--c:#a32020;--b:#fbe0e0}
 .tag.st{background:var(--b);color:var(--c)}.box.st{border-inline-start:6px solid var(--c)}.sub.small button{font-size:14px;padding:4px 12px;background:var(--b);color:var(--c)}.sub.small button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:none;border-color:var(--c)}
 audio{display:block;width:100%;max-width:520px;margin-top:12px}
 .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.acts .end{margin-inline-start:auto}
-#toast{position:fixed;bottom:20px;right:20px;left:20px;max-width:560px;margin:auto;padding:14px 18px;border-radius:2px;background:var(--main);color:#fff;border-inline-start:5px solid var(--yellow);z-index:9;white-space:pre-wrap}#toast.bad{background:var(--bad)}
+#toast{position:fixed;bottom:20px;right:20px;left:20px;max-width:560px;margin:auto;padding:14px 18px;border-radius:8px;background:var(--main);color:#fff;border-inline-start:5px solid var(--yellow);z-index:9;white-space:pre-wrap}#toast.bad{background:var(--bad)}
 #login{max-width:440px;margin:48px auto;border-top:5px solid var(--red)}.brand{background:var(--main);margin:-16px -16px 20px;padding:18px;display:flex;justify-content:center;color:#fff;font-size:26px;font-weight:700}.brand img{height:52px}
 .ad{border:1px solid var(--line);border-inline-start:5px solid var(--main);padding:12px 14px;margin-bottom:8px}.ad.old{border-inline-start-color:var(--line)}.ad dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0}.ad dt{font-size:13px;color:var(--soft)}.ad dd{margin:0;font-weight:600}.ad .acts{margin-top:8px}#login label{margin-bottom:12px}
-dialog.big{width:min(1200px,97vw);max-height:96vh;padding:0;overflow:hidden}dialog.mid{width:min(860px,97vw)}
-.card{display:flex;flex-direction:column;max-height:96vh;outline:0}.card>header{background:var(--main);padding:4px 20px;gap:12px;flex-wrap:nowrap;border-bottom:4px solid var(--red)}.card>header h1{margin:0;font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card>header .x{margin-inline-start:auto;border:0;font-size:20px;line-height:1;padding:8px 12px}
-.card>.in{overflow-y:auto;min-height:0;background:var(--bg);padding:12px;display:grid;gap:12px;scrollbar-width:thin}.card>.warnbox{margin:0;border-radius:0}.card>.acts{margin:0;padding:8px 20px;border-top:1px solid var(--line);background:#fff;align-items:center}
-.pn{background:#fff;border:1px solid var(--line);padding:8px 16px 10px;min-width:0}.pn h2{margin:0 0 8px;font-size:16px;color:var(--red)}.pn h2+*{margin-top:0}.pn h3{font-size:14px;margin:12px 0 0}.cols{display:grid;gap:12px 24px}.cols>div{min-width:0}.fs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.fs>*{grid-column:span 6}.fs>.s3{grid-column:span 3}.fs>.s2{grid-column:span 2}.fs>.s1{grid-column:span 1}
-.card input:not([type=checkbox]),.card select,.card textarea{padding:6px 9px}.card .chk label{display:block;font-weight:400;margin-top:8px}.card .row{margin-top:6px;gap:6px}.card .row label{font-weight:400;font-size:13px;white-space:nowrap}.card .row input[type=checkbox]{margin-inline-end:4px;margin-inline-start:0;width:16px;height:16px}.card .row .link{text-decoration:none;font-size:15px;line-height:1;padding:6px 4px}.card .ph select{width:82px}.card .ph input:not([type=checkbox]){flex:1 1 112px}
-.cat{position:relative}.cat .pick{position:absolute;inset-inline:0;top:100%;z-index:5;background:#fff;max-height:none;box-shadow:0 8px 24px #0003}.adnow{display:flex;gap:16px;align-items:flex-start}.adnow>div:first-child{flex:1;min-width:0}.adnow dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px 16px;margin:4px 0}.adnow dt{font-size:13px;color:var(--soft)}.adnow dd{margin:0;font-weight:600}.adpic{flex:0 0 150px;height:150px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;background:var(--bg)}.adpic img{max-width:100%;max-height:100%}
-.ln{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding:6px 0}.ln>.t{flex:1;min-width:0;overflow-wrap:anywhere}.ln.off{color:var(--soft)}details.pn{padding:0}details.pn summary{cursor:pointer;padding:10px 16px;font-weight:600}details.pn>div{padding:0 16px 14px}.old summary{cursor:pointer;font-size:14px;margin-top:8px}
-@media(min-width:900px){.tall{min-height:440px}.c3{grid-template-columns:1.1fr 1.3fr 1fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}}@media(max-width:899px){.mainrow{display:grid;gap:12px}.adnow{flex-wrap:wrap}}
-.empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:2px}
+dialog.big{width:min(1220px,97vw);max-height:96vh;padding:0;overflow:hidden}dialog.mid{width:min(980px,97vw)}
+.card{display:flex;flex-direction:column;max-height:96vh;outline:0;border-top:4px solid var(--red)}.card>header{background:#fff;color:var(--ink);padding:14px 24px 12px;gap:16px;flex-wrap:nowrap;border-bottom:1px solid #e6e6e9}.card>header>div{min-width:0}.card>header h1{margin:0;font-size:23px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card>header p{margin:2px 0 0;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>header .x{margin-inline-start:auto;flex:none;border:0;width:38px;height:38px;padding:0;border-radius:50%;background:#f1f1f3;color:var(--ink);font-size:16px}.card>header .x:hover{background:#e4e4e7}
+.card>.in{overflow-y:auto;min-height:0;background:#f3f3f5;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;scrollbar-width:thin}.card>.warnbox{margin:0;border-radius:0}.card>.acts{margin:0;padding:10px 24px;border-top:1px solid #e6e6e9;background:#fff;align-items:center}.card>.acts button{min-width:92px}.card>.acts .end{border-color:transparent}.card>.acts .end:hover{background:var(--badbg)}
+.pn{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0000001a;padding:14px 18px 16px;min-width:0}.pn h2,.hd{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:16px;font-weight:700;min-height:28px}.hd h2{margin:0;min-height:0}.hd .end{margin-inline-start:auto}
+.card .plus{background:none;border:0;color:var(--ink);font-size:14px;font-weight:600;padding:3px 9px;border-radius:20px}.card .plus:hover{background:#f1f1f3}.card .link{text-underline-offset:3px;font-size:14px}.card .sec{padding:6px 14px;font-size:15px;border-color:#b9b9bf}.card .sec:hover{border-color:var(--ink)}
+.cols{display:grid;gap:18px 30px}.cols>div{min-width:0}.fs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px}.fs>*{grid-column:span 6}.fs>.s3{grid-column:span 3}.fs>.s2{grid-column:span 2}.fs>.s1{grid-column:span 1}
+.card label{font-size:13px;font-weight:400;color:var(--soft)}.card input:not([type=checkbox]),.card select,.card textarea{padding:7px 10px;border-color:#c4c4ca;border-radius:8px;font-size:15.5px;margin-top:3px}.card input:not([type=checkbox]):hover,.card select:hover,.card textarea:hover{border-color:#8a8a91}.card ::placeholder{color:#76767d}
+.card .row{margin:0 0 8px;gap:6px}.card .row input:not([type=checkbox]),.card .row select{margin:0}.card .ph select{width:80px;padding-inline:8px 4px}.card .ph input:not([type=checkbox]){flex:1 1 112px}.card .ic{background:none;border:0;color:var(--soft);width:28px;height:30px;padding:0;border-radius:50%;font-size:14px;text-decoration:none}.card .ic:hover{background:#f1f1f3;color:var(--ink)}
+.pill{position:relative;border:1px solid #c4c4ca;border-radius:20px;padding:4px 10px;white-space:nowrap;cursor:pointer;user-select:none}.pill input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.pill:has(:checked){background:#e3f6e7;border-color:#9fd3aa;color:#1d5f29;font-weight:600}.pill:has(:focus-visible){outline:3px solid #e0a100;outline-offset:1px}
+.card .chk label{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);margin-top:10px;cursor:pointer}.card .chk input{appearance:none;flex:none;width:36px;height:20px;border-radius:20px;background:#a5a5ad;margin:0;position:relative;cursor:pointer}.card .chk input::before{content:'';position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .12s}.card .chk input:checked{background:#237032}.card .chk input:checked::before{inset-inline-start:18px}
+.card .chips .tag{border-radius:20px;background:#efeff1;padding:3px 10px 3px 3px;font-size:14px}.card .chips .tag .link{text-decoration:none;font-size:12px;padding:2px 7px}.card .chips>.note{margin:0 0 6px}.cat{position:relative}.cat .pick{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:5;background:#fff;max-height:none;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0000002e;margin:0}
+.adnow{display:flex;gap:20px;align-items:stretch}.adnow>div:first-child{flex:1;min-width:0}.adnow+.adnow{border-top:1px solid #e6e6e9;margin-top:14px;padding-top:14px}.adnow h3{margin:0;font-size:20px;line-height:1.3}.mny{display:grid;grid-template-columns:repeat(3,1fr);background:#f7f7f8;border-radius:10px;margin:10px 0;padding:10px 14px 12px;gap:0 12px}.mny span{font-size:13px;color:var(--soft)}.mny b{display:block;font-size:19px;color:var(--ink)}.mny .meter{grid-column:1/-1;height:6px;border-radius:6px;margin:8px 0 0;overflow:hidden;background:#dedee2}
+.stp{display:flex;flex-wrap:wrap;gap:6px}.stp .tag{margin:0;padding:3px 11px;border-radius:20px;font-size:14px}.adpic{flex:0 0 150px;min-height:150px;max-height:200px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;background:#f3f3f5;overflow:hidden}.adpic img{max-width:100%;max-height:200px}
+.cmp{border:1px solid #c4c4ca;border-radius:10px;padding:4px 8px 8px}.cmp:focus-within{border-color:var(--ink)}.card .cmp textarea{border:0;outline:0;margin:0;padding:6px 4px;resize:vertical}.cmp .row{margin:0}.card .cmp .row input{flex:0 1 150px;font-size:14px;padding:5px 8px}.cmp .row button{margin-inline-start:auto}
+.ln{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid #ececef}.ln:first-child{border:0}.ln>.t{flex:1;min-width:0;overflow-wrap:anywhere}.ln.off{color:var(--soft)}.ln .tag{border-radius:20px}details.pn{padding:0}details.pn summary{cursor:pointer;padding:12px 18px;font-weight:600;border-radius:12px}details.pn>div{padding:0 18px 16px}.old summary{cursor:pointer;font-size:14px;margin-top:10px}
+.rel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}.rel h2{margin:0}.rel .go1{background:#efeff1;color:var(--ink);border:0;border-radius:20px;padding:5px 14px;font-size:14px}.rel .go1:hover{background:#e0e0e4}.rel .go1 small{color:var(--soft);font-size:13px}.rel>.end{margin-inline-start:auto;font-size:14px;color:var(--soft)}.rel button{margin:0}
+.msg h1{margin:0}.msg>.acts{position:sticky;bottom:-24px;background:#fff;margin:16px -24px -24px;padding:12px 24px;border-top:1px solid #e6e6e9}.fs .s2 input::placeholder{font-size:13px}.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+@media(min-width:900px){.tall{min-height:450px}.c3{grid-template-columns:1fr 1.32fr .92fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}dialog.wide2{width:min(1060px,96vw)}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
+.empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
 </style>
 </head>
@@ -145,7 +156,7 @@ var shutDlg = null;
 function outside(e) { var r = $('dlg').getBoundingClientRect(); return e.target === $('dlg') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }
 (function () { var d = $('dlg'), began = false; d.addEventListener('mousedown', function (e) { began = outside(e); }); d.addEventListener('click', function (e) { if (began && outside(e) && shutDlg) shutDlg(); began = false; }); })();
 function openDlg(content, isDirty) {
-  var d = $('dlg'), big = content.classList.contains('card'); d.className = big ? 'big' + (content.classList.contains('slim') ? ' mid' : '') : ''; d.replaceChildren(content);
+  var d = $('dlg'), big = content.classList.contains('card'); d.className = content.classList.contains('msg') ? 'wide2' : big ? 'big' + (content.classList.contains('slim') ? ' mid' : '') : ''; d.replaceChildren(content);
   shutDlg = async function () { if (!isDirty || !isDirty() || await ask('לסגור בלי לשמור?', 'השינויים שעשית בכרטיס יאבדו.', 'לסגור בלי לשמור', true)) d.close(); };
   d.oncancel = function (e) { e.preventDefault(); shutDlg(); };
   if (!d.open) d.showModal(); d.scrollTop = 0;
@@ -362,12 +373,12 @@ async function edit(sec, r, after, pend) {
   f.street = el('input', { value: o.street || o.address_text || '', list: 'dlStreets', autocomplete: 'off' }); f.house = el('input', { value: o.street ? (o.house || '') : '' });
   grid.push(field('רחוב או כתובת', f.street, 's3'), field('בית', f.house, 's1')); f.city = el('input', { value: o.city || '', placeholder: 'מודיעין עילית' }); grid.push(field('עיר', f.city, 's2'));
   f.in_guide = el('input', { type: 'checkbox', checked: o.in_guide !== false });
-  f.notes = el('textarea', { rows: 1, value: o.notes || '' }); f.publish = el('input', { type: 'checkbox', checked: o.publish !== false });
+  f.notes = el('textarea', { rows: 1, 'aria-label': 'הערות פנימיות', value: o.notes || '' }); f.publish = el('input', { type: 'checkbox', checked: o.publish !== false });
   var phones = el('div'), cats = el('div');
   function phoneRow(p) {
     var row = el('div', { 'class': 'row ph' }, el('input', { value: p ? fmt(p.n) : '', dir: 'ltr', inputmode: 'tel', 'aria-label': 'מספר' }), select(Object.keys(KIND).filter(function (k) { return sec === 'business' || sec === 'institution' || k === 'phone' || k === 'mobile' || (p && p.k === k); }).map(function (k) { return [k, KIND[k]]; }), p ? p.k : 'phone', { 'aria-label': 'סוג' }),
-      el('label', {}, el('input', { type: 'checkbox', 'class': 'pub', checked: !p || p.p !== false }), 'לפרסום'), el('label', {}, el('input', { type: 'checkbox', 'class': 'wa', checked: p && p.w }), 'וואטסאפ'),
-      el('button', { type: 'button', 'class': 'link', 'aria-label': 'בדיקה בוואטסאפ', title: 'פותח שיחה בוואטסאפ עם המספר. אם אין לו וואטסאפ, תופיע שם הודעה', onclick: function () { var n = phone(row.querySelector('input').value); if (n.bad || n.n[0] !== '0') { say('קודם לרשום מספר תקין', true); return; } window.open('https://wa.me/972' + n.n.slice(1), '_blank', 'noopener'); } }, '↗'), el('button', { type: 'button', 'class': 'link', title: 'הסרת המספר', 'aria-label': 'הסרת המספר', onclick: function () { row.remove(); dirty = true; } }, '✕'));
+      el('label', { 'class': 'pill' }, el('input', { type: 'checkbox', 'class': 'pub', checked: !p || p.p !== false }), 'לפרסום'), el('label', { 'class': 'pill' }, el('input', { type: 'checkbox', 'class': 'wa', checked: p && p.w }), 'וואטסאפ'),
+      el('button', { type: 'button', 'class': 'ic', 'aria-label': 'בדיקה בוואטסאפ', title: 'פותח שיחה בוואטסאפ עם המספר. אם אין לו וואטסאפ, תופיע שם הודעה', onclick: function () { var n = phone(row.querySelector('input').value); if (n.bad || n.n[0] !== '0') { say('קודם לרשום מספר תקין', true); return; } window.open('https://wa.me/972' + n.n.slice(1), '_blank', 'noopener'); } }, '↗'), el('button', { type: 'button', 'class': 'ic', title: 'הסרת המספר', 'aria-label': 'הסרת המספר', onclick: function () { row.remove(); dirty = true; } }, '✕'));
     phones.append(row); return row;
   }
   // סיווג נבחר רק מתוך הרשימה. סיווג חדש מוסיפים בלשונית "סיווגים"
@@ -385,7 +396,7 @@ async function edit(sec, r, after, pend) {
   // מיילים: בעסקים ובמוסדות ברירת המחדל היא לפרסום, ובתושבים ובגמ"חים לא
   var mails = el('div'), pubMail = sec === 'business' || sec === 'institution';
   function mailRow(m) {
-    var row = el('div', { 'class': 'row' }, el('input', { type: 'email', dir: 'ltr', value: m ? m.a : '', 'aria-label': 'מייל' }), el('label', {}, el('input', { type: 'checkbox', checked: m ? m.p : pubMail }), 'לפרסום'), el('button', { type: 'button', 'class': 'link', title: 'הסרת המייל', 'aria-label': 'הסרת המייל', onclick: function () { row.remove(); dirty = true; } }, '✕'));
+    var row = el('div', { 'class': 'row' }, el('input', { type: 'email', dir: 'ltr', placeholder: 'מייל', value: m ? m.a : '', 'aria-label': 'מייל' }), el('label', { 'class': 'pill' }, el('input', { type: 'checkbox', checked: m ? m.p : pubMail }), 'לפרסום'), el('button', { type: 'button', 'class': 'ic', title: 'הסרת המייל', 'aria-label': 'הסרת המייל', onclick: function () { row.remove(); dirty = true; } }, '✕'));
     mails.append(row); return row;
   }
   (o.emails && o.emails.length ? o.emails : [null]).forEach(mailRow);
@@ -395,8 +406,8 @@ async function edit(sec, r, after, pend) {
   if (!isNew && !pend && r.phones.length) run(null, async function () {
     var nums = r.phones.map(function (z) { return z.n; }), rel = await rpc('phone_owners', { p_numbers: nums, p_section: sec, p_id: r.id });
     function guard(fn) { return function () { if (dirty) { say('יש שינויים שלא נשמרו. קודם לשמור אותם.', true); return; } fn(); }; }
-    relBox.hidden = false; relBox.replaceChildren(el('h2', {}, 'רשום גם על אותו טלפון'), rel.length ? el('div', {}, rel.map(function (z) { return el('div', {}, el('span', { 'class': 'tag' }, SEC[z.section].one), el('button', { type: 'button', 'class': 'link', onclick: guard(function () { edit(z.section, z, after); }) }, [z.name, people(z)].filter(Boolean).join(' ')), ' ' + addr(z), z.categories.length ? ' (' + z.categories.join(', ') + ')' : ''); })) : null,
-      el('div', { 'class': rel.length ? 'note' : '' }, 'להוסיף לאותו אדם: ', Object.keys(SEC).filter(function (k) { return k !== sec || k === 'gemach' || k === 'business'; }).map(function (k) { return el('button', { type: 'button', 'class': 'link', onclick: guard(function () { edit(k, { name: k === 'business' || k === 'institution' ? '' : sec === 'resident' || sec === 'gemach' ? r.name : '', street: r.street, house: r.house, address_text: r.address_text, city: r.city, phones: r.phones.map(function (z) { return { n: z.n, k: z.k, p: z.p, w: z.w }; }), emails: r.emails || [], categories: [], publish: true }, after); }) }, SEC[k].one); })));
+    relBox.hidden = false; relBox.replaceChildren(el('h2', {}, rel.length ? 'רשום גם על אותו טלפון' : 'אין עוד רשומות על אותו טלפון'), el('span', { style: 'display:contents' }, rel.map(function (z) { return el('button', { type: 'button', 'class': 'go1', title: addr(z), onclick: guard(function () { edit(z.section, z, after); }) }, el('small', {}, SEC[z.section].one + ' '), [z.name, people(z)].filter(Boolean).join(' ')); })),
+      el('div', { 'class': 'end' }, 'להוסיף לאותו אדם: ', Object.keys(SEC).filter(function (k) { return k !== sec || k === 'gemach' || k === 'business'; }).map(function (k) { return el('button', { type: 'button', 'class': 'plus', onclick: guard(function () { edit(k, { name: k === 'business' || k === 'institution' ? '' : sec === 'resident' || sec === 'gemach' ? r.name : '', street: r.street, house: r.house, address_text: r.address_text, city: r.city, phones: r.phones.map(function (z) { return { n: z.n, k: z.k, p: z.p, w: z.w }; }), emails: r.emails || [], categories: [], publish: true }, after); }) }, '+ ' + SEC[k].one); })));
   });
   // פרטים שמשמשים רק את האתר. נשמרים כמו שהם כתובים
   var SITE = sec === 'business' ? [['website', 'אתר אינטרנט'], ['tier', 'דרגה'], ['featured', 'נבחר'], ['recs', 'המלצות'], ['logo', 'לוגו']] : sec === 'institution' ? [['website', 'אתר אינטרנט'], ['featured', 'נבחר'], ['recs', 'המלצות']] : [], sf = {}, more = SITE.filter(function (x) { return x[0] !== 'website'; });
@@ -415,10 +426,12 @@ async function edit(sec, r, after, pend) {
     var now = list.filter(function (a) { return a.is_open; }), old = list.filter(function (a) { return !a.is_open; });
     adsBox.replaceChildren(el('h2', {}, 'פרסום' + (open ? ' במהדורה ' + open.name : '')), now.length ? null : el('p', { 'class': 'note' }, open ? 'אין מודעה במהדורה הזאת.' : 'אין כרגע מהדורה פתוחה.'),
       el('div', {}, now.map(function (a) {
-        var dl = el('dl', {}, [['גודל', a.size], ['מודפס בסיווג', a.category || 'חסר'], ['מקור המודעה', a.graphics || '-']].concat(a.price == null ? [] : [['מחיר', money(a.price)], ['שולם', money(a.paid)], ['יתרה', money(a.balance)]], [['מודעה', a.is_ready ? el('span', { 'class': 'tag g' }, 'מוכנה') : el('span', { 'class': 'tag w' }, 'לא מוכנה')], ['אישור לקוח', apprTag(a)], ['תשלום', payTag(a)]].filter(function (x) { return x[1]; })).map(function (x) { return el('div', {}, el('dt', {}, x[0]), el('dd', {}, x[1])); }));
-        return el('div', { 'class': 'adnow' }, el('div', {}, dl, a.notes ? el('p', { 'class': 'note', style: 'white-space:pre-wrap' }, a.notes) : null, el('div', { 'class': 'acts', style: 'margin-top:8px' }, editBtn(a, 'sec', 'עריכה, תשלום ותמונה'))),
+        var paid = a.price == null ? null : Number(a.price) ? Math.max(0, Math.min(100, a.paid / a.price * 100)) : 100;
+        return el('div', { 'class': 'adnow' }, el('div', {}, el('div', { 'class': 'hd', style: 'margin:0' }, el('h3', {}, a.size), el('span', { 'class': 'end' }, editBtn(a, 'sec', 'עריכה, תשלום ותמונה'))), el('div', { 'class': 'note' }, [a.category ? 'מודפס בסיווג ' + a.category : 'חסר סיווג להדפסה', a.graphics].filter(Boolean).join('  ·  ')),
+          paid === null ? null : el('div', { 'class': 'mny' }, [['מחיר', a.price], ['שולם', a.paid], ['יתרה', a.balance]].map(function (x) { return el('span', {}, x[0], el('b', {}, money(x[1]))); }), el('div', { 'class': 'meter' }, el('i', { style: 'width:' + paid + '%' }))),
+          el('div', { 'class': 'stp' }, payTag(a), a.is_ready ? el('span', { 'class': 'tag g' }, 'המודעה מוכנה') : el('span', { 'class': 'tag w' }, 'המודעה לא מוכנה'), a.approval === 'none' || !a.approval ? el('span', { 'class': 'tag' }, 'לא נשלחה לאישור') : apprTag(a)), a.notes ? el('p', { 'class': 'note', style: 'white-space:pre-wrap;margin:8px 0 0' }, a.notes) : null),
           a.image_path ? el('a', { 'class': 'adpic', href: BASE + '/storage/v1/object/public/ads/' + a.image_path, target: '_blank', rel: 'noopener', title: 'להגדלה' }, el('img', { src: BASE + '/storage/v1/object/public/ads/' + a.image_path, alt: 'המודעה' })) : el('div', { 'class': 'adpic' }, 'אין תמונה'));
-      })), boss() && open ? el('button', { type: 'button', 'class': now.length ? 'link' : 'sec', onclick: guard(function () { adCard(open, null, changed, { id: r.id, name: r.name, categories: r.categories }, reopen); }) }, now.length ? 'הוספת מודעה נוספת' : 'הוספת מודעה') : null,
+      })), boss() && open ? el('button', { type: 'button', 'class': now.length ? 'plus' : 'sec', style: now.length ? 'margin-top:8px' : null, onclick: guard(function () { adCard(open, null, changed, { id: r.id, name: r.name, categories: r.categories }, reopen); }) }, now.length ? '+ מודעה נוספת' : 'הוספת מודעה') : null,
       old.length ? el('details', { 'class': 'old' }, el('summary', {}, 'מהדורות קודמות (' + old.length + ')'), old.map(function (a) { return el('div', { 'class': 'ln' }, el('span', { 'class': 't' }, 'מהדורה ' + a.edition + ', ' + a.size + (a.price == null ? '' : ', ' + money(a.price)) + ' ', payTag(a)), editBtn(a, 'link', 'פתיחה')); })) : null);
   }
   // שיחות ותזכורות של העסק. נרשמות מיד, בנפרד משמירת הכרטיס
@@ -427,9 +440,9 @@ async function edit(sec, r, after, pend) {
   async function drawCalls() {
     var got = await Promise.all([api('/rest/v1/calls?select=*,businesses(name)&order=done.asc,id.desc&limit=5&business_id=eq.' + r.id), api('/rest/v1/staff?select=user_id,full_name').catch(function () { return []; })]), by = {}; got[1].forEach(function (x) { by[x.user_id] = x.full_name; });
     function open(c) { return function () { if (dirty || det.value.trim()) { say('יש פרטים שלא נשמרו. קודם לשמור אותם.', true); return; } callCard(c, reopen, null, reopen); }; }
-    callsBox.replaceChildren(el('h2', {}, 'שיחות ותזכורות'), det, el('div', { 'class': 'row' }, el('label', { style: 'display:flex;align-items:center;gap:6px;flex:1' }, 'להזכיר ב-', rem), el('button', { type: 'button', 'class': 'sec', onclick: function () { run(this, async function () {
+    callsBox.replaceChildren(el('h2', {}, 'שיחות ותזכורות'), el('div', { 'class': 'cmp' }, det, el('div', { 'class': 'row' }, el('label', { style: 'display:contents' }, 'להזכיר ב-', rem), el('button', { type: 'button', 'class': 'sec', onclick: function () { run(this, async function () {
       if (!det.value.trim()) throw new Error('חסרים פרטי השיחה'); await api('/rest/v1/calls', 'POST', { business_id: r.id, contact: null, phone: r.phones[0] ? r.phones[0].n : null, details: det.value.trim(), called_on: today(), remind_on: rem.value || null }); det.value = rem.value = ''; say('השיחה נרשמה'); await drawCalls();
-    }); } }, 'רישום')), el('div', { style: 'margin-top:8px' }, got[0].map(function (c) {
+    }); } }, 'רישום'))), el('div', { style: 'margin-top:6px' }, got[0].map(function (c) {
       var late = !c.done && c.remind_on && c.remind_on < today();
       return el('div', { 'class': 'ln' + (c.done ? ' off' : '') }, el('div', { 'class': 't' }, el('div', { 'class': 'note' }, [day(c.called_on), by[c.created_by]].filter(Boolean).join(', ') + ' ', c.remind_on && !c.done ? el('span', { 'class': 'tag ' + (late ? 'b' : 'w') }, 'תזכורת ' + day(c.remind_on)) : null), c.details), c.done ? el('span', { 'class': 'note' }, 'טופל') : el('button', { type: 'button', 'class': 'link', onclick: function () { run(this, async function () { await api('/rest/v1/calls?id=eq.' + c.id, 'PATCH', { done: true }); say('סומן כטופל'); await drawCalls(); }); } }, 'טופל'), el('button', { type: 'button', 'class': 'link', onclick: open(c) }, 'עריכה'));
     })), got[0].length ? null : el('p', { 'class': 'note' }, 'עוד לא תועדו שיחות.'));
@@ -445,7 +458,7 @@ async function edit(sec, r, after, pend) {
   if (hasAds && !isNew) { adsBox.append(el('p', { 'class': 'note' }, 'טוען…')); run(null, async function () { try { await drawAds(); } catch (x) { adsBox.replaceChildren(el('p', { 'class': 'note' }, 'המודעות לא נטענו: ' + x.message)); } }); }
   var save = el('button', { type: 'submit' }, pend ? 'אישור ושמירה' : 'שמירה'), err = el('div', { 'class': 'warnbox', role: 'alert', hidden: true });
   function shut() { d.close(); }
-  function extra() { return el('div', { 'class': 'chk' }, sec === 'business' ? confBox : null, el('label', {}, f.publish, 'לפרסום (אתר, מדריך וטלפון)'), el('label', {}, f.in_guide, 'להדפיס במדריך')); }
+  function extra() { return el('div', { 'class': 'chk' }, sec === 'business' ? confBox : null, el('label', {}, f.publish, 'לפרסום (אתר, מדריך וטלפון)'), el('label', {}, f.in_guide, 'להדפיס במדריך'), el('div', { style: 'margin-top:12px' }, el('div', { 'class': 'note', style: 'font-size:13px' }, 'הערות פנימיות'), f.notes)); }
   var form = el('form', { 'class': 'card' + (sec === 'resident' ? ' slim' : ''), tabindex: -1, oninput: function () { dirty = true; }, onsubmit: function (e) {
     e.preventDefault(); err.hidden = true; thenAd = !!(e.submitter && e.submitter.value === 'ad');
     run(save, async function () {
@@ -472,19 +485,19 @@ async function edit(sec, r, after, pend) {
       if (thenAd) { var open = (await api('/rest/v1/editions?select=id,name&status=eq.open'))[0], me = await record(sec, newId); if (!open) throw new Error('העסק נשמר. אין מהדורה פתוחה, ולכן אי אפשר להוסיף מודעה.');
         var again = async function () { await edit(sec, await record(sec, newId), after); }; adCard(open, null, async function () { if (after) await after(); await again(); }, me, again); }
     });
-  } }, el('header', {}, el('h1', {}, pend ? 'אישור עדכון: ' + SEC[sec].one : isNew ? 'הוספת ' + SEC[sec].one : SEC[sec].one + ': ' + [o.name, people(o)].filter(Boolean).join(' ')), el('button', { type: 'button', 'class': 'x', 'aria-label': 'סגירה', title: 'סגירה', onclick: function () { shutDlg(); } }, '✕')), err,
+  } }, el('header', {}, el('div', {}, el('h1', {}, pend ? 'אישור עדכון: ' + SEC[sec].one : isNew ? 'הוספת ' + SEC[sec].one : [o.name, people(o)].filter(Boolean).join(' ')), isNew || pend ? null : el('p', {}, [SEC[sec].one, o.phones[0] ? fmt(o.phones[0].n) : '', addr(o)].filter(Boolean).join('  ·  '))), el('button', { type: 'button', 'class': 'x', 'aria-label': 'סגירה', title: 'סגירה', onclick: function () { shutDlg(); } }, '✕')), err,
     el('div', { 'class': 'in' },
       o.import_note ? el('div', { 'class': 'warnbox', style: 'margin:0' }, 'לבדיקה מההעברה: ' + o.import_note + '. שמירה מסירה את הסימון.') : null,
       pend && pend.has_audio ? player(pend) : null,
       pend && pend.info ? el('div', { 'class': 'warnbox', style: 'margin:0;white-space:pre-wrap' }, pend.info) : null,
       el('div', { 'class': 'pn cols ' + (sec === 'resident' ? 'c2' : 'c3' + (hasAds && !isNew ? '' : ' tall')) },
-        el('div', {}, el('h2', {}, 'פרטים'), el('div', { 'class': 'fs' }, grid, field('הערות פנימיות', f.notes)), sec === 'resident' ? extra() : null),
-        el('div', {}, el('h2', {}, 'טלפונים ומיילים'), phones, el('button', { type: 'button', 'class': 'link', onclick: function () { phoneRow().querySelector('input').focus(); } }, 'הוספת טלפון'), mails, el('button', { type: 'button', 'class': 'link', onclick: function () { mailRow().querySelector('input').focus(); } }, 'הוספת מייל'), sf.website ? field('אתר אינטרנט', sf.website) : null),
+        el('div', {}, el('h2', {}, 'פרטים'), el('div', { 'class': 'fs' }, grid), sec === 'resident' ? extra() : null),
+        el('div', {}, el('div', { 'class': 'hd' }, el('h2', {}, 'טלפונים ומיילים'), el('button', { type: 'button', 'class': 'plus end', 'aria-label': 'הוספת טלפון', onclick: function () { phoneRow().querySelector('input').focus(); } }, '+ טלפון'), el('button', { type: 'button', 'class': 'plus', 'aria-label': 'הוספת מייל', onclick: function () { mailRow().querySelector('input').focus(); } }, '+ מייל')), phones, mails, sf.website ? field('אתר אינטרנט', sf.website) : null),
         sec === 'resident' ? null : el('div', {}, el('h2', {}, 'סיווגים'), lost.length ? el('div', { 'class': 'warnbox' }, 'נמסר סיווג שלא ברשימה: ' + lost.join(', ') + '. יש לבחור מתאים, או להוסיף אותו קודם במסך "סיווגים ורחובות".') : null, cats, extra())),
       hasAds && !isNew ? el('div', { 'class': 'mainrow' }, adsBox, callsBox) : null,
       relBox,
-      hasAds && !isNew ? el('details', { 'class': 'pn' }, el('summary', {}, 'הודעות ללקוח'), msgBox) : null,
-      more.length ? el('details', { 'class': 'pn' }, el('summary', {}, 'פרטים נוספים לאתר'), el('div', { 'class': 'grid' }, more.map(function (x) { return field(x[1], sf[x[0]]); }))) : null),
+      el('div', { 'class': hasAds && !isNew ? 'duo' : '' }, hasAds && !isNew ? el('details', { 'class': 'pn' }, el('summary', {}, 'הודעות ללקוח'), msgBox) : null,
+      more.length ? el('details', { 'class': 'pn' }, el('summary', {}, 'פרטים נוספים לאתר'), el('div', { 'class': 'grid' }, more.map(function (x) { return field(x[1], sf[x[0]]); }))) : null)),
     el('div', { 'class': 'acts' }, save, hasAds && isNew && boss() ? el('button', { 'class': 'sec', value: 'ad' }, 'שמירה והוספת מודעה') : null, el('button', { type: 'button', 'class': 'sec', onclick: function () { shutDlg(); } }, 'סגירה'),
       isNew || pend ? null : el('button', { type: 'button', 'class': 'red end', onclick: async function () {
         if (!await ask('למחוק את ' + o.name + '?', 'הרשומה והטלפונים שלה יימחקו מהמאגר. אם רק לא רוצים לפרסם, עדיף לבטל את הסימון "לפרסום".', 'מחיקה', true)) return;
@@ -668,10 +681,33 @@ var TPL = {
   details: ['בדיקת פרטים', 'שלום {שם},\nלפני הדפסת המדריך נשמח שתבדקו שהפרטים שלכם נכונים, ותתקנו אם צריך:\n{קישור}\n\nתודה רבה,\nקווים, 08-9741222']
 };
 async function settings() { var o = {}; (await api('/rest/v1/settings?select=*')).forEach(function (x) { o[x.key] = x.value; }); return o; }
+// מייל מעוצב. כל הסגנון בתוך הרכיבים עצמם, כי תוכנות מייל מתעלמות מגיליון סגנון. הטקסט נכנס תמיד כטקסט
+var MAILBTN = { approve: 'לצפייה במודעה ולאישור', details: 'לבדיקת הפרטים' };
+function mailHtml(text, kind, base) {
+  var font = 'font-family:Arial,Helvetica,sans-serif;', cell = el('td', { align: 'right', dir: 'rtl', style: font + 'padding:28px 30px 30px;font-size:16px;line-height:1.65;color:#2e2e2e;text-align:right' });
+  text.split(/\n{2,}/).forEach(function (part) {
+    var p = null; part.split('\n').forEach(function (l) {
+      var t = l.trim();
+      if (base && t.indexOf(base + '#') === 0 && !/\s/.test(t)) { p = null; cell.append(el('table', { align: 'center', cellpadding: 0, cellspacing: 0, border: 0, style: 'margin:24px auto' }, el('tbody', {}, el('tr', {}, el('td', { align: 'center', bgcolor: '#be0000', style: 'background:#be0000;border-radius:8px' }, el('a', { href: t, target: '_blank', style: font + 'display:inline-block;padding:14px 34px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none' }, MAILBTN[kind] || 'לפתיחת הקישור')))))); return; }
+      if (p) p.append(el('br'), l); else { p = el('p', { style: 'margin:0 0 14px' }, l); cell.append(p); }
+    });
+  });
+  return el('div', { dir: 'rtl' }, el('table', { width: '100%', cellpadding: 0, cellspacing: 0, border: 0, bgcolor: '#f3f3f5', style: 'background:#f3f3f5' }, el('tbody', {}, el('tr', {}, el('td', { align: 'center', style: 'padding:22px 10px' },
+    el('table', { width: '560', cellpadding: 0, cellspacing: 0, border: 0, bgcolor: '#ffffff', style: 'width:100%;max-width:560px;background:#ffffff;border-radius:12px' }, el('tbody', {},
+      el('tr', {}, el('td', { align: 'center', bgcolor: '#2e2e2e', style: font + 'background:#2e2e2e;border-bottom:5px solid #be0000;padding:18px;color:#ffffff;font-size:24px;font-weight:bold;border-radius:12px 12px 0 0' }, el('img', { src: 'https://kavvim.net/assets/img/logo-white.png', alt: 'קווים', height: '46', style: 'height:46px;border:0;color:#ffffff' }))),
+      el('tr', {}, cell), el('tr', {}, el('td', { align: 'center', style: font + 'padding:14px;font-size:13px;color:#6a6a6a;border-top:1px solid #e6e6e9' }, 'קווים, המדריך של מודיעין עילית · 08-9741222')))))))));
+}
+// מעתיק עיצוב וטקסט יחד. מחזיר אמת רק אם ההעתקה באמת קרתה
+function copyRich(node, text) {
+  var ok = false, f = function (e) { e.preventDefault(); e.stopImmediatePropagation(); e.clipboardData.setData('text/html', node.outerHTML); e.clipboardData.setData('text/plain', text); ok = true; };
+  document.addEventListener('copy', f, true); try { document.execCommand('copy'); } catch (x) {} document.removeEventListener('copy', f, true); return ok;
+}
 // list = לקוח אחד או רבים. עוברים אחד אחד: כל לחיצה פותחת הודעה מוכנה, והשליחה עצמה נעשית בוואטסאפ או במייל
 function msgCard(list, kind, back) {
-  var i = 0, sent = 0, conf = {}, dirty = false, head = el('h1'), sub = el('p', { 'class': 'note' }), warn = el('div', { 'class': 'warnbox', hidden: true }), body = el('textarea', { rows: 9 }), wa = select([], ''), ml = select([], ''), bWa = el('button', { type: 'button' }, 'פתיחה בוואטסאפ'), bMl = el('button', { type: 'button', 'class': 'sec' }, 'פתיחה בג\'ימייל'), bOt = el('button', { type: 'button', 'class': 'link', title: 'לאאוטלוק או תוכנת מייל אחרת שמותקנת במחשב' }, 'בתוכנת מייל אחרת');
+  var i = 0, sent = 0, conf = {}, dirty = false, head = el('h1'), sub = el('p', { 'class': 'note' }), warn = el('div', { 'class': 'warnbox', hidden: true }), body = el('textarea', { rows: 11 }), shot = el('div', { 'class': 'mailbox' }), wa = select([], ''), ml = select([], ''), bWa = el('button', { type: 'button' }, 'פתיחה בוואטסאפ'), bMl = el('button', { type: 'button', 'class': 'sec' }, 'פתיחה בג\'ימייל'), bOt = el('button', { type: 'button', 'class': 'link', title: 'לאאוטלוק או תוכנת מייל אחרת שמותקנת במחשב' }, 'בתוכנת מייל אחרת');
   var kinds = select(Object.keys(TPL).map(function (k) { return [k, TPL[k][0]]; }), kind, { onchange: function () { kind = this.value; run(null, fill); } });
+  var inner = shot.attachShadow({ mode: 'open' });
+  function draw() { inner.replaceChildren(mailHtml(body.value, kind, conf.customer_url)); inner.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; a.onclick = function (e) { e.preventDefault(); }; }); }
   function done() { $('dlg').close(); if (back) run(null, back); }
   function next() { if (++i >= list.length) { if (list.length > 1) say('הסתיים. נפתחו ' + sent + ' הודעות'); done(); } else run(null, fill); }
   async function fill() {
@@ -682,6 +718,7 @@ function msgCard(list, kind, back) {
     if (kind === 'debt' && c.balance != null && !(Number(c.balance) > 0)) bad = 'ללקוח הזה אין יתרה לתשלום.';
     if (list[i] !== c) return;
     body.value = t.split('{שם}').join(c.contact_name || c.name).split('{מהדורה}').join(c.edition || S.edition || '').split('{גודל}').join(c.sizes || '').split('{יתרה}').join(c.balance == null ? '' : money(c.balance));
+    draw();
     var nums = c.phones.filter(function (p) { return p.k !== 'fax' && /^0/.test(p.n); }).sort(function (x, y) { return (y.w ? 2 : 0) + (/^05/.test(y.n) ? 1 : 0) - (x.w ? 2 : 0) - (/^05/.test(x.n) ? 1 : 0); }).filter(function (p) { return p.w || /^05/.test(p.n); });
     wa.replaceChildren.apply(wa, nums.length ? nums.map(function (p) { return el('option', { value: p.n }, fmt(p.n) + (p.w ? '' : ' (לא סומן וואטסאפ)')); }) : [el('option', { value: '' }, 'אין מספר נייד')]);
     var em = c.emails || []; ml.replaceChildren.apply(ml, em.length ? em.map(function (m) { return el('option', { value: m.a }, m.a); }) : [el('option', { value: '' }, 'אין מייל')]);
@@ -693,9 +730,10 @@ function msgCard(list, kind, back) {
     run(null, async function () { await api('/rest/v1/messages', 'POST', { business_id: c.id, channel: ch, kind: kind, address: to, body: text }); if (kind === 'approve' && c.ad_id) await api('/rest/v1/ads?id=eq.' + c.ad_id + '&approval=neq.approved', 'PATCH', { approval: 'sent' }); sent++; next(); });
   }
   bWa.onclick = function () { send('whatsapp', wa.value, function (t) { return 'https://wa.me/972' + wa.value.slice(1) + '?text=' + encodeURIComponent(t); }); };
-  bMl.onclick = function () { send('email', ml.value, function (t) { return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(ml.value) + '&su=' + encodeURIComponent('קווים - ' + TPL[kind][0]) + '&body=' + encodeURIComponent(t); }); };
+  bMl.onclick = function () { send('email', ml.value, function (t) { var ok = copyRich(mailHtml(t, kind, conf.customer_url), t); if (!ok) say('ההעתקה של העיצוב נכשלה, ולכן הטיוטה תיפתח עם טקסט רגיל.', true); return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(ml.value) + '&su=' + encodeURIComponent('קווים - ' + TPL[kind][0]) + (ok ? '' : '&body=' + encodeURIComponent(t)); }); };
   bOt.onclick = function () { send('email', ml.value, function (t) { return 'mailto:' + ml.value + '?subject=' + encodeURIComponent('קווים - ' + TPL[kind][0]) + '&body=' + encodeURIComponent(t.replace(/\n/g, '\r\n')); }, true); };
-  openDlg(el('div', { oninput: function (e) { if (e.target === body) dirty = true; } }, head, sub, warn, field('נוסח', kinds), el('div', { style: 'margin-top:12px' }, field('ההודעה', body)), el('div', { 'class': 'grid', style: 'margin-top:12px' }, field('וואטסאפ', wa), field('מייל', ml)), el('p', { 'class': 'note' }, 'ההודעה נפתחת מוכנה, והשליחה עצמה בלחיצה שם. כאן היא נרשמת כנשלחה.'),
+  openDlg(el('div', { oninput: function (e) { if (e.target === body) { dirty = true; draw(); } }, 'class': 'msg' }, head, sub, warn, field('נוסח', kinds), el('p', { 'class': 'tip warnbox', style: 'margin:12px 0 0' }, el('b', {}, 'במייל: '), 'העיצוב מועתק לבד. בטיוטה שנפתחת לוחצים בתוך גוף ההודעה, מדביקים עם Ctrl+V ושולחים.'), el('div', { 'class': 'msg2', style: 'margin-top:12px' }, el('div', {}, field('ההודעה', body), el('div', { 'class': 'grid', style: 'margin-top:12px' }, field('וואטסאפ', wa), field('מייל', ml))), el('div', {}, el('label', {}, 'כך ייראה המייל'), shot)),
+
     el('div', { 'class': 'acts' }, bWa, bMl, bOt, list.length > 1 ? el('button', { type: 'button', 'class': 'link', onclick: next }, 'דילוג') : null, el('button', { type: 'button', 'class': 'sec end', onclick: done }, back && list.length === 1 ? 'חזרה' : 'סיום'))), function () { return dirty; });
   run(null, async function () { conf = await settings(); await fill(); });
 }
