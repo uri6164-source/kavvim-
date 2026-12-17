@@ -75,8 +75,15 @@ ol.flow{list-style:none;margin:0;padding:0;display:flex;gap:5px}.flow li{flex:1;
 .cmp{border:1px solid #c4c4ca;border-radius:10px;padding:4px 8px 8px}.cmp:focus-within{border-color:var(--ink)}.card .cmp textarea{border:0;outline:0;margin:0;padding:6px 4px;resize:vertical}.cmp .row{margin:0}.card .cmp .row input{flex:0 1 150px;font-size:14px;padding:5px 8px}.cmp .row button{margin-inline-start:auto}
 .ln{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid #ececef}.ln:first-child{border:0}.ln>.t{flex:1;min-width:0;overflow-wrap:anywhere}.ln.off{color:var(--soft)}.ln .tag{border-radius:20px}details.pn{padding:0}details.pn summary{cursor:pointer;padding:12px 18px;font-weight:600;border-radius:12px}details.pn>div{padding:0 18px 16px}.old summary{cursor:pointer;font-size:14px;margin-top:10px}
 .rel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}.rel h2{margin:0}.rel .go1{background:#efeff1;color:var(--ink);border:0;border-radius:20px;padding:5px 14px;font-size:14px}.rel .go1:hover{background:#e0e0e4}.rel .go1 small{color:var(--soft);font-size:13px}.rel>.end{margin-inline-start:auto;font-size:14px;color:var(--soft)}.rel button{margin:0}
-.msg h1{margin:0}.msg>.acts{position:sticky;bottom:-24px;background:#fff;margin:16px -24px -24px;padding:12px 24px;border-top:1px solid #e6e6e9}.fs .s2 input::placeholder{font-size:13px}.rel.hot{background:#fff3d6;border:2px solid #d99a00;padding:12px 16px}.rel.hot h2{width:100%;font-size:17px}.rels{display:flex;flex-wrap:wrap;gap:10px;flex:1}.rel.hot .go1{background:#fff;border:1px solid #d9b45c;border-radius:10px;padding:8px 14px;text-align:right;display:flex;flex-direction:column;gap:2px;font-size:14.5px;min-width:190px;max-width:340px}.rel.hot .go1:hover{border-color:var(--ink);background:#fff}.rel.hot .go1 .tag{background:var(--main);color:#fff;margin-inline-end:8px}.rel.hot>.end{color:var(--ink);align-self:end}
-.txt{margin:12px 0;line-height:1.6}.txt ul{margin:4px 0;padding-inline-start:22px;font-weight:600}.dup{display:block;margin-top:12px;padding:10px 14px;background:var(--badbg);border-radius:8px}.dup span{display:block}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.gal>button{display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:right;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:400}.gal>button:hover{border-color:var(--ink);background:#fff}.gp{height:220px;display:flex;align-items:center;justify-content:center;background:#f3f3f5;border-radius:8px;overflow:hidden;color:var(--soft);margin-bottom:6px}.gp img{max-width:100%;max-height:100%}.gal b{overflow-wrap:anywhere}.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+.msg h1{margin:0}.msg>.acts{position:sticky;bottom:-24px;background:#fff;margin:16px -24px -24px;padding:12px 24px;border-top:1px solid #e6e6e9}.fs .s2 input::placeholder{font-size:13px}.rel.hot{background:#fff;border:3px solid var(--red);padding:12px 16px}.rel.hot h2{width:100%;font-size:18px;color:var(--red)}.rels{display:flex;flex-wrap:wrap;gap:10px;flex:1}.rel.hot .go1{background:var(--kb);border:2px solid var(--k);border-radius:10px;padding:8px 14px;text-align:right;display:flex;flex-direction:column;gap:2px;font-size:14.5px;min-width:190px;max-width:340px}.rel.hot .go1:hover{border-color:var(--ink);background:var(--kb)}.rel.hot>.end{color:var(--ink);align-self:end}
+.txt{margin:12px 0;line-height:1.6}.txt ul{margin:4px 0;padding-inline-start:22px;font-weight:600}.dup{display:block;margin-top:12px;padding:10px 14px;background:var(--badbg);border-radius:8px}.dup>span{display:block}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.gal>button{display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:right;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:400}.gal>button:hover{border-color:var(--ink);background:#fff}.gp{height:220px;display:flex;align-items:center;justify-content:center;background:#f3f3f5;border-radius:8px;overflow:hidden;color:var(--soft);margin-bottom:6px}.gp img{max-width:100%;max-height:100%}.gal b{overflow-wrap:anywhere}/* צבע קבוע לכל סוג רשומה, בכל מקום בתוכנה */
+.k-resident{--k:#ffcc00;--kt:#2e2e2e;--kb:#fff5c7;--kd:#5f4900}.k-business{--k:#1f7a3d;--kt:#fff;--kb:#dff3e5;--kd:#155a2b}.k-gemach{--k:#1f62b5;--kt:#fff;--kb:#e1ecfa;--kd:#174a8a}.k-institution{--k:#7b3fa0;--kt:#fff;--kb:#f0e5f7;--kd:#5e2d7c}
+.kt{display:inline-block;background:var(--k)!important;color:var(--kt)!important;font-weight:700;border-radius:6px;padding:1px 10px;font-size:14px;margin-inline-end:8px;white-space:nowrap}.kc{display:inline-block;background:var(--kb);color:var(--kd);font-weight:700;font-size:14.5px;border-radius:6px;padding:2px 10px;margin:1px 0 1px 5px}h1.kh{border-inline-start:8px solid var(--k);padding-inline-start:12px}
+nav button.kn{display:flex;align-items:center;gap:9px}nav button.kn::before{content:'';flex:none;width:11px;height:11px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px #fff}.sub button.ks{border-bottom:4px solid var(--k)}.sub button.ks[aria-pressed=true]{background:var(--k);color:var(--kt);border-color:var(--k)}.facts button.kf{border-top:5px solid var(--k)}
+.card[class*=' k-']{border-top:7px solid var(--k)}.card[class*=' k-']>header{background:var(--kb)}.card>header .x{background:#fff}body.in .card>header{height:auto;position:static}.card>header .hc{display:flex;flex-wrap:wrap;gap:6px;flex:1;justify-content:center}.card>header .hc[hidden]{display:none}@media(max-width:899px){.card>header .hc{display:none}}.card>header .hc .kc{background:#fff;border:1.5px solid var(--k);margin:0;font-size:16px;padding:2px 12px}.card>header .kt{font-size:15px;vertical-align:middle;margin-inline-end:12px}
+.catp{background:var(--kb);border-radius:10px;padding:10px 12px 12px;margin-bottom:12px}.catp h2{font-size:18px;color:var(--kd);margin-bottom:6px;min-height:0}.card .catp .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.card .catp .chips .tag{background:var(--k);color:var(--kt);font-size:17px;font-weight:700;padding:5px 14px 5px 5px;border-radius:8px;margin:0}.card .catp .chips .tag .link{color:inherit;font-size:14px}.card .catp .chips>.note{color:var(--bad);font-weight:600}
+.card .plus.kp{background:var(--kb);color:var(--kd);border:1px solid var(--k);margin-inline-start:4px}.card .plus.kp:hover{background:var(--k);color:var(--kt)}
+.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
 @media(min-width:900px){.tall{min-height:450px}.c3{grid-template-columns:1fr 1.32fr .92fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}dialog.wide2{width:min(1060px,96vw)}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
@@ -242,7 +249,7 @@ function go(tab, arg) {
   S.tab = tab; if (tab !== 'search') $('gq').value = '';
   var m = boss(), t = [['home', 'ראשי'], 'רשומות', ['resident', 'תושבים'], ['business', 'עסקים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות'], 'עבודה שוטפת', m && ['ads', 'פרסום ותשלומים'], ['calls', 'שיחות ותזכורות'], ['pending', 'עדכונים נכנסים'], m && ['report', 'דו"ח מפרסמים'], ['export', 'הפקת המדריך'],
     'ניהול', ['cats', 'סיווגים ורחובות'], m && ['tpl', 'נוסחי הודעות'], m && ['import', 'העברת נתונים'], m && ['staff', 'עובדים']].filter(Boolean);
-  $('nav').replaceChildren.apply($('nav'), t.map(function (x) { return typeof x === 'string' ? el('small', {}, x) : el('button', { 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go(x[0]); } }, x[1]); }));
+  $('nav').replaceChildren.apply($('nav'), t.map(function (x) { return typeof x === 'string' ? el('small', {}, x) : el('button', { 'class': SEC[x[0]] ? 'kn k-' + x[0] : null, 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go(x[0]); } }, x[1]); }));
   $('view').replaceChildren(el('p', { 'class': 'note' }, 'טוען…'));
   var f = SEC[tab] ? function () { return listView(tab, arg); } : { home: homeView, calls: callsView, todo: todoView, search: searchView, report: reportView, tpl: tplView, pending: pendingView, cats: catsView, ads: adsView, 'export': exportView, 'import': importView, staff: staffView }[tab];
   return run(null, function () { return f(arg); });
@@ -253,7 +260,7 @@ async function homeView(d) {
   d = d || await rpc('dashboard');
   $('ed').textContent = d.edition ? 'מהדורה: ' + d.edition : ''; S.edition = d.edition; S.edId = d.edition_id;
   function fact(n, label, fn) { return el('button', { onclick: fn }, el('b', {}, n), label); }
-  var num = function (n) { return Number(n || 0).toLocaleString('he-IL'); }, f = ['resident', 'business', 'gemach', 'institution'].map(function (k) { return fact(num(d[k]), SEC[k].many, function () { go(k); }); });
+  var num = function (n) { return Number(n || 0).toLocaleString('he-IL'); }, f = ['resident', 'business', 'gemach', 'institution'].map(function (k) { var b = fact(num(d[k]), SEC[k].many, function () { go(k); }); b.className = 'kf k-' + k; return b; });
   if (d.waiting) f.push(fact(num(d.waiting), 'עדכונים מהטלפון', function () { go('pending'); }));
   function color(b, c) { b.querySelector('b').className = c; return b; }
   var due = await api('/rest/v1/calls?select=*,businesses(name)&done=is.false&remind_on=lte.' + today() + '&order=remind_on&limit=8'), pct = d.business ? Math.round(100 * d.confirmed / d.business) : 0;
@@ -317,6 +324,7 @@ function callCard(c, after, biz, back) {
 }
 
 // ---------------------------------------------------------------- רשימות
+function kt(sec) { return el('span', { 'class': 'kt k-' + sec }, SEC[sec].one); }
 function table(rows, all, after, ads) {
   if (!rows.length) return el('div', { 'class': 'empty' }, 'לא נמצאו רשומות');
   var sec = all ? null : rows[0].section, head = [];
@@ -329,11 +337,11 @@ function table(rows, all, after, ads) {
   head.push('');
   return el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, head.map(function (h) { return el('th', {}, h); }))), el('tbody', {}, rows.map(function (r) {
     var c = [];
-    if (all) c.push(SEC[r.section].one);
+    if (all) c.push(kt(r.section));
     c.push(el('button', { 'class': 'link', onclick: function (e) { e.stopPropagation(); edit(r.section, r, after); } }, r.name));
     if (all || sec === 'resident') c.push(people(r)); if (sec === 'institution' || sec === 'gemach') c.push(r.description || '');
     c.push(addr(r), r.phones.map(function (p) { return el('div', {}, el('span', { 'class': 'num' }, fmt(p.n)), p.k === 'fax' ? ' פקס' : '', p.w ? ' וואטסאפ' : '', p.p ? '' : ' (חסוי)'); }).concat((r.emails || []).map(function (m) { return el('div', {}, el('span', { 'class': 'num' }, m.a), m.p ? '' : ' (חסוי)'); })));
-    if (sec !== 'resident') c.push(r.categories.map(function (x) { return el('span', { 'class': 'tag' }, x); }));
+    if (sec !== 'resident') c.push(r.categories.map(function (x) { return el('span', { 'class': 'kc k-' + r.section }, x); }));
     if (ads) c.push((ads[r.id] || []).map(function (a) { return el('div', {}, a.size + ' ', payTag(a)); }));
     c.push([r.import_note ? el('span', { 'class': 'tag w', title: r.import_note }, 'לבדיקה') : null, r.publish ? null : el('span', { 'class': 'tag b' }, 'לא לפרסום'), r.publish && r.in_guide === false ? el('span', { 'class': 'tag' }, 'לא למדריך') : null]);
     return el('tr', { 'class': 'go', onclick: function () { edit(r.section, r, after); } }, c.map(function (x) { return el('td', {}, x); }));
@@ -358,7 +366,7 @@ async function listView(sec, keepState) {
   }
   q.oninput = function () { clearTimeout(t); t = setTimeout(function () { st.q = q.value; st.off = 0; run(null, load); }, 250); };
   cat.onchange = sort.onchange = chk.onchange = function () { st.cat = cat.value; st.sort = sort.value; st.check = chk.checked; st.off = 0; run(null, load); };
-  $('view').replaceChildren(el('h1', {}, SEC[sec].many), el('div', { 'class': 'bar' }, field('חיפוש', q, 'grow'), sec === 'resident' ? null : field('סיווג', cat), field('מיון', sort),
+  $('view').replaceChildren(el('h1', { 'class': 'kh k-' + sec }, SEC[sec].many), el('div', { 'class': 'bar' }, field('חיפוש', q, 'grow'), sec === 'resident' ? null : field('סיווג', cat), field('מיון', sort),
     el('label', {}, chk, 'רק לבדיקה'), el('button', { onclick: function () { edit(sec, null, load); } }, 'הוספת ' + SEC[sec].one)), body);
   await load();
 }
@@ -394,8 +402,9 @@ async function edit(sec, r, after, pend, opts) {
   }
   // סיווג נבחר רק מתוך הרשימה. סיווג חדש מוסיפים בלשונית "סיווגים"
   var chosen = (o.categories || []).filter(function (c) { return all.indexOf(c) >= 0; }), lost = (o.categories || []).filter(function (c) { return all.indexOf(c) < 0; });
-  var chips = el('div', { 'class': 'chips' }), cq = el('input', { placeholder: 'הוספת סיווג: להקליד ולבחור', autocomplete: 'off', 'aria-label': 'חיפוש סיווג' }), hits = el('div', { 'class': 'pick', hidden: true }), catBox = el('div', { 'class': 'cat' }, cq, hits);
+  var hc = el('div', { 'class': 'hc' }), chips = el('div', { 'class': 'chips' }), cq = el('input', { placeholder: 'הוספת סיווג: להקליד ולבחור', autocomplete: 'off', 'aria-label': 'חיפוש סיווג' }), hits = el('div', { 'class': 'pick', hidden: true }), catBox = el('div', { 'class': 'cat' }, cq, hits);
   function drawCats() {
+    hc.replaceChildren(chosen.map(function (c) { return el('span', { 'class': 'kc' }, c); })); hc.hidden = !chosen.length;
     chips.replaceChildren.apply(chips, chosen.length ? chosen.map(function (c) { return el('span', { 'class': 'tag' }, c, el('button', { type: 'button', 'class': 'link', 'aria-label': 'הסרת ' + c, onclick: function () { chosen.splice(chosen.indexOf(c), 1); dirty = true; drawCats(); } }, '✕')); }) : [el('p', { 'class': 'note' }, 'עוד לא נבחר סיווג')]);
     var w = sNorm(cq.value), m = all.filter(function (c) { return chosen.indexOf(c) < 0 && sNorm(c).indexOf(w) >= 0; });
     hits.replaceChildren.apply(hits, m.length ? m.slice(0, 8).map(function (c) { return el('button', { type: 'button', onclick: function () { chosen.push(c); dirty = true; cq.value = ''; drawCats(); cq.focus(); hits.hidden = true; } }, c); }).concat(m.length > 8 ? el('p', { 'class': 'note', style: 'margin:0;padding:6px 10px' }, 'ועוד ' + (m.length - 8) + '. להמשיך להקליד כדי לצמצם') : []) : [el('p', { 'class': 'note', style: 'padding:0 10px' }, all.length ? 'אין סיווג כזה. אפשר להוסיף אותו בלשונית "סיווגים".' : 'רשימת הסיווגים ריקה. מוסיפים בלשונית "סיווגים".')]);
@@ -424,9 +433,9 @@ async function edit(sec, r, after, pend, opts) {
     relKey = key; relBox.className = 'rel pn' + (rel.length ? ' hot' : ''); relBox.hidden = !rel.length && (isNew || !!pend);
     relBox.replaceChildren(el('h2', {}, rel.length ? 'הטלפון הזה רשום גם אצל:' : 'אין עוד רשומות על אותו טלפון'), rel.length ? el('div', { 'class': 'rels' }, rel.map(function (z) {
       var list = ads[z.id], now = (list || []).filter(function (a) { return a.is_open; }), last = (list || [])[0];
-      return el('button', { type: 'button', 'class': 'go1', title: 'לפתיחה', onclick: leave(function () { return edit(z.section, z, after); }) }, el('span', {}, el('span', { 'class': 'tag' }, SEC[z.section].one), el('b', {}, [z.name, people(z)].filter(Boolean).join(' '))), addr(z) ? el('span', {}, addr(z)) : null,
+      return el('button', { type: 'button', 'class': 'go1 k-' + z.section, title: 'לפתיחה', onclick: leave(function () { return edit(z.section, z, after); }) }, el('span', {}, kt(z.section), el('b', {}, [z.name, people(z)].filter(Boolean).join(' '))), addr(z) ? el('span', {}, addr(z)) : null,
         z.section === 'resident' ? null : el('span', {}, 'סיווג: ', el('b', {}, (z.categories || []).join(', ') || 'אין')), list ? el('span', {}, 'מודעה: ', el('b', {}, now.length ? now.map(function (a) { return a.size + (a.category ? ' (' + a.category + ')' : ''); }).join(', ') : 'אין במהדורה הזאת'), !now.length && last ? ', קודמת: ' + last.size + ' ב-' + last.edition : null) : null);
-    })) : null, isNew || pend ? null : el('div', { 'class': 'end' }, 'להוסיף לאותו אדם: ', Object.keys(SEC).filter(function (k) { return k !== sec || k === 'gemach' || k === 'business'; }).map(function (k) { return el('button', { type: 'button', 'class': 'plus', onclick: leave(function () { return edit(k, { name: k === 'business' || k === 'institution' ? '' : sec === 'resident' || sec === 'gemach' ? r.name : '', street: r.street, house: r.house, address_text: r.address_text, city: r.city, phones: r.phones.map(function (z) { return { n: z.n, k: z.k, p: z.p, w: z.w }; }), emails: r.emails || [], categories: [], publish: true }, after); }) }, '+ ' + SEC[k].one); })));
+    })) : null, isNew || pend ? null : el('div', { 'class': 'end' }, 'להוסיף לאותו אדם: ', Object.keys(SEC).filter(function (k) { return k !== sec || k === 'gemach' || k === 'business'; }).map(function (k) { return el('button', { type: 'button', 'class': 'plus kp k-' + k, onclick: leave(function () { return edit(k, { name: k === 'business' || k === 'institution' ? '' : sec === 'resident' || sec === 'gemach' ? r.name : '', street: r.street, house: r.house, address_text: r.address_text, city: r.city, phones: r.phones.map(function (z) { return { n: z.n, k: z.k, p: z.p, w: z.w }; }), emails: r.emails || [], categories: [], publish: true }, after); }) }, '+ ' + SEC[k].one); })));
   }
   run(null, drawRel);
   // פרטים שמשמשים רק את האתר. נשמרים כמו שהם כתובים
@@ -484,7 +493,7 @@ async function edit(sec, r, after, pend, opts) {
   var save = el('button', { type: 'submit' }, pend ? 'אישור ושמירה' : 'שמירה'), err = el('div', { 'class': 'warnbox', role: 'alert', hidden: true });
   function shut() { d.close(); }
   function extra() { return el('div', { 'class': 'chk' }, sec === 'business' ? confBox : null, el('label', {}, f.publish, 'לפרסום (אתר, מדריך וטלפון)'), el('label', {}, f.in_guide, 'להדפיס במדריך'), el('div', { style: 'margin-top:12px' }, el('div', { 'class': 'note', style: 'font-size:13px' }, 'הערות פנימיות'), f.notes)); }
-  var form = el('form', { 'class': 'card' + (sec === 'resident' ? ' slim' : ''), tabindex: -1, oninput: function () { dirty = true; }, onsubmit: function (e) {
+  var form = el('form', { 'class': 'card k-' + sec + (sec === 'resident' ? ' slim' : ''), tabindex: -1, oninput: function () { dirty = true; }, onsubmit: function (e) {
     e.preventDefault(); err.hidden = true; thenAd = !!(e.submitter && e.submitter.value === 'ad');
     run(save, async function () {
       try {
@@ -509,7 +518,7 @@ async function edit(sec, r, after, pend, opts) {
         var had = (r && r.id ? r.phones : []).map(function (z) { return z.n; }), fresh = ph.map(function (z) { return z.n; }).filter(function (n) { return had.indexOf(n) < 0; });
         var own = fresh.length ? await rpc('phone_owners', { p_numbers: fresh, p_section: sec, p_id: isNew ? null : r.id }) : [];
         if (!await ask(isNew ? 'להוסיף ולשמור?' : 'לשמור את השינויים?', [el('b', {}, [p.name, p.first_name].filter(Boolean).join(' ')), el('span', { style: 'display:block' }, ph.map(function (z) { return fmt(z.n); }).join(', ')), chosen.length ? el('span', { style: 'display:block' }, chosen.join(', ')) : null, adList(),
-          own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', {}, SEC[z.section].one + ': ' + [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
+          own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', { style: 'margin-top:5px' }, kt(z.section), [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
         if (SITE.length) { p.site = Object.assign({}, o.site); SITE.forEach(function (x) { p.site[x[0]] = sf[x[0]].value.trim() || null; }); }
         if (!confBox.hidden) p.confirmed = conf.checked;
         await saveAds();
@@ -518,7 +527,7 @@ async function edit(sec, r, after, pend, opts) {
       S.touched = null; shut(); say(pend ? 'העדכון אושר ונשמר' : 'נשמר'); if (after) await after();
       if (thenAd) await edit(sec, await record(sec, newId), after, null, { ads: true });
     });
-  } }, el('header', {}, el('div', {}, el('h1', {}, pend ? 'אישור עדכון: ' + SEC[sec].one : isNew ? 'הוספת ' + SEC[sec].one : [o.name, people(o)].filter(Boolean).join(' ')), isNew || pend ? null : el('p', {}, [SEC[sec].one, o.phones[0] ? fmt(o.phones[0].n) : '', addr(o)].filter(Boolean).join('  ·  '))), el('button', { type: 'button', 'class': 'x', 'aria-label': 'סגירה', title: 'סגירה', onclick: function () { shutDlg(); } }, '✕')), err,
+  } }, el('header', {}, el('div', {}, el('h1', {}, isNew || pend ? null : kt(sec), pend ? 'אישור עדכון: ' + SEC[sec].one : isNew ? 'הוספת ' + SEC[sec].one : [o.name, people(o)].filter(Boolean).join(' ')), isNew || pend ? null : el('p', {}, [o.phones[0] ? fmt(o.phones[0].n) : '', addr(o)].filter(Boolean).join('  ·  '))), hc, el('button', { type: 'button', 'class': 'x', 'aria-label': 'סגירה', title: 'סגירה', onclick: function () { shutDlg(); } }, '✕')), err,
     el('div', { 'class': 'in' }, relBox,
       o.import_note ? el('div', { 'class': 'warnbox', style: 'margin:0' }, 'לבדיקה מההעברה: ' + o.import_note + '. שמירה מסירה את הסימון.') : null,
       pend && pend.has_audio ? player(pend) : null,
@@ -526,7 +535,7 @@ async function edit(sec, r, after, pend, opts) {
       el('div', { 'class': 'pn cols ' + (sec === 'resident' ? 'c2' : 'c3' + (hasAds && !isNew ? '' : ' tall')) },
         el('div', {}, el('h2', {}, 'פרטים'), el('div', { 'class': 'fs' }, grid), sec === 'resident' ? extra() : null),
         el('div', {}, el('div', { 'class': 'hd' }, el('h2', {}, 'טלפונים * ומיילים'), el('button', { type: 'button', 'class': 'plus end', 'aria-label': 'הוספת טלפון', onclick: function () { phoneRow().querySelector('input').focus(); } }, '+ טלפון'), el('button', { type: 'button', 'class': 'plus', 'aria-label': 'הוספת מייל', onclick: function () { mailRow().querySelector('input').focus(); } }, '+ מייל')), phones, mails, sf.website ? field('אתר אינטרנט', sf.website) : null),
-        sec === 'resident' ? null : el('div', {}, el('h2', {}, 'סיווגים *'), lost.length ? el('div', { 'class': 'warnbox' }, 'נמסר סיווג שלא ברשימה: ' + lost.join(', ') + '. יש לבחור מתאים, או להוסיף אותו קודם במסך "סיווגים ורחובות".') : null, cats, extra())),
+        sec === 'resident' ? null : el('div', {}, el('div', { 'class': 'catp' }, el('h2', {}, 'סיווגים *'), lost.length ? el('div', { 'class': 'warnbox' }, 'נמסר סיווג שלא ברשימה: ' + lost.join(', ') + '. יש לבחור מתאים, או להוסיף אותו קודם במסך "סיווגים ורחובות".') : null, cats), extra())),
       hasAds && !isNew ? el('div', { 'class': 'mainrow', style: opts.ads ? 'order:-1' : null }, adsBox, callsBox) : null,
       el('div', { 'class': hasAds && !isNew ? 'duo' : '' }, hasAds && !isNew ? el('details', { 'class': 'pn' }, el('summary', {}, 'הודעות ללקוח'), msgBox) : null,
       more.length ? el('details', { 'class': 'pn' }, el('summary', {}, 'פרטים נוספים לאתר'), el('div', { 'class': 'grid' }, more.map(function (x) { return field(x[1], sf[x[0]]); }))) : null)),
@@ -632,7 +641,7 @@ async function pendingView(st) {
   show.onchange = function () { to('show', show.value); };
   $('view').replaceChildren(el('h1', {}, 'עדכונים נכנסים'),
     mins === null ? el('div', { 'class': 'warnbox' }, conn ? 'נוצרה סיסמה, אבל הסקריפט בגוגל עוד לא התחבר.' : 'המערכת הטלפונית עוד לא מחוברת.') : mins > 10 ? el('div', { 'class': 'warnbox' }, 'לא התקבל עדכון מהסקריפט מאז ' + new Date(conn.last_seen).toLocaleString('he-IL') + '. כדאי לבדוק אותו.') : el('p', { 'class': 'note' }, 'מחובר. סנכרון אחרון: ' + new Date(conn.last_seen).toLocaleTimeString('he-IL')),
-    el('div', { 'class': 'sub' }, tabs.map(function (t) { var n = count(t[0]); return el('button', { 'aria-pressed': String(t[0] === st.sec), onclick: function () { to('sec', t[0]); } }, t[1] + (n ? ' (' + n + ')' : '')); })),
+    el('div', { 'class': 'sub' }, tabs.map(function (t) { var n = count(t[0]); return el('button', { 'class': SEC[t[0]] ? 'ks k-' + t[0] : null, 'aria-pressed': String(t[0] === st.sec), onclick: function () { to('sec', t[0]); } }, t[1] + (n ? ' (' + n + ')' : '')); })),
     st.sec === 'message' || !inSec.length ? null : el('div', { 'class': 'sub small' }, el('button', { 'class': 'st', 'aria-pressed': String(!st.status), onclick: function () { to('status', ''); } }, 'הכול ' + inSec.length), Object.keys(STATUS).map(function (k) { var n = inSec.filter(function (p) { return (p.data || {}).status === k; }).length; return n ? el('button', { 'class': 'st ' + STATUS[k][0], title: STATUS[k][1], 'aria-pressed': String(st.status === k), onclick: function () { to('status', k); } }, k + ' ' + n) : null; })),
     el('div', { 'class': 'bar' }, field('הצגה', show), el('button', { 'class': 'sec', onclick: function () { run(this, again); } }, 'רענון'), el('a', { href: PHONE_PANEL, target: '_blank', rel: 'noopener' }, 'נוסחים והגדרות הקו'), boss() ? el('button', { 'class': 'link', onclick: connectCard }, 'הגדרת החיבור') : null),
     list.length ? el('div', {}, list.map(function (p) {
@@ -665,7 +674,7 @@ async function catsView(sec) {
   function same(name, id) { return list.find(function (c) { return c.id !== id && sNorm(c.name) === sNorm(name); }); }
   function draw() {
     var w = sNorm(q.value), m = list.filter(function (c) { return sNorm(c.name).indexOf(w) >= 0; });
-    body.replaceChildren(m.length ? el('table', {}, el('thead', {}, el('tr', {}, ['סיווג', SEC[sec].many, ''].map(function (x) { return el('th', {}, x); }))), el('tbody', {}, m.map(function (c) { return el('tr', {}, el('td', {}, c.name), el('td', {}, c.used), el('td', {}, el('button', { 'class': 'link', onclick: function () { rename(c); } }, 'שינוי שם או מיזוג'), el('button', { 'class': 'link', onclick: async function () {
+    body.replaceChildren(m.length ? el('table', {}, el('thead', {}, el('tr', {}, ['סיווג', SEC[sec].many, ''].map(function (x) { return el('th', {}, x); }))), el('tbody', {}, m.map(function (c) { return el('tr', {}, el('td', {}, el('span', { 'class': 'kc k-' + sec }, c.name)), el('td', {}, c.used), el('td', {}, el('button', { 'class': 'link', onclick: function () { rename(c); } }, 'שינוי שם או מיזוג'), el('button', { 'class': 'link', onclick: async function () {
       if (await ask('למחוק את "' + c.name + '"?', c.used ? c.used + ' רשומות יישארו במאגר, אבל בלי הסיווג הזה. מודעות שמודפסות בו יישארו בלי סיווג.' : 'אין בו רשומות.', 'מחיקה', true)) run(null, async function () { await rpc('delete_category', { p_id: c.id }); say('נמחק'); await catsView(sec); }); } }, 'מחיקה'))); }))) : el('div', { 'class': 'empty' }, list.length ? 'לא נמצא סיווג כזה' : 'עוד אין סיווגים'));
   }
   function rename(c) {
