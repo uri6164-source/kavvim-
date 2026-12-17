@@ -427,7 +427,7 @@ async function edit(sec, r, after, pend, opts) {
   f.street = combo(S.streets.map(function (s) { return [s.name, s.name]; }), o.street || (cut ? cut[1] : o.address_text) || '', true); f.street.onchange = function () { dirty = true; };
   f.house = el('input', { value: o.street ? (o.house || '') : cut ? cut[2] : '' });
   function otherCity() { var c = f.city.value.trim(); return c && !/^מו?דיעין[ -]עי?לית$/.test(c) ? c : ''; } f.street.mute = otherCity;
-  where.push(field('רחוב או כתובת', f.street, 's4'), field('בית', f.house, 's2')); f.city = el('input', { value: o.city || '', placeholder: 'רק אם זה לא במודיעין עילית' }); where.push(field('עיר', f.city)); if (sec !== 'resident') add('description', sec === 'business' ? 'טקסט במדריך, אחרי השם' : sec === 'gemach' ? 'פרטים' : 'תיאור', 'w');
+  where.push(field('רחוב או כתובת', f.street, 's4'), field('בית', f.house, 's2')); f.city = el('input', { value: o.city || '', placeholder: 'רק אם זה לא במודיעין עילית' }); where.push(field('עיר', f.city)); if (sec !== 'resident') add('description', sec === 'business' ? 'פרטים - רשומים בשורה' : sec === 'gemach' ? 'פרטים' : 'תיאור', 'w');
   f.in_guide = el('input', { type: 'checkbox', checked: o.in_guide !== false });
   f.notes = el('textarea', { rows: 1, 'aria-label': 'הערות פנימיות', value: o.notes || '' }); f.publish = el('input', { type: 'checkbox', checked: o.publish !== false });
   var phones = el('div'), cats = el('div');
