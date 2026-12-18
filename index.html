@@ -22,7 +22,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 16px 80px;width:100%;min-width:
 @media(min-width:900px){body.in{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}body.in header{grid-column:1/-1;position:sticky;top:0;z-index:6;height:66px;flex-wrap:nowrap}body.in nav{flex-direction:column;background:var(--main);border:0;padding:8px 0 24px;position:sticky;top:66px;height:calc(100vh - 66px);align-self:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#777 transparent}body.in nav>*{flex:none}
 body.in nav button{color:#fff;text-align:right;border:0;border-inline-start:5px solid transparent;padding:9px 16px}body.in nav button:hover{background:#444}body.in nav button[aria-current=page]{background:#fff;color:var(--ink);border-color:var(--red)}body.in nav small{display:block;color:#b8b8b8;padding:16px 21px 4px;font-size:13px}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}.two h2{margin-top:0}.two .facts{grid-template-columns:1fr 1fr}.two .facts b{font-size:23px;white-space:nowrap}.gd{margin-bottom:16px}.meter{height:14px;background:var(--pale);margin:8px 0}.meter i{display:block;height:100%;background:#237032}.facts b.r{color:var(--bad)}.facts b.g{color:#237032}.facts b.y{color:var(--warn)}
-.gd{columns:280px;column-gap:28px;font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);padding:16px}.gd p{margin:0;break-inside:avoid}.gd .h{color:var(--red);font-weight:700;font-size:18px;margin:8px 0 4px;break-after:avoid}.gd .r{display:flex;align-items:end}.gd .r i{flex:1;border-bottom:1px dotted #777;margin:0 4px 4px;min-width:14px}.gd .r b.num{flex:none}.gd .n{font-weight:700;margin-top:5px;break-after:avoid}.gd .n.biz{color:var(--red)}.gd .r>span{color:#333}.gd .r b.num{font-weight:600}.gd .h{text-align:right}
+.gd{columns:280px;column-gap:28px;font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);padding:16px}.gd p{margin:0;break-inside:avoid}.gd .h{color:var(--red);font-weight:700;font-size:18px;margin:8px 0 4px;break-after:avoid}.gd .r{display:flex;align-items:end}.gd .r i{flex:1;border-bottom:1px dotted #777;margin:0 4px 4px;min-width:14px}.gd .r b.num{flex:none}.gd .n{font-weight:700;margin-top:5px;break-after:avoid}.gd .n.biz{color:var(--red)}.gd .bigbox{border:1.5px solid var(--red);padding:4px 8px 6px;margin:6px 0;text-align:center;break-inside:avoid}.gd .bigbox .bh{color:var(--red);font-weight:700;font-size:15px;border-bottom:1px solid var(--red);margin-bottom:4px}.gd .bigbox .bt{color:var(--red);font-weight:700}.gd .r>span{color:#333}.gd .r b.num{font-weight:600}.gd .h{text-align:right}
 h1{font-size:24px;margin:0 0 16px}h2{font-size:18px;margin:24px 0 8px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:16px}.bar .grow{flex:1;min-width:220px}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
@@ -1026,8 +1026,20 @@ var GKIND = { mobile: 'נייד', phone: 'טלפון', 'public': 'ציבורי' 
 async function guide(sec, mix) {
   var white = sec === 'resident', withBiz = white && mix, he = function (a, b) { return a.localeCompare(b, 'he', { numeric: true }); };
   var got = await Promise.all([rpc('list_records', { p_section: sec, p_limit: null }), sec === 'business' || withBiz ? rpc('ad_references') : [], white && !withBiz ? [] : api('/rest/v1/categories?select=id,name&limit=1000&section=eq.business'), withBiz ? rpc('list_records', { p_section: 'business', p_limit: null }) : null, sec === 'institution' || sec === 'gemach' ? api('/rest/v1/categories?select=id,name&limit=1000&section=eq.' + sec) : []]);
-  var ids = {}, refs = {}, adCats = {}, out = [], last = null, missing = 0;
+  var ids = {}, refs = {}, adCats = {}, big = {}, out = [], last = null, missing = 0, ads = null;
   got[2].concat(got[4]).forEach(function (c) { ids[c.id] = c.name; });
+  // מנהל רואה את גודל המודעות: רישום מוגדל יוצא כמסגרת, ו"שורה" בלבד לא מקבלת "ראה פרסומנו"
+  if ((sec === 'business' || withBiz) && boss() && S.edId) ads = await api('/rest/v1/ads?select=business_id,category_id,size,notes&edition_id=eq.' + S.edId).catch(function () { return null; });
+  if (ads) {
+    got[1] = []; var byB = {};
+    ads.forEach(function (a) { (byB[a.business_id] = byB[a.business_id] || []).push(a); });
+    Object.keys(byB).forEach(function (b) {
+      var list = byB[b], pics = list.filter(function (a) { return !/שורה|מוגדל/.test(a.size) && a.category_id; }), l = adCats[b] = [];
+      list.forEach(function (a) { if (/מוגדל/.test(a.size)) big[b + '|' + (ids[a.category_id] || '*')] = a; if (!/שורה/.test(a.size) && ids[a.category_id] && l.indexOf(ids[a.category_id]) < 0) l.push(ids[a.category_id]); });
+      if (!l.length) delete adCats[b];
+      refs[b] = function (cat) { var t = pics.map(function (a) { return ids[a.category_id] === cat ? 'זה' : ids[a.category_id]; }).filter(function (x, i, all) { return all.indexOf(x) === i; }); return t.length ? 'ראה פרסומנו בסיווג ' + t.join(', ') : ''; };
+    });
+  }
   got[1].forEach(function (x) { refs[x.business_id + '|' + ids[x.category_id]] = x.reference; var l = adCats[x.business_id] = adCats[x.business_id] || []; x.reference.split(', ').forEach(function (t) { var c = t.replace('ראה פרסומנו בסיווג ', ''); c = c === 'זה' ? ids[x.category_id] : c; if (c && l.indexOf(c) < 0) l.push(c); }); });
   var ok = function (r) { return r.publish && r.in_guide !== false; }, rows = got[0].rows.filter(ok);
   if (white) { if (withBiz) rows = rows.concat(got[3].rows.filter(function (b) { return ok(b) && adCats[b.id]; }).map(function (b) { return Object.assign({}, b, { biz: true }); })); rows.forEach(function (r) { r.cat = (r.name.replace(/[^א-תa-z0-9]/gi, '') || r.name).charAt(0); }); }
@@ -1042,12 +1054,22 @@ async function guide(sec, mix) {
       out.push({ s: 'row', lead: '', rest: ad, tel: first });
     } else if (sec === 'gemach') {
       out.push({ s: 'row', lead: ad || r.name, rest: [ad ? 'משפ\' ' + r.name : '', r.description].filter(Boolean).join(', '), tel: first });
+    } else if (big[r.id + '|' + r.cat] || (big[r.id + '|*'] && r.categories.length === 1)) {
+      // רישום מוגדל: כל הפרטים בתוך מסגרת
+      var B = big[r.id + '|' + r.cat] || big[r.id + '|*'], pick = function (k) { return ph.filter(function (p) { return k === 'mobile' ? p.k === 'mobile' : p.k !== 'mobile'; }).map(function (p) { return gTel(p.n); }).join(', '); }, fax = r.phones.filter(function (p) { return p.p && p.k === 'fax'; }).map(function (p) { return gTel(p.n); }).join(', ');
+      out.push({ s: 'bighead', text: r.name + (r.description ? ' - ' + r.description : '') });
+      String(B.notes || '').split('\n').map(clean).filter(Boolean).forEach(function (t) { out.push({ s: 'bigtext', text: t }); });
+      if (ad) out.push({ s: 'bigtext', text: ad });
+      var tl = [pick('phone') ? 'טל: ' + pick('phone') : '', pick('mobile') ? 'נייד: ' + pick('mobile') : ''].filter(Boolean).join('   '); if (tl) out.push({ s: 'bigtel', text: tl });
+      if (fax) out.push({ s: 'bigtext', text: 'פקס: ' + fax });
+      (r.emails || []).filter(function (m) { return m.p; }).forEach(function (m) { out.push({ s: 'bigtext', text: m.a }); });
+      out[out.length - 1].bigEnd = true; ph = [];
     } else {
       out.push({ s: 'row', lead: r.name, rest: r.description || ad, tel: first });
       if (r.description && ad) out.push({ s: 'row', lead: '', rest: ad, tel: '' });
     }
     ph.slice(1).forEach(function (p) { out.push({ s: 'row', lead: '', rest: GKIND[p.k] || '', tel: gTel(p.n) }); });
-    var ref = r.biz ? 'ראה פרסומו בסיווג ' + adCats[r.id].join(', ') : refs[r.id + '|' + r.cat]; if (ref) out.push({ s: 'ref', text: ref });
+    var ref = r.biz ? 'ראה פרסומו בסיווג ' + adCats[r.id].join(', ') : typeof refs[r.id] === 'function' ? refs[r.id](r.cat) : refs[r.id + '|' + r.cat]; if (ref) out.push({ s: 'ref', text: ref });
     for (var i = start; i < out.length - 1; i++) out[i].keep = true;              // רשומה לא נחצית בין טורים
   });
   return { lines: out, count: rows.length, missing: missing };
@@ -1056,11 +1078,11 @@ function icml(lines, N, width) {
   function x(s) { return String(s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function id(kind, n) { return kind + '/' + x(n); }
   var tab = '<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader><Position type="unit">' + (width * 2.83465).toFixed(2) + '</Position></ListItem></TabList>';
-  function ps(n, at, extra) { return '<ParagraphStyle Self="' + id('ParagraphStyle', n) + '" Name="' + x(n) + '" ParagraphDirection="RightToLeftDirection" Composer="HL Composer Optyca" Justification="RightAlign" Hyphenation="false" ' + at + '><Properties><BasedOn type="object">$ID/NormalParagraphStyle</BasedOn>' + (extra || '') + '</Properties></ParagraphStyle>'; }
+  function ps(n, at, extra) { return '<ParagraphStyle Self="' + id('ParagraphStyle', n) + '" Name="' + x(n) + '" ParagraphDirection="RightToLeftDirection" Composer="HL Composer Optyca" ' + (/Justification=/.test(at) ? '' : 'Justification="RightAlign" ') + 'Hyphenation="false" ' + at + '><Properties><BasedOn type="object">$ID/NormalParagraphStyle</BasedOn>' + (extra || '') + '</Properties></ParagraphStyle>'; }
   function cs(n, at) { return '<CharacterStyle Self="' + id('CharacterStyle', n) + '" Name="' + x(n) + '" ' + at + '><Properties><BasedOn type="object">$ID/NormalCharacterStyle</BasedOn></Properties></CharacterStyle>'; }
   function run1(st, t, br) { return '<CharacterStyleRange AppliedCharacterStyle="' + (st ? id('CharacterStyle', st) : '$ID/NormalCharacterStyle') + '">' + (t ? '<Content>' + x(t) + '</Content>' : '') + (br ? '<Br />' : '') + '</CharacterStyleRange>'; }
   var body = lines.map(function (l, i) {
-    var end = i < lines.length - 1, st = l.s === 'head' ? N.head : l.s === 'ref' ? N.ref : l.s === 'name' ? N.line : N.row, r = '';
+    var end = i < lines.length - 1, st = l.s === 'head' ? N.head : l.s === 'ref' ? N.ref : l.s === 'name' ? N.line : l.s === 'bighead' ? N.bighead : l.s === 'bigtext' || l.s === 'bigtel' ? N.bigtext : N.row, r = '';
     if (l.s === 'name') r = run1(l.biz ? N.biz : '', l.text, end);
     else if (l.s !== 'row') r = run1('', l.text, end);
     else { if (l.lead) r += run1(N.name, l.lead, false); r += run1('', (l.rest ? ' ' + l.rest : '') + (l.tel ? '\t' : ''), false); r += run1(l.tel ? N.tel : '', l.tel, end); }
@@ -1068,30 +1090,30 @@ function icml(lines, N, width) {
   }).join('\n');
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<?aid style="50" type="snippet" readerVersion="6.0" featureSet="513" product="8.0(370)" ?>\n<?aid SnippetType="InCopyInterchange"?>\n<Document DOMVersion="8.0" Self="kavvim_doc">\n' +
     '<Color Self="Color/KavvimRed" Model="Process" Space="CMYK" ColorValue="0 100 100 15" Name="KavvimRed" />\n<RootCharacterStyleGroup Self="kavvim_cs"><CharacterStyle Self="$ID/NormalCharacterStyle" Name="Default" />' + cs(N.name, 'FontStyle="Bold"') + (N.tel === N.name ? '' : cs(N.tel, 'FontStyle="Bold"')) + cs(N.biz, 'FillColor="Color/KavvimRed"') + '</RootCharacterStyleGroup>\n' +
-    '<RootParagraphStyleGroup Self="kavvim_ps"><ParagraphStyle Self="$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" />' + ps(N.head, 'PointSize="13" FontStyle="Bold" FillColor="Color/KavvimRed" SpaceBefore="6" SpaceAfter="2" KeepWithNext="2"') + ps(N.line, 'PointSize="8.5" FontStyle="Bold" SpaceBefore="2"') + ps(N.row, 'PointSize="8"', tab) + ps(N.ref, 'PointSize="7.5"') + '</RootParagraphStyleGroup>\n' +
+    '<RootParagraphStyleGroup Self="kavvim_ps"><ParagraphStyle Self="$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" />' + ps(N.head, 'PointSize="13" FontStyle="Bold" FillColor="Color/KavvimRed" SpaceBefore="6" SpaceAfter="2" KeepWithNext="2"') + ps(N.line, 'PointSize="8.5" FontStyle="Bold" SpaceBefore="2"') + ps(N.bighead, 'PointSize="9.5" FontStyle="Bold" FillColor="Color/KavvimRed" SpaceBefore="6" KeepWithNext="2"') + ps(N.bigtext, 'PointSize="8.5" Justification="CenterAlign"') + ps(N.row, 'PointSize="8"', tab) + ps(N.ref, 'PointSize="7.5"') + '</RootParagraphStyleGroup>\n' +
     '<Story Self="kavvim_story" TrackChanges="false" StoryTitle="" AppliedTOCStyle="n" AppliedNamedGrid="n"><StoryPreference OpticalMarginAlignment="false" OpticalMarginSize="12" StoryDirection="RightToLeftDirection" />\n' + body + '\n</Story>\n</Document>\n';
 }
 function guideBox() {
-  var D = { head: 'קווים כותרת', line: 'קווים שורת שם', row: 'קווים רשומה', ref: 'קווים הפניה', name: 'קווים שם', biz: 'קווים שם עסק', tel: 'קווים טלפון', width: 60 }, L = { head: 'כותרת (אות או סיווג)', line: 'שורת שם (תושבים)', row: 'שורת כתובת וטלפון', ref: 'שורת "ראה פרסומנו"', name: 'שם (סגנון תו)', biz: 'שם עסק באדום (סגנון תו)', tel: 'טלפון (סגנון תו)' }, saved = {}, F = {};
+  var D = { head: 'קווים כותרת', bighead: 'קווים מוגדל כותרת', bigtext: 'קווים מוגדל טקסט', line: 'קווים שורת שם', row: 'קווים רשומה', ref: 'קווים הפניה', name: 'קווים שם', biz: 'קווים שם עסק', tel: 'קווים טלפון', width: 60 }, L = { head: 'כותרת (אות או סיווג)', bighead: 'רישום מוגדל: כותרת', bigtext: 'רישום מוגדל: טקסט', line: 'שורת שם (תושבים)', row: 'שורת כתובת וטלפון', ref: 'שורת "ראה פרסומנו"', name: 'שם (סגנון תו)', biz: 'שם עסק באדום (סגנון תו)', tel: 'טלפון (סגנון תו)' }, saved = {}, F = {};
   try { saved = JSON.parse(localStorage.getItem('kavvim_indesign') || '{}'); } catch (e) {}
   Object.keys(L).forEach(function (k) { F[k] = el('input', { value: saved[k] || D[k] }); }); F.width = el('input', { type: 'number', min: 20, max: 250, step: '0.5', value: saved.width || D.width });
   var sec = select([['business', 'עסקים'], ['resident', 'תושבים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות']], 'business'), part = select([['60', 'ניסיון, 60 שורות ראשונות'], ['', 'הכול']], '60'), mix = el('input', { type: 'checkbox', checked: true }), mixL = el('label', { style: 'align-self:end;padding-bottom:10px' }, mix, ' לשלב עסקים מפרסמים, באדום'), show = el('div'), go1 = el('button', {}, 'הורדה לאינדיזיין'), see = el('button', { 'class': 'sec' }, 'תצוגה מקדימה');
   sec.onchange = function () { mixL.hidden = sec.value !== 'resident'; }; mixL.hidden = true;
   async function make() { var g = await guide(sec.value, mix.checked); if (!g.count) throw new Error('אין רשומות לפרסום ברשימה הזאת'); if (g.missing) g.warn = g.missing + ' רשומות בלי סיווג לא ייכנסו למדריך.'; if (part.value) g.lines = g.lines.slice(0, Number(part.value)); return g; }
   function draw(g) {
-    show.replaceChildren(g.warn ? el('div', { 'class': 'warnbox' }, g.warn) : '', el('p', { 'class': 'note' }, 'סדר ותוכן בלבד. הגופן והמידות נקבעים באינדיזיין. מוצגות עד 120 שורות.'), el('div', { 'class': 'gd' }, g.lines.slice(0, 120).map(function (l) {
+    show.replaceChildren(g.warn ? el('div', { 'class': 'warnbox' }, g.warn) : '', el('p', { 'class': 'note' }, 'סדר ותוכן בלבד. הגופן והמידות נקבעים באינדיזיין. מוצגות עד 120 שורות.'), el('div', { 'class': 'gd' }, (function (ls) { var o = [], box = null; ls.forEach(function (l) { if (/^big/.test(l.s)) { if (!box) { box = el('div', { 'class': 'bigbox' }); o.push(box); } box.append(l.s === 'bighead' ? el('p', { 'class': 'bh' }, l.text) : el('p', { 'class': l.s === 'bigtel' ? 'bt' : '' }, l.text)); if (l.bigEnd) box = null; } else { box = null; o.push(l); } }); return o; })(g.lines.slice(0, 120)).map(function (l) { if (l instanceof Element) return l;
       return l.s === 'head' ? el('p', { 'class': 'h' }, l.text) : l.s === 'name' ? el('p', { 'class': 'n' + (l.biz ? ' biz' : '') }, l.text) : l.s === 'ref' ? el('p', {}, l.text) : el('p', { 'class': 'r' }, el('span', {}, el('b', {}, l.lead), l.rest ? ' ' + l.rest : ''), l.tel ? [el('i'), el('b', { 'class': 'num' }, l.tel)] : null); })));
   }
   see.onclick = function () { run(see, async function () { draw(await make()); }); };
   go1.onclick = function () { run(go1, async function () {
     var N = {}, w = Number(F.width.value); Object.keys(L).forEach(function (k) { N[k] = F[k].value.trim(); if (!N[k]) throw new Error('חסר שם סגנון: ' + L[k]); }); if (!(w >= 20)) throw new Error('רוחב הטור לא תקין');
-    if (new Set([N.head, N.line, N.row, N.ref]).size < 4) throw new Error('לכותרת, לשורת השם, לשורת הכתובת ולהפניה צריכים להיות שמות סגנון שונים');
+    if (new Set([N.head, N.line, N.row, N.ref, N.bighead, N.bigtext]).size < 6) throw new Error('לכותרת, לשורת השם, לשורת הכתובת ולהפניה צריכים להיות שמות סגנון שונים');
     try { localStorage.setItem('kavvim_indesign', JSON.stringify(Object.assign({ width: w }, N))); } catch (e) {}
     var g = await make(); draw(g);
     var a = el('a', { href: URL.createObjectURL(new Blob([icml(g.lines, N, w)], { type: 'application/xml' })), download: 'קווים ' + SEC[sec.value].many.replace('"', '') + (part.value ? ' ניסיון' : '') + '.icml' }); document.body.append(a); a.click(); a.remove(); say('הקובץ ירד. באינדיזיין: File > Place');
   }); };
   return el('div', {}, el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'לאינדיזיין'), el('div', { 'class': 'bar' }, field('רשימה', sec), field('כמה', part), mixL, see, go1),
-    el('details', {}, el('summary', {}, 'שמות הסגנונות ורוחב הטור'), el('p', { 'class': 'note' }, 'אם רושמים כאן את שמות הסגנונות שכבר קיימים במסמך של המדריך, הטקסט יקבל אותם בדיוק. אם לא, ייווצרו סגנונות חדשים.'), el('div', { 'class': 'grid' }, Object.keys(L).map(function (k) { return field(L[k], F[k]); }), field('רוחב הטור במ"מ', F.width)))), show);
+    el('p', { 'class': 'note' }, 'רישום מוגדל יוצא בשני סגנונות משלו. את המסגרת האדומה מגדירים פעם אחת בסגנונות האלה באינדיזיין (Paragraph Border).'), el('details', {}, el('summary', {}, 'שמות הסגנונות ורוחב הטור'), el('p', { 'class': 'note' }, 'אם רושמים כאן את שמות הסגנונות שכבר קיימים במסמך של המדריך, הטקסט יקבל אותם בדיוק. אם לא, ייווצרו סגנונות חדשים.'), el('div', { 'class': 'grid' }, Object.keys(L).map(function (k) { return field(L[k], F[k]); }), field('רוחב הטור במ"מ', F.width)))), show);
 }
 
 // ---------------------------------------------------------------- ייצוא
