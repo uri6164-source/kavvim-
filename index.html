@@ -1034,8 +1034,16 @@ function msgCard(list, kind, back) {
   // הנוסח של לקוח אחד, עם השם, הקישור האישי והיתרה שלו
   async function textFor(c) {
     var t = conf['tpl_' + kind] || TPL[kind][1], bad = '';
+    // נפתח מכרטיס העסק, בלי פרטי המודעה: מביאים את המודעה של המהדורה הפתוחה
+    if (!c.adDone && (c.balance == null || (kind === 'approve' && !c.ad_id)) && /\{(יתרה|מחיר|תשלום|גודל)\}/.test(t + (kind === 'approve' ? '{גודל}' : ''))) {
+      c.adDone = true; var ads = (await rpc('ads_info', { p_business: c.id }).catch(function () { return []; })).filter(function (x) { return x.is_open; });
+      if (ads.length) { Object.assign(c, { edition: c.edition || ads[0].edition, sizes: c.sizes || ads.map(function (x) { return x.size; }).join(', '), ad_id: c.ad_id || (ads.find(function (x) { return x.image_path && x.approval !== 'approved'; }) || ads[0]).id });
+        if (ads[0].price !== undefined) { var sum = function (k) { return ads.reduce(function (s, x) { return s + Number(x[k] || 0); }, 0); }; c.price = sum('price'); c.paid = sum('paid'); c.balance = c.price - c.paid; } }
+      else c.noAd = true;
+    }
+    if (c.noAd && /\{(יתרה|מחיר|תשלום|גודל)\}/.test(t)) bad = 'לעסק הזה אין מודעה במהדורה הפתוחה.';
     if (t.indexOf('{קישור}') >= 0) { if (!conf.customer_url) bad = 'עוד לא הוגדרה כתובת לדף הלקוח. מגדירים אותה במסך "מיילים".'; else if (kind === 'approve' && !c.ad_id) bad = 'ללקוח הזה אין מודעה לאישור.'; else t = t.split('{קישור}').join(conf.customer_url + '#' + await rpc('new_customer_link', { p_business: c.id, p_ad: kind === 'approve' ? c.ad_id : null })); }
-    if (t.indexOf('{יתרה}') >= 0 && c.balance == null) bad = 'היתרה לא ידועה כאן. תזכורת תשלום שולחים מדו"ח המפרסמים.';
+    if (!bad && /\{(יתרה|מחיר)\}/.test(t) && c.balance == null) bad = 'רק מנהל רואה מחירים ויתרות, ולכן אי אפשר לשלוח את הנוסח הזה.';
     if (kind === 'debt' && c.balance != null && !(Number(c.balance) > 0)) bad = 'ללקוח הזה אין יתרה לתשלום.';
     return { bad: bad, text: t.split('{שם}').join(c.contact_name || c.name).split('{מהדורה}').join(c.edition || S.edition || '').split('{גודל}').join(c.sizes || '').split('{יתרה}').join(c.balance == null ? '' : money(c.balance)).split('{מחיר}').join(c.price == null ? '' : money(c.price)).split('{תשלום}').join(payLine(c)).replace(/\n{3,}/g, '\n\n') };
   }
