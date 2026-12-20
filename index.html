@@ -1268,7 +1268,7 @@ async function staffView() {
     el('h2', {}, 'הוספת עובד או שינוי'), el('form', { 'class': 'box', onsubmit: function (e) { e.preventDefault(); run(b, async function () {
       var wait = false; if (pw.value) { if (pw.value.length < 8) throw new Error('הסיסמה צריכה לפחות 8 תווים'); wait = await signup(); }
       await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: r.value, p_active: !!a.value }).catch(function (x) { throw new Error(/אין משתמש/.test(x.message) ? 'לעובד הזה עוד אין משתמש. כדי ליצור אותו, ממלאים גם סיסמה ראשונית.' : x.message); });
-      await staffView(); say(wait === 'old' ? 'נשמר. לעובד הזה כבר היה משתמש, ולכן הסיסמה שלו לא השתנתה.' : wait ? 'נשמר. נשלח לעובד מייל אישור, והוא צריך ללחוץ עליו לפני הכניסה הראשונה.' : 'נשמר' + (pw.value ? '. העובד יכול להיכנס עם המייל והסיסמה.' : ''));
+      await staffView(); say(wait === 'old' ? 'נשמר. לעובד הזה כבר היה משתמש, ולכן הסיסמה שלו לא השתנתה.' : 'נשמר' + (pw.value ? '. העובד יכול להיכנס עם המייל והסיסמה. מייל האישור ש-Supabase שולח לו לא נחוץ.' : ''));
     }); } },
       el('div', { 'class': 'grid' }, field('מייל', m), field('שם', n), field('סיסמה ראשונית', pw), field('הרשאה', r), field('מצב', a)),
       el('p', { 'class': 'note' }, 'עובד חדש: ממלאים הכול, כולל סיסמה ראשונית, ומוסרים לו אותה בעל פה. עובד קיים: אפשר להשאיר את הסיסמה ריקה. כדי לחסום עובד בוחרים "חסום", והוא לא יראה שום דבר.'),
