@@ -887,7 +887,7 @@ function moneyBox(a) {
 }
 // לעובד בלי הרשאת ניהול: צפייה בלבד
 function adView(a) {
-  return el('div', { 'class': 'adx' }, adFlow(a), el('div', { 'class': 'adnow' }, el('div', {}, el('h3', {}, a.size), el('div', { 'class': 'note' }, [a.category ? 'מודפס בסיווג ' + a.category : 'חסר סיווג להדפסה', a.graphics].filter(Boolean).join('  ·  ')), a.notes ? el('p', { 'class': 'note', style: 'white-space:pre-wrap' }, a.notes) : null), a.image_path ? el('a', { 'class': 'adpic', href: adPic(a), target: '_blank', rel: 'noopener' }, el('img', { src: adPic(a), alt: 'המודעה' })) : null));
+  return el('div', { 'class': 'adx' }, adFlow(a), el('div', { 'class': 'adnow' }, el('div', {}, el('h3', {}, a.size), el('div', { 'class': 'note' }, [a.category ? 'פרסום ב: ' + a.category : 'חסר סיווג להדפסה', a.graphics].filter(Boolean).join('  ·  ')), a.notes ? el('p', { 'class': 'note', style: 'white-space:pre-wrap' }, a.notes) : null), a.image_path ? el('a', { 'class': 'adpic', href: adPic(a), target: '_blank', rel: 'noopener' }, el('img', { src: adPic(a), alt: 'המודעה' })) : null));
 }
 // בחירת גודל בלחיצה אחת פותחת מודעה. אפשר גם להעתיק את המודעה מהמהדורה הקודמת
 function addAd(ed, last, ctx) {
@@ -930,7 +930,7 @@ function adPanel(a, ctx) {
   }); } }, 'רישום תשלום'));
   paint(); drawPic();
   return el('div', { 'class': 'adx' }, flow, a.import_note ? el('div', { 'class': 'warnbox', style: 'margin:0 0 10px' }, 'לבדיקה מההעברה: ' + a.import_note) : null,
-    el('div', { 'class': 'f4' }, field('גודל', size), field('מחיר', price), field('מודפס בסיווג', cat), field('מקור המודעה', src)), hint,
+    el('div', { 'class': 'f4' }, field('גודל', size), field('מחיר', price), field('פרסום ב:', cat), field('מקור המודעה', src)), hint,
     el('div', { 'class': 'adnow', style: 'margin-top:10px' }, el('div', {}, field('נוסח המודעה והערות', text), el('div', { 'class': 'chk' }, el('label', {}, ready, 'המודעה מוכנה')), appr), pic),
     tiles, (a.payments || []).map(function (p) { return el('div', { 'class': 'ln' }, el('b', {}, money(p.amount)), el('span', { 'class': 't note' }, [p.paid_on ? day(p.paid_on) : '', p.method, p.reference].filter(Boolean).join(', ')), el('button', { type: 'button', 'class': 'link', onclick: async function () {
       if (await ask('למחוק תשלום של ' + money(p.amount) + '?', 'היתרה תחושב מחדש. המחיקה נרשמת ביומן.', 'מחיקה', true)) run(null, async function () { await api('/rest/v1/payments?id=eq.' + p.id, 'DELETE'); S.touched = ctx.after; say('התשלום נמחק'); await ctx.refresh(); });
@@ -1092,12 +1092,12 @@ async function logView(st) {
   draw();
 }
 
-// רשימה לתיקון לפני ההדפסה: רשומות בלי סיווג, או מודעות בלי "מודפס בסיווג"
+// רשימה לתיקון לפני ההדפסה: רשומות בלי סיווג, או מודעות בלי "פרסום ב"
 async function fixView(st) {
   st = st || { sec: 'business', kind: 'cat' };
   var g = await guide(st.sec, false), rows = st.kind === 'adcat' ? g.noCatRows : g.missingRows, adcat = st.kind === 'adcat';
-  $('view').replaceChildren(el('h1', {}, adcat ? 'מודעות בלי "מודפס בסיווג"' : SEC[st.sec].many + ' בלי סיווג'),
-    el('p', {}, rows.length ? rows.length + (adcat ? ' עסקים. פותחים, בוחרים במודעה "מודפס בסיווג" ושומרים.' : ' רשומות לא ייכנסו למדריך. פותחים, מוסיפים סיווג ושומרים.') : 'הכול מסודר, אין מה לתקן.'),
+  $('view').replaceChildren(el('h1', {}, adcat ? 'מודעות בלי "פרסום ב"' : SEC[st.sec].many + ' בלי סיווג'),
+    el('p', {}, rows.length ? rows.length + (adcat ? ' עסקים. פותחים, בוחרים במודעה "פרסום ב" ושומרים.' : ' רשומות לא ייכנסו למדריך. פותחים, מוסיפים סיווג ושומרים.') : 'הכול מסודר, אין מה לתקן.'),
     el('div', { 'class': 'acts', style: 'margin:0 0 16px' }, el('button', { 'class': 'sec', onclick: function () { go('export'); } }, 'חזרה להפקת המדריך')),
     rows.length ? table(rows.map(function (x) { return Object.assign({ section: st.sec }, x); }), false, function () { return fixView(st); }) : null);
 }
@@ -1297,7 +1297,7 @@ function guideBox() {
   Object.keys(L).forEach(function (k) { F[k] = el('input', { value: saved[k] || D[k] }); }); F.width = el('input', { type: 'number', min: 20, max: 250, step: '0.5', value: saved.width || D.width });
   var sec = select([['business', 'עסקים'], ['resident', 'תושבים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות']], 'business'), part = select([['60', 'ניסיון, 60 שורות ראשונות'], ['', 'הכול']], '60'), mix = el('input', { type: 'checkbox', checked: true }), mixL = el('label', { style: 'align-self:end;padding-bottom:10px' }, mix, ' לשלב עסקים מפרסמים, באדום'), show = el('div'), go1 = el('button', {}, 'הורדה לאינדיזיין'), see = el('button', { 'class': 'sec' }, 'תצוגה מקדימה');
   sec.onchange = function () { mixL.hidden = sec.value !== 'resident'; }; mixL.hidden = true;
-  async function make() { var g = await guide(sec.value, mix.checked); if (!g.count) throw new Error(sec.value === 'business' ? 'אין עסקים עם מודעה במהדורה הפתוחה' : 'אין רשומות לפרסום ברשימה הזאת'); if (g.noCat) g.warn2 = g.noCat + ' מודעות בלי "מודפס בסיווג". בלי זה לא יופיע "ראה פרסומנו". משלימים בכרטיס העסק.';
+  async function make() { var g = await guide(sec.value, mix.checked); if (!g.count) throw new Error(sec.value === 'business' ? 'אין עסקים עם מודעה במהדורה הפתוחה' : 'אין רשומות לפרסום ברשימה הזאת'); if (g.noCat) g.warn2 = g.noCat + ' מודעות בלי "פרסום ב". בלי זה לא יופיע "ראה פרסומנו". משלימים בכרטיס העסק.';
     if (g.missing) g.warn = g.missing + (sec.value === 'business' ? ' עסקים מפרסמים בלי סיווג לא ייכנסו למדריך. כדאי להוסיף להם סיווג.' : ' רשומות בלי סיווג לא ייכנסו למדריך.'); if (part.value) g.lines = g.lines.slice(0, Number(part.value)); return g; }
   function draw(g) {
     // אזהרה עם השמות עצמם, וכפתור לרשימה שאפשר לעבוד ממנה
