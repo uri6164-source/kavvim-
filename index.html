@@ -315,6 +315,8 @@ async function start() {
   go('home', d);
 }
 function boss() { return S.me && S.me.role === 'manager'; }
+// מנהל טכני: חיבורים, סקריפטים והעברת נתונים
+function tech() { return boss() && !!S.me.tech; }
 // במה העובד הזה רשאי לעבוד. מנהל רשאי בהכול. המאגר עצמו אוכף את זה גם כן
 function can(a) { return boss() || !!(S.me && (!S.me.perms || S.me.perms.indexOf(a) >= 0)); }
 // עדכונים נכנסים לרשימה מסוימת, מכל מקור
@@ -325,7 +327,7 @@ function permText(p) { var o = []; AREA_SECS.forEach(function (s) { var c = AREA
 function go(tab, arg) {
   S.tab = tab; if (tab !== 'search') $('gq').value = '';
   var m = boss(), t = [['home', 'ראשי'], 'רשומות', can('resident') && ['resident', 'תושבים'], can('business') && ['business', 'עסקים'], can('gemach') && ['gemach', 'גמ"חים'], can('institution') && ['institution', 'מוסדות'], 'עבודה שוטפת', m && ['ads', 'פרסום ותשלומים'], can('business') && ['calls', 'שיחות ותזכורות'], canAnyIn() && ['pending', 'עדכונים נכנסים'], m && ['report', 'דו"ח מפרסמים'], can('export') && ['export', 'הפקת המדריך'],
-    'ניהול', can('cats') && ['cats', 'סיווגים ורחובות'], m && ['tpl', 'מיילים'], m && ['import', 'העברת נתונים'], m && ['site', 'חיבור לאתר'], m && ['log', 'יומן פעולות'], m && ['staff', 'עובדים']].filter(Boolean).filter(function (x, i, a) { return typeof x !== 'string' || (a[i + 1] && typeof a[i + 1] !== 'string'); });
+    'ניהול', can('cats') && ['cats', 'סיווגים ורחובות'], m && ['tpl', 'מיילים'], tech() && ['import', 'העברת נתונים'], tech() && ['site', 'חיבור לאתר'], m && ['log', 'יומן פעולות'], m && ['staff', 'עובדים']].filter(Boolean).filter(function (x, i, a) { return typeof x !== 'string' || (a[i + 1] && typeof a[i + 1] !== 'string'); });
   $('nav').replaceChildren.apply($('nav'), t.map(function (x) { return typeof x === 'string' ? el('small', {}, x) : el('button', { 'class': SEC[x[0]] ? 'kn k-' + x[0] : null, 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go(x[0]); } }, x[1]); }));
   $('view').replaceChildren(el('p', { 'class': 'note' }, 'טוען…'));
   var f = SEC[tab] ? function () { return listView(tab, arg); } : { home: homeView, calls: callsView, todo: todoView, search: searchView, report: reportView, tpl: tplView, site: siteView, log: logView, fix: fixView, pending: pendingView, cats: catsView, ads: adsView, 'export': exportView, 'import': importView, staff: staffView }[tab];
@@ -841,7 +843,7 @@ async function pendingView(st) {
     mins === null ? el('div', { 'class': 'warnbox' }, conn ? 'נוצרה סיסמה, אבל הסקריפט בגוגל עוד לא התחבר.' : 'המערכת הטלפונית עוד לא מחוברת.') : mins > 10 ? el('div', { 'class': 'warnbox' }, 'לא התקבל עדכון מהסקריפט מאז ' + new Date(conn.last_seen).toLocaleString('he-IL') + '. כדאי לבדוק אותו.') : el('p', { 'class': 'note' }, 'מחובר. סנכרון אחרון: ' + new Date(conn.last_seen).toLocaleTimeString('he-IL')),
     el('div', { 'class': 'sub' }, tabs.map(function (t) { var n = count(t[0]); return el('button', { 'class': SEC[t[0]] ? 'ks k-' + t[0] : null, 'aria-pressed': String(t[0] === st.sec), onclick: function () { to('sec', t[0]); } }, t[1] + (n ? ' (' + n + ')' : '')); })),
     st.sec === 'message' || !inSec.length ? null : el('div', { 'class': 'sub small' }, el('button', { 'class': 'st', 'aria-pressed': String(!st.status), onclick: function () { to('status', ''); } }, 'הכול ' + inSec.length), Object.keys(STATUS).map(function (k) { var n = inSec.filter(function (p) { return (p.data || {}).status === k; }).length; return n ? el('button', { 'class': 'st ' + STATUS[k][0], title: STATUS[k][1], 'aria-pressed': String(st.status === k), onclick: function () { to('status', k); } }, k + ' ' + n) : null; })),
-    el('div', { 'class': 'bar' }, field('הצגה', show), el('button', { 'class': 'sec', onclick: function () { run(this, again); } }, 'רענון'), el('a', { href: PHONE_PANEL, target: '_blank', rel: 'noopener' }, 'נוסחים והגדרות הקו'), boss() ? el('button', { 'class': 'link', onclick: connectCard }, 'הגדרת החיבור') : null),
+    el('div', { 'class': 'bar' }, field('הצגה', show), el('button', { 'class': 'sec', onclick: function () { run(this, again); } }, 'רענון'), el('a', { href: PHONE_PANEL, target: '_blank', rel: 'noopener' }, 'נוסחים והגדרות הקו'), tech() ? el('button', { 'class': 'link', onclick: connectCard }, 'הגדרת החיבור') : null),
     list.length ? el('div', {}, list.map(function (p) {
       var msg = p.section === 'message', url = /^https:\/\//.test(p.recording_url || '') ? p.recording_url : '', stat = (p.data || {}).status, sc = STATUS[stat];
       return el('div', { 'class': 'box' + (sc ? ' st ' + sc[0] : '') }, sc ? el('span', { 'class': 'tag st ' + sc[0], title: sc[1] }, stat) : null, wait ? null : el('span', { 'class': 'tag' + (p.status === 'rejected' ? ' b' : '') }, ST[p.status]), el('span', { 'class': 'note' }, (((p.data || {}).sheet ? 'גיליון האתר' : SRC[p.source]) || '') + ', ' + new Date(p.created_at).toLocaleString('he-IL') + (p.caller ? ', ממספר ' + fmt(digits(p.caller)) : '')),
@@ -1239,13 +1241,13 @@ async function mailBox() {
     c = c || {};
   }); }
   box.replaceChildren(el('h2', { style: 'margin-top:0' }, 'שליחת מיילים אוטומטית'),
-    el('p', {}, !c ? 'עוד לא מחובר. עד שמחברים, שולחים דרך "טיוטה בג\'ימייל".' : mins === null ? 'נוצר סקריפט, אבל הוא עוד לא התחבר.' : mins > 5 ? el('span', { 'class': 'tag b' }, 'הסקריפט לא התחבר מאז ' + new Date(c.last_seen).toLocaleString('he-IL') + '. כדאי לבדוק אותו.') : el('span', { 'class': 'tag g' }, 'מחובר. בדיקה אחרונה: ' + new Date(c.last_seen).toLocaleTimeString('he-IL'))),
+    el('p', {}, !c ? 'עוד לא מחובר. עד שמחברים, שולחים דרך "טיוטה בג\'ימייל".' + (tech() ? '' : ' את החיבור עושה המנהל הטכני.') : mins === null ? 'נוצר סקריפט, אבל הוא עוד לא התחבר.' : mins > 5 ? el('span', { 'class': 'tag b' }, 'הסקריפט לא התחבר מאז ' + new Date(c.last_seen).toLocaleString('he-IL') + '. כדאי לבדוק אותו.') : el('span', { 'class': 'tag g' }, 'מחובר. בדיקה אחרונה: ' + new Date(c.last_seen).toLocaleTimeString('he-IL'))),
     held.length ? el('div', { 'class': 'warnbox' }, el('b', {}, held.length + ' מיילים הצטברו כשהשליחה לא פעלה, ולא נשלחו'), el('p', { style: 'margin:4px 0' }, 'הם יישלחו רק אם תאשר. כדאי לעבור על הרשימה קודם.'),
       el('details', {}, el('summary', {}, 'למי'), held.slice(0, 200).map(function (x) { return el('div', {}, (x.businesses || {}).name + ', ' + x.address + ', ' + new Date(x.created_at).toLocaleString('he-IL')); })),
       el('div', { 'class': 'acts', style: 'margin-top:8px' }, el('button', { onclick: function () { run(this, async function () { if (!await ask('לשלוח ' + held.length + ' מיילים?', 'הם יישלחו עכשיו מהחשבון של קווים.', 'שליחה')) return; await api('/rest/v1/messages?status=eq.held', 'PATCH', { status: 'queued' }); say('נכנסו לתור'); await tplView(); }); } }, 'לשלוח אותם'), el('button', { 'class': 'link', onclick: function () { run(this, async function () { if (!await ask('למחוק את המיילים שלא נשלחו?', 'הם לא יישלחו, וגם יימחקו מיומן ההודעות של העסקים.', 'מחיקה', true)) return; await api('/rest/v1/messages?status=eq.held', 'DELETE'); say('נמחק'); await tplView(); }); } }, 'מחיקה'))) : null,
     wait ? el('p', { 'class': mins === null || mins > 10 ? 'warnbox' : null }, wait + ' מיילים מחכים לשליחה.' + (mins === null || mins > 10 ? ' הם לא יישלחו עד שהסקריפט יפעל. אפשר למחוק אותם מכאן:' : ''), mins === null || mins > 10 ? el('button', { 'class': 'link', onclick: function () { run(this, async function () { if (!await ask('למחוק את המיילים שמחכים בתור?', 'הם לא יישלחו, וגם יימחקו מיומן ההודעות של העסקים.', 'מחיקה', true)) return; await api('/rest/v1/messages?status=in.(queued,sending)', 'DELETE'); say('נמחק'); await tplView(); }); } }, 'מחיקת התור') : null) : null,
     bad.length ? el('div', { 'class': 'warnbox' }, el('b', {}, bad.length + ' מיילים לא נשלחו'), bad.slice(0, 20).map(function (x) { return el('div', {}, (x.businesses || {}).name + ', ' + x.address + ': ' + (x.error || '')); }), el('div', { 'class': 'acts', style: 'margin-top:8px' }, el('button', { 'class': 'sec', onclick: function () { run(this, async function () { await api('/rest/v1/messages?status=eq.failed&id=in.(' + bad.map(function (x) { return x.id; }).join(',') + ')', 'PATCH', { status: 'queued', error: null }); say('נכנסו שוב לתור'); await tplView(); }); } }, 'לשלוח שוב את כולם'), el('button', { 'class': 'link', onclick: function () { run(this, async function () { if (!await ask('למחוק את המיילים שלא נשלחו?', 'הם יימחקו מיומן ההודעות של העסקים.', 'מחיקה', true)) return; await api('/rest/v1/messages?status=eq.failed&id=in.(' + bad.map(function (x) { return x.id; }).join(',') + ')', 'DELETE'); say('נמחק'); await tplView(); }); } }, 'מחיקה'))) : null,
-    el('button', { 'class': c ? 'sec' : null, onclick: make }, c ? 'יצירת סקריפט חדש' : 'חיבור: יצירת הסקריפט'), out);
+    tech() ? el('button', { 'class': c ? 'sec' : null, onclick: make }, c ? 'יצירת סקריפט חדש' : 'חיבור: יצירת הסקריפט') : null, out);
   return box;
 }
 // המיילים האחרונים שיצאו דרך התור, כמו "דואר יוצא"
@@ -1261,10 +1263,10 @@ async function tplView() {
   var c = await settings(), F = {}, url = el('input', { dir: 'ltr', value: c.customer_url || '', placeholder: 'https://kavvim.net/ishur.html' }), b = el('button', {}, 'שמירה');
   $('view').replaceChildren(el('h1', {}, 'מיילים'), boss() ? await mailBox() : null, await mailLog(),
     el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'נוסחי הודעות, למייל ולוואטסאפ'), el('p', { 'class': 'note' }, 'מילים בסוגריים מוחלפות לבד: {שם} {מהדורה} {גודל} {מחיר} {תשלום} {יתרה} {קישור}. {תשלום} כותב את המחיר ומה שולם עד עכשיו.'), Object.keys(TPL).map(function (k) { F[k] = el('textarea', { rows: 7, value: c['tpl_' + k] || TPL[k][1] }); return el('div', { style: 'margin-bottom:16px' }, field(TPL[k][0], F[k])); })),
-    el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'דף הלקוח'), el('p', {}, 'דף שבו הלקוח מאשר את המודעה ומתקן פרטים, בקישור אישי. מורידים את הקובץ, מעלים אותו לאתר, ורושמים כאן את הכתובת.'), el('button', { 'class': 'sec', onclick: function () { var a = el('a', { href: URL.createObjectURL(new Blob([CUSTOMER_PAGE.replace('__BASE__', BASE).replace('__KEY__', S.key)], { type: 'text/html' })), download: 'ishur.html' }); document.body.append(a); a.click(); a.remove(); } }, 'הורדת דף הלקוח'), el('div', { style: 'margin-top:12px' }, field('הכתובת של הדף באתר', url))),
+    tech() ? el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'דף הלקוח'), el('p', {}, 'דף שבו הלקוח מאשר את המודעה ומתקן פרטים, בקישור אישי. מורידים את הקובץ, מעלים אותו לאתר, ורושמים כאן את הכתובת.'), el('button', { 'class': 'sec', onclick: function () { var a = el('a', { href: URL.createObjectURL(new Blob([CUSTOMER_PAGE.replace('__BASE__', BASE).replace('__KEY__', S.key)], { type: 'text/html' })), download: 'ishur.html' }); document.body.append(a); a.click(); a.remove(); } }, 'הורדת דף הלקוח'), el('div', { style: 'margin-top:12px' }, field('הכתובת של הדף באתר', url))) : null,
     el('div', { 'class': 'acts' }, b));
   b.onclick = function () { run(b, async function () {
-    var u = url.value.trim(); if (u && !/^https:\/\/[^\s#]+$/.test(u)) throw new Error('הכתובת צריכה להתחיל ב-https://, בלי הסימן #');
+    var u = tech() ? url.value.trim() : c.customer_url || ''; if (u && !/^https:\/\/[^\s#]+$/.test(u)) throw new Error('הכתובת צריכה להתחיל ב-https://, בלי הסימן #');
     async function put(k, v) { if (!v) await api('/rest/v1/settings?key=eq.' + k, 'DELETE'); else { var r = await api('/rest/v1/settings?select=key&key=eq.' + k); if (r.length) await api('/rest/v1/settings?key=eq.' + k, 'PATCH', { value: v }); else await api('/rest/v1/settings', 'POST', { key: k, value: v }); } }
     await put('customer_url', u); for (var k in F) { var v = F[k].value.trim(); await put('tpl_' + k, v === TPL[k][1].trim() ? '' : v); } say('נשמר');
   }); };
@@ -1524,7 +1526,7 @@ async function staffView() {
   function perms(x) { return permText(x.perms || []); }
   $('view').replaceChildren(el('h1', {}, 'עובדים'), el('div', { 'class': 'acts', style: 'margin:0 0 14px' }, el('button', { onclick: function () { staffCard(null); } }, 'הוספת עובד')),
     el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['שם', 'מייל', 'מה מותר לו', 'מצב', 'כניסה אחרונה'].map(function (x) { return el('th', {}, x); }))), el('tbody', {}, list.map(function (x) {
-      return el('tr', { 'class': 'go', onclick: function () { staffCard(x); } }, el('td', {}, el('button', { 'class': 'link' }, x.full_name)), el('td', { dir: 'ltr', style: 'text-align:right' }, x.email), el('td', {}, x.role === 'manager' ? el('b', {}, 'מנהל: הכול') : perms(x)), el('td', {}, x.active ? el('span', { 'class': 'tag g' }, 'פעיל') : el('span', { 'class': 'tag b' }, 'חסום')), el('td', { 'class': 'note' }, x.last_sign_in ? new Date(x.last_sign_in).toLocaleString('he-IL') : 'עוד לא נכנס'));
+      return el('tr', { 'class': 'go', onclick: function () { staffCard(x); } }, el('td', {}, el('button', { 'class': 'link' }, x.full_name)), el('td', { dir: 'ltr', style: 'text-align:right' }, x.email), el('td', {}, x.role === 'manager' ? el('b', {}, x.tech ? 'מנהל טכני: הכול, כולל חיבורים' : 'מנהל: הכול') : perms(x)), el('td', {}, x.active ? el('span', { 'class': 'tag g' }, 'פעיל') : el('span', { 'class': 'tag b' }, 'חסום')), el('td', { 'class': 'note' }, x.last_sign_in ? new Date(x.last_sign_in).toLocaleString('he-IL') : 'עוד לא נכנס'));
     })))),
     );
 }
@@ -1542,13 +1544,14 @@ async function delStaff(x) {
 // כרטיס עובד: פרטים, תפקיד ובמה מותר לו לעבוד
 function staffCard(x) {
   var isNew = !x, dirty = false, m = el('input', { type: 'email', dir: 'ltr', required: '', autocomplete: 'off', value: x ? x.email : '', readOnly: !isNew }), n = el('input', { required: '', value: x ? x.full_name : '' }), pw = el('input', { type: 'text', dir: 'ltr', autocomplete: 'new-password', minlength: 8, placeholder: isNew ? 'לפחות 8 תווים' : '' }),
-    role = select([['editor', 'עובד: רק התחומים שמסומנים'], ['manager', 'מנהל: הכול, כולל כספים ועובדים']], x ? x.role : 'editor'), act = el('input', { type: 'checkbox', checked: x ? x.active : true }), box = el('div', { 'class': 'perms' }), b = el('button', {}, isNew ? 'הוספה' : 'שמירה');
+    role = select([['editor', 'עובד: רק התחומים שמסומנים'], ['manager', 'מנהל: הכול, כולל כספים ועובדים']], x ? x.role : 'editor'), act = el('input', { type: 'checkbox', checked: x ? x.active : true }), tk = el('input', { type: 'checkbox', checked: !!(x && x.tech) }), locked = !!(x && x.tech && !tech()), box = el('div', { 'class': 'perms' }), b = el('button', {}, isNew ? 'הוספה' : 'שמירה');
   // טבלה: לכל רשימה, רשומות קיימות ועדכונים נכנסים לפי מקור
   var C = {}, has = function (k) { return x ? (x.perms || []).indexOf(k) >= 0 : false; }, chk = function (k, lab) { C[k] = el('input', { type: 'checkbox', checked: has(k), 'aria-label': lab }); return C[k]; };
   box.append(el('table', { 'class': 'pt' }, el('thead', {}, el('tr', {}, el('th'), AREA_COLS.map(function (c) { return el('th', {}, c[1]); }))), el('tbody', {}, AREA_SECS.map(function (s) { return el('tr', {}, el('th', {}, el('span', { 'class': 'kt k-' + s[0] }, s[1])), AREA_COLS.map(function (c) { return el('td', {}, el('label', {}, chk(s[0] + c[0], s[1] + ': ' + c[1]))); })); }))),
     el('div', { 'class': 'pm' }, AREA_MORE.map(function (m) { return el('label', {}, chk(m[0], m[1]), m[1]); })),
     el('p', { 'class': 'note' }, 'עובד שמסומן רק לעדכונים רואה את הרשומה הקיימת כדי להשוות, אבל משנה אותה רק כשהוא מאשר עדכון.'));
-  function lock() { var mg = role.value === 'manager'; box.classList.toggle('off', mg); Object.keys(C).forEach(function (k) { C[k].disabled = mg; }); }
+  function lock() { var mg = role.value === 'manager'; box.classList.toggle('off', mg); Object.keys(C).forEach(function (k) { C[k].disabled = mg; }); tk.disabled = !mg || (x && x.user_id === S.me.user_id && x.tech); techRow.hidden = !tech(); if (!mg) tk.checked = false; }
+  var techRow = el('p', { 'class': 'pm' }, el('label', {}, tk, ' מנהל טכני: רואה ומשנה חיבורים לטלפון, לאתר ולמיילים, את דף הלקוח והעברת נתונים. מנהל רגיל רואה את כל העסק, בלי הדברים הטכניים.'));
   role.onchange = lock; lock();
   async function signup() {
     var res = await fetch(BASE + '/auth/v1/signup', { method: 'POST', headers: { apikey: S.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m.value.trim(), password: pw.value }) }).catch(function () { throw new Error('אין חיבור'); }), j = await res.json().catch(function () { return {}; }), msg = String(j.msg || j.message || j.error_description || j.error || '');
@@ -1562,17 +1565,18 @@ function staffCard(x) {
       var p = Object.keys(C).filter(function (k) { return C[k].checked; });
       if (role.value !== 'manager' && !p.length) throw new Error('צריך לסמן לפחות תחום אחד');
       if (isNew && !pw.value) throw new Error('לעובד חדש צריך סיסמה ראשונית');
-      if (!await ask(isNew ? 'להוסיף את ' + n.value.trim() + '?' : 'לשמור את השינויים?', [el('span', { style: 'display:block' }, m.value), el('span', { style: 'display:block' }, role.value === 'manager' ? 'מנהל: הכול' : 'מותר: ' + permText(p)), act.checked ? null : el('b', { style: 'display:block' }, 'חסום')], isNew ? 'הוספה' : 'שמירה')) return;
+      if (!await ask(isNew ? 'להוסיף את ' + n.value.trim() + '?' : 'לשמור את השינויים?', [el('span', { style: 'display:block' }, m.value), el('span', { style: 'display:block' }, role.value === 'manager' ? (tk.checked ? 'מנהל טכני: הכול, כולל חיבורים' : 'מנהל: הכול, בלי הדברים הטכניים') : 'מותר: ' + permText(p)), act.checked ? null : el('b', { style: 'display:block' }, 'חסום')], isNew ? 'הוספה' : 'שמירה')) return;
       var made = pw.value ? await signup() : null;
-      await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: role.value, p_active: act.checked, p_perms: p }).catch(function (er) { throw new Error(/אין משתמש/.test(er.message) ? 'לעובד הזה עוד אין משתמש. ממלאים סיסמה ראשונית.' : er.message); });
+      await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: role.value, p_active: act.checked, p_perms: p, p_tech: tech() ? tk.checked : null }).catch(function (er) { throw new Error(/אין משתמש/.test(er.message) ? 'לעובד הזה עוד אין משתמש. ממלאים סיסמה ראשונית.' : er.message); });
       $('dlg').close(); await staffView(); say(made === 'old' ? 'נשמר. לעובד כבר היה משתמש, והסיסמה שלו לא השתנתה.' : made ? 'נשמר. העובד נכנס עם המייל והסיסמה. מייל האישור ש-Supabase שולח לו לא נחוץ.' : 'נשמר');
     }); } }, el('h1', {}, isNew ? 'עובד חדש' : x.full_name),
     el('div', { 'class': 'grid' }, field('שם', n), field('מייל', m), isNew ? field('סיסמה ראשונית', pw) : null, field('תפקיד', role)),
-    el('h2', {}, 'במה מותר לו לעבוד'), box,
+    el('h2', {}, 'במה מותר לו לעבוד'), techRow, box,
     el('p', {}, el('label', {}, act, ' פעיל. עובד חסום לא רואה שום דבר.')),
-    !isNew && x.user_id !== S.me.user_id ? el('div', { 'class': 'acts', style: 'border-top:1px solid var(--line);padding-top:12px' }, el('button', { type: 'button', 'class': 'sec', onclick: function () { newPass(x); } }, 'קביעת סיסמה חדשה'), el('button', { type: 'button', 'class': 'link end', style: 'color:var(--bad)', onclick: function () { delStaff(x); } }, 'מחיקת העובד')) : null,
+    locked ? el('p', { 'class': 'warnbox' }, 'זה מנהל טכני. רק מנהל טכני יכול לשנות או למחוק אותו.') : null,
+    !isNew && !locked && x.user_id !== S.me.user_id ? el('div', { 'class': 'acts', style: 'border-top:1px solid var(--line);padding-top:12px' }, el('button', { type: 'button', 'class': 'sec', onclick: function () { newPass(x); } }, 'קביעת סיסמה חדשה'), el('button', { type: 'button', 'class': 'link end', style: 'color:var(--bad)', onclick: function () { delStaff(x); } }, 'מחיקת העובד')) : null,
     isNew ? el('p', { 'class': 'note' }, 'את הסיסמה מוסרים לעובד בעל פה.') : null,
-    el('div', { 'class': 'acts' }, b, el('button', { type: 'button', 'class': 'sec', onclick: function () { shutDlg(); } }, 'ביטול'))), function () { return dirty; });
+    el('div', { 'class': 'acts' }, locked ? null : b, el('button', { type: 'button', 'class': 'sec', onclick: function () { shutDlg(); } }, locked ? 'סגירה' : 'ביטול'))), function () { return dirty; });
   (isNew ? m : n).focus();
 }
 
