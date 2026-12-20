@@ -156,14 +156,17 @@ function pickKeys(e, hits, open, close, typed) {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.hidden) { open(); return; } if (!b.length) return; if (i >= 0) b[i].classList.remove('on'); i = e.key === 'ArrowDown' ? (i + 1) % b.length : (i <= 0 ? b.length : i) - 1; b[i].classList.add('on'); return; }
   if (e.key === 'Enter' && !hits.hidden) { var go = i >= 0 ? b[i] : typed ? b[0] : null; if (go) { e.preventDefault(); e.stopPropagation(); go.click(); } }
 }
-// רשימת הבחירה נפתחת למטה. אם אין מקום למטה היא נפתחת למעלה, כדי שהכרטיס לא יקפוץ
+// רשימת הבחירה נפתחת למטה, או למעלה אם שם יש יותר מקום. אף פעם לא גוללים את הכרטיס,
+// כי גלילה כזאת מזיזה את כל החלון. אם אין מקום לכל הרשימה, גוללים בתוך הרשימה עצמה
 function showHits(hits) {
-  hits.hidden = false; hits.classList.remove('up');
-  var p = hits.parentElement, sc = p; while (sc && sc !== document.body) { var o = getComputedStyle(sc).overflowY; if (o === 'auto' || o === 'scroll') break; sc = sc.parentElement; }
-  var lim = sc && sc !== document.body ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, b = p.getBoundingClientRect(), r = hits.getBoundingClientRect();
-  if (r.bottom <= lim.bottom) return;
-  if (b.top - r.height - 4 >= lim.top) { hits.classList.add('up'); return; }
-  hits.scrollIntoView({ block: 'nearest' });
+  hits.hidden = false; hits.classList.remove('up'); hits.style.maxHeight = ''; hits.style.overflowY = '';
+  var p = hits.parentElement, sc = p.parentElement; while (sc && sc !== document.body) { var o = getComputedStyle(sc).overflowY; if (o !== 'visible') break; sc = sc.parentElement; }
+  var lim = sc && sc !== document.body ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, b = p.getBoundingClientRect(), need = hits.getBoundingClientRect().height;
+  var below = Math.min(lim.bottom, innerHeight) - b.bottom - 10, above = b.top - Math.max(lim.top, 0) - 10;
+  if (need <= below) return;
+  if (need <= above) { hits.classList.add('up'); return; }
+  if (above > below) hits.classList.add('up');
+  hits.style.maxHeight = Math.max(90, Math.max(above, below)) + 'px'; hits.style.overflowY = 'auto';
 }
 // שדה בחירה עם הקלדה. value ו-onchange כמו ב-select. free: מותר גם טקסט שלא ברשימה
 function combo(opts, val, free) {
