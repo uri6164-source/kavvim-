@@ -615,9 +615,9 @@ async function edit(sec, r, after, pend, opts) {
   }
   if (hasAds && !isNew) { callsBox.append(el('p', { 'class': 'note' }, 'טוען…')); run(null, async function () { try { await drawCalls(); } catch (x) { callsBox.replaceChildren(el('p', { 'class': 'note' }, 'השיחות לא נטענו: ' + x.message)); } }); }
   async function drawMsgs() {
-    var m = await api('/rest/v1/messages?select=*&order=id.desc&limit=8&business_id=eq.' + r.id);
+    var z = await Promise.all([api('/rest/v1/messages?select=*&order=id.desc&limit=8&business_id=eq.' + r.id), mailLive()]), m = z[0], live = z[1];
     function guard(fn) { return function () { if (unsaved()) { say('יש שינויים שלא נשמרו. קודם לשמור אותם.', true); return; } fn(); }; }
-    msgBox.replaceChildren(el('div', {}, m.map(function (x) { return el('div', { 'class': 'note', style: 'margin-bottom:6px;white-space:pre-wrap' }, el('span', { 'class': 'tag' + (x.incoming ? ' g' : '') }, x.incoming ? 'מהלקוח' : CHAN[x.channel]), mailState(x, drawMsgs), new Date(x.created_at).toLocaleString('he-IL') + ' ', el('button', { type: 'button', 'class': 'link', onclick: async function () { if (await ask('למחוק את ההודעה מהרישום?', 'מתאים להודעה שנפתחה אבל לא נשלחה. זה לא מבטל הודעה שכבר נשלחה.', 'מחיקה', true)) run(null, async function () { await api('/rest/v1/messages?id=eq.' + x.id, 'DELETE'); say('נמחק'); await drawMsgs(); }); } }, 'מחיקה'), '\n' + x.body); })), m.length ? '' : el('p', { 'class': 'note' }, 'עוד לא תועדו הודעות.'),
+    msgBox.replaceChildren(el('div', {}, m.map(function (x) { return el('div', { 'class': 'note', style: 'margin-bottom:6px;white-space:pre-wrap' }, el('span', { 'class': 'tag' + (x.incoming ? ' g' : '') }, x.incoming ? 'מהלקוח' : CHAN[x.channel]), mailState(x, drawMsgs, live), new Date(x.created_at).toLocaleString('he-IL') + ' ', el('button', { type: 'button', 'class': 'link', onclick: async function () { if (await ask('למחוק את ההודעה מהרישום?', 'מתאים להודעה שנפתחה אבל לא נשלחה. זה לא מבטל הודעה שכבר נשלחה.', 'מחיקה', true)) run(null, async function () { await api('/rest/v1/messages?id=eq.' + x.id, 'DELETE'); say('נמחק'); await drawMsgs(); }); } }, 'מחיקה'), '\n' + x.body); })), m.length ? '' : el('p', { 'class': 'note' }, 'עוד לא תועדו הודעות.'),
       el('div', { 'class': 'acts', style: 'margin-top:8px' }, el('button', { type: 'button', 'class': 'sec', onclick: guard(function () { msgCard([r], 'general', reopen); }) }, 'שליחת הודעה'), el('button', { type: 'button', 'class': 'link', onclick: guard(function () { replyCard(r, reopen); }) }, 'תיעוד תשובה מהלקוח')));
   }
   if (hasAds && !isNew) run(null, drawMsgs);
@@ -981,9 +981,16 @@ var TPL = {
   details: ['בדיקת פרטים', 'שלום {שם},\nלפני הדפסת המדריך נשמח שתבדקו שהפרטים שלכם נכונים, ותתקנו אם צריך:\n{קישור}\n\nתודה רבה,\nקווים, 08-9741222']
 };
 async function settings() { var o = {}; (await api('/rest/v1/settings?select=*')).forEach(function (x) { o[x.key] = x.value; }); return o; }
+// האם הסקריפט בגוגל באמת פעיל: הוא בודק כל דקה, אז אם לא נשמע ממנו 10 דקות, השליחה לא עובדת
+async function mailLive() {
+  var c = (await api('/rest/v1/integrations?select=name,last_seen&name=eq.mail').catch(function () { return []; }))[0];
+  var on = !!(c && c.last_seen && Date.now() - new Date(c.last_seen) < 10 * 6e4);
+  return { on: on, why: on ? '' : !c ? 'השליחה האוטומטית במייל עוד לא מחוברת.' : !c.last_seen ? 'נוצר סקריפט לשליחת מיילים, אבל הוא עוד לא הותקן בחשבון של קווים, או שלא הופעל.' : 'הסקריפט לשליחת מיילים לא פעיל מאז ' + new Date(c.last_seen).toLocaleString('he-IL') + '.' };
+}
 // מצב של מייל שנשלח דרך התור, ושליחה חוזרת אם נכשל
-function mailState(x, again) {
+function mailState(x, again, live) {
   if (!x.status) return null;
+  if ((x.status === 'queued' || x.status === 'sending') && live && !live.on) return el('span', {}, el('span', { 'class': 'tag b', title: live.why }, 'תקוע בתור: השליחה לא פעילה'), ' ');
   var T = { queued: ['בתור לשליחה', 'w'], sending: ['בשליחה', 'w'], sent: ['נשלח', 'g'], failed: ['לא נשלח', 'b'] }, t = T[x.status];
   return el('span', {}, el('span', { 'class': 'tag ' + t[1], title: x.error || '' }, t[0]), x.status === 'failed' ? [x.error ? el('span', { 'class': 'note' }, ' ' + x.error + ' ') : null, el('button', { type: 'button', 'class': 'link', onclick: function () { run(this, async function () { await api('/rest/v1/messages?id=eq.' + x.id + '&status=eq.failed', 'PATCH', { status: 'queued', error: null }); say('נכנס שוב לתור'); await again(); }); } }, 'לשלוח שוב')] : null, ' ');
 }
@@ -1038,7 +1045,7 @@ function msgCard(list, kind, back) {
     wa.replaceChildren.apply(wa, nums.length ? nums.map(function (p) { return el('option', { value: p.n }, fmt(p.n) + (p.w ? '' : ' (לא סומן וואטסאפ)')); }) : [el('option', { value: '' }, 'אין מספר נייד')]);
     var em = c.emails || []; ml.replaceChildren.apply(ml, em.length ? em.map(function (m) { return el('option', { value: m.a }, m.a); }) : [el('option', { value: '' }, 'אין מייל')]);
     if (got.bad) { warn.textContent = got.bad; warn.hidden = false; return; } bWa.disabled = !nums.length; bMl.disabled = bOt.disabled = !em.length; bSend.disabled = !em.length || !mailOn;
-    bSend.title = !mailOn ? 'השליחה האוטומטית עוד לא מחוברת. מחברים ב"נוסחי הודעות"' : !em.length ? 'אין מייל ללקוח הזה' : '';
+    bSend.title = !mailOn ? 'השליחה האוטומטית לא פעילה' : !em.length ? 'אין מייל ללקוח הזה' : '';
   }
   async function log(c, ch, to, text, queued) {
     await api('/rest/v1/messages', 'POST', Object.assign({ business_id: c.id, channel: ch, kind: kind, address: to, body: text }, queued ? { status: 'queued', subject: subject(), html: mailHtml(text, kind, conf.customer_url).outerHTML } : {}));
@@ -1064,11 +1071,11 @@ function msgCard(list, kind, back) {
   bWa.onclick = function () { send('whatsapp', wa.value, function (t) { return 'https://wa.me/972' + wa.value.slice(1) + '?text=' + encodeURIComponent(t); }); };
   bMl.onclick = function () { send('email', ml.value, function (t) { var ok = copyRich(mailHtml(t, kind, conf.customer_url), t); say(ok ? 'העיצוב הועתק. בטיוטה לוחצים בגוף ההודעה ומדביקים עם Ctrl+V' : 'ההעתקה של העיצוב נכשלה, ולכן הטיוטה תיפתח עם טקסט רגיל.', !ok); return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(ml.value) + '&su=' + encodeURIComponent(subject()) + (ok ? '' : '&body=' + encodeURIComponent(t)); }); };
   bOt.onclick = function () { send('email', ml.value, function (t) { return 'mailto:' + ml.value + '?subject=' + encodeURIComponent(subject()) + '&body=' + encodeURIComponent(t.replace(/\n/g, '\r\n')); }, true); };
-  var noConn = el('p', { 'class': 'tip warnbox', style: 'margin:12px 0 0', hidden: true }, 'השליחה האוטומטית במייל עוד לא מחוברת. בינתיים אפשר "טיוטה בג\'ימייל". מחברים במסך "נוסחי הודעות".');
+  var noConn = el('p', { 'class': 'tip warnbox', style: 'margin:12px 0 0', hidden: true });
   openDlg(el('div', { oninput: function (e) { if (e.target === body) { dirty = true; draw(); } }, 'class': 'msg' }, head, sub, warn, field('נוסח', kinds), noConn, el('div', { 'class': 'msg2', style: 'margin-top:12px' }, el('div', {}, field('ההודעה', body), el('div', { 'class': 'grid', style: 'margin-top:12px' }, field('מייל', ml), field('וואטסאפ', wa))), el('div', {}, el('label', {}, 'כך ייראה המייל'), shot)),
     el('div', { 'class': 'acts' }, bSend, bWa, bMl, bOt, list.length > 1 ? el('button', { type: 'button', 'class': 'link', onclick: next }, 'דילוג') : null, el('button', { type: 'button', 'class': 'sec end', onclick: done }, back && list.length === 1 ? 'חזרה' : 'סיום')),
     list.length > 1 ? el('div', { 'class': 'acts allbar' }, el('span', {}, 'במקום אחד אחד:'), bAll) : null), function () { return dirty; });
-  run(null, async function () { var z = await Promise.all([settings(), api('/rest/v1/integrations?select=name&name=eq.mail').catch(function () { return []; })]); conf = z[0]; mailOn = z[1].length > 0; noConn.hidden = mailOn; bAll.disabled = !mailOn; await fill(); });
+  run(null, async function () { var z = await Promise.all([settings(), mailLive()]); conf = z[0]; mailOn = z[1].on; noConn.hidden = mailOn; noConn.textContent = z[1].why + ' לכן אי אפשר לשלוח מכאן אוטומטית. בינתיים שולחים ב"טיוטה בג\'ימייל". החיבור נמצא במסך "נוסחי הודעות".'; bAll.disabled = !mailOn; bAll.title = mailOn ? '' : z[1].why; await fill(); });
 }
 function replyCard(c, back) {
   var dirty = false, t = el('textarea', { rows: 4, required: '' }), ch = select([['whatsapp', 'וואטסאפ'], ['email', 'מייל'], ['phone', 'טלפון']], 'whatsapp'), b = el('button', {}, 'שמירה');
@@ -1181,7 +1188,7 @@ async function mailBox() {
   }); }
   box.replaceChildren(el('h2', { style: 'margin-top:0' }, 'שליחת מיילים אוטומטית'),
     el('p', {}, !c ? 'עוד לא מחובר. עד שמחברים, שולחים דרך "טיוטה בג\'ימייל".' : mins === null ? 'נוצר סקריפט, אבל הוא עוד לא התחבר.' : mins > 5 ? el('span', { 'class': 'tag b' }, 'הסקריפט לא התחבר מאז ' + new Date(c.last_seen).toLocaleString('he-IL') + '. כדאי לבדוק אותו.') : el('span', { 'class': 'tag g' }, 'מחובר. בדיקה אחרונה: ' + new Date(c.last_seen).toLocaleTimeString('he-IL'))),
-    wait ? el('p', {}, wait + ' מיילים מחכים לשליחה.') : null,
+    wait ? el('p', { 'class': mins === null || mins > 10 ? 'warnbox' : null }, wait + ' מיילים מחכים לשליחה.' + (mins === null || mins > 10 ? ' הם לא יישלחו עד שהסקריפט יפעל. אפשר למחוק אותם מכאן:' : ''), mins === null || mins > 10 ? el('button', { 'class': 'link', onclick: function () { run(this, async function () { if (!await ask('למחוק את המיילים שמחכים בתור?', 'הם לא יישלחו, וגם יימחקו מיומן ההודעות של העסקים.', 'מחיקה', true)) return; await api('/rest/v1/messages?status=in.(queued,sending)', 'DELETE'); say('נמחק'); await tplView(); }); } }, 'מחיקת התור') : null) : null,
     bad.length ? el('div', { 'class': 'warnbox' }, el('b', {}, bad.length + ' מיילים לא נשלחו'), bad.slice(0, 20).map(function (x) { return el('div', {}, (x.businesses || {}).name + ', ' + x.address + ': ' + (x.error || '')); }), el('div', { 'class': 'acts', style: 'margin-top:8px' }, el('button', { 'class': 'sec', onclick: function () { run(this, async function () { await api('/rest/v1/messages?status=eq.failed&id=in.(' + bad.map(function (x) { return x.id; }).join(',') + ')', 'PATCH', { status: 'queued', error: null }); say('נכנסו שוב לתור'); await tplView(); }); } }, 'לשלוח שוב את כולם'), el('button', { 'class': 'link', onclick: function () { run(this, async function () { if (!await ask('למחוק את המיילים שלא נשלחו?', 'הם יימחקו מיומן ההודעות של העסקים.', 'מחיקה', true)) return; await api('/rest/v1/messages?status=eq.failed&id=in.(' + bad.map(function (x) { return x.id; }).join(',') + ')', 'DELETE'); say('נמחק'); await tplView(); }); } }, 'מחיקה'))) : null,
     el('button', { 'class': c ? 'sec' : null, onclick: make }, c ? 'יצירת סקריפט חדש' : 'חיבור: יצירת הסקריפט'), out);
   return box;
