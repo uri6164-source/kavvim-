@@ -99,7 +99,8 @@ aside.side .hd{display:flex;align-items:center;gap:8px}aside.side h2{margin:0;fo
 .l4 .meter i,.l3 .meter i:nth-child(-n+3),.l2 .meter i:nth-child(-n+2),.l1 .meter i:first-child{background:currentColor}
 .l4 .lv,.l3 .lv{color:#1f7a3d}.l2 .lv{color:#b26a00}.l1 .lv{color:var(--bad)}.l4,.l3{border-color:#1f7a3d}.l2{border-color:#e0a100}
 .lnk .pw{margin-top:8px;padding:8px 10px;background:#fff4c2;border-radius:8px}.lnk .pw button{margin-top:6px;display:block}
-.mcats{display:grid;gap:6px}.mcats .mrow{display:flex;gap:6px;align-items:center}.mcats .mrow>.combo{flex:1;min-width:0}.mcats .plus{justify-self:start;margin:0}
+.pick.up{top:auto;bottom:calc(100% + 4px)}
+.mcats{display:grid;gap:6px}.mcats .mrow{position:relative}.mcats .mrow input{padding-inline-end:38px}.mcats .inb{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#e9f3ec;color:#1f7a3d;font-size:20px;font-weight:700;line-height:1;z-index:2}.mcats .inb:hover{background:#d3eadb}.mcats .inb.x{background:#f1f1f3;color:var(--soft);font-size:13px}.mcats .inb.x:hover{background:#e4e4e7;color:var(--bad)}
 .lnk .upd2{margin-top:10px}.lnk .upd2>span{display:block;font-size:14px;margin-bottom:8px}.lnk .tog{width:100%;padding:11px;font-size:16px;font-weight:700;border-radius:9px;background:#fff;color:#1f7a3d;border:2px solid #1f7a3d}.lnk .tog:hover{background:#eaf5ee}.lnk .tog[aria-pressed=true]{background:#1f7a3d;color:#fff}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
@@ -155,7 +156,15 @@ function pickKeys(e, hits, open, close, typed) {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.hidden) { open(); return; } if (!b.length) return; if (i >= 0) b[i].classList.remove('on'); i = e.key === 'ArrowDown' ? (i + 1) % b.length : (i <= 0 ? b.length : i) - 1; b[i].classList.add('on'); return; }
   if (e.key === 'Enter' && !hits.hidden) { var go = i >= 0 ? b[i] : typed ? b[0] : null; if (go) { e.preventDefault(); e.stopPropagation(); go.click(); } }
 }
-function showHits(hits) { hits.hidden = false; hits.scrollIntoView({ block: 'nearest' }); }
+// רשימת הבחירה נפתחת למטה. אם אין מקום למטה היא נפתחת למעלה, כדי שהכרטיס לא יקפוץ
+function showHits(hits) {
+  hits.hidden = false; hits.classList.remove('up');
+  var p = hits.parentElement, sc = p; while (sc && sc !== document.body) { var o = getComputedStyle(sc).overflowY; if (o === 'auto' || o === 'scroll') break; sc = sc.parentElement; }
+  var lim = sc && sc !== document.body ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, b = p.getBoundingClientRect(), r = hits.getBoundingClientRect();
+  if (r.bottom <= lim.bottom) return;
+  if (b.top - r.height - 4 >= lim.top) { hits.classList.add('up'); return; }
+  hits.scrollIntoView({ block: 'nearest' });
+}
 // שדה בחירה עם הקלדה. value ו-onchange כמו ב-select. free: מותר גם טקסט שלא ברשימה
 function combo(opts, val, free) {
   var q = el('input', { type: 'text', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false' }), hits = el('div', { 'class': 'pick', hidden: true }), box = el('div', { 'class': 'cat combo' }, q, hits), cur = val == null ? '' : val, empty = opts.find(function (o) { return o[0] === ''; });
@@ -925,11 +934,12 @@ function adPanel(a, ctx) {
   function catOpts(skip) { return [['', 'לבחור סיווג']].concat(cats.filter(function (c) { return skip.indexOf(c.id) < 0; }).map(function (c) { return [c.id, c.name]; })); }
   function putMore() { var l = extra.filter(function (x) { return x; }); a.more_names = names(l); put({ more_cats: l }); }
   function drawCatBox() {
-    catBox.replaceChildren(cat, extra.map(function (v, i) {
+    // פלוס קטן בתוך המסגרת של הסיווג הראשון, ו-✕ קטן בתוך כל סיווג נוסף
+    catBox.replaceChildren(el('div', { 'class': 'mrow' }, cat, el('button', { type: 'button', 'class': 'inb', title: 'פרסום גם בסיווג נוסף', 'aria-label': 'הוספת סיווג', onclick: function () { if (!cat.value) { say('קודם לבחור את הסיווג הראשון', true); return; } extra.push(null); drawCatBox(); var q = catBox.querySelectorAll('.mrow input'); q[q.length - 1].focus(); } }, '+')), extra.map(function (v, i) {
       var c = combo(catOpts([Number(cat.value)].concat(extra.filter(function (x, j) { return j !== i && x; }))), v || '');
       c.onchange = function () { extra[i] = c.value ? Number(c.value) : null; putMore(); };
-      return el('div', { 'class': 'mrow' }, c, el('button', { type: 'button', 'class': 'ic', title: 'הסרת הסיווג', 'aria-label': 'הסרת הסיווג', onclick: function () { extra.splice(i, 1); putMore(); drawCatBox(); } }, '✕'));
-    }), el('button', { type: 'button', 'class': 'plus add', title: 'פרסום גם בסיווג נוסף', onclick: function () { if (!cat.value) { say('קודם לבחור את הסיווג הראשון', true); return; } extra.push(null); drawCatBox(); var q = catBox.querySelectorAll('.mrow input'); if (q.length) q[q.length - 1].focus(); } }, '+ עוד סיווג'));
+      return el('div', { 'class': 'mrow' }, c, el('button', { type: 'button', 'class': 'inb x', title: 'הסרת הסיווג', 'aria-label': 'הסרת הסיווג', onclick: function () { extra.splice(i, 1); putMore(); drawCatBox(); } }, '✕'));
+    }));
   }
   drawCatBox();
   src.onchange = function () { put({ graphics: src.value || null }); }; text.onchange = function () { put({ notes: text.value.trim() || null }); }; ready.onchange = function () { put({ is_ready: ready.checked }); };
