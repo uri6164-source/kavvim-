@@ -88,7 +88,18 @@ nav button.kn{display:flex;align-items:center;gap:9px}nav button.kn::before{cont
 .catp{background:var(--kb);border-radius:10px;padding:10px 12px 12px;margin-bottom:12px}.catp h2{font-size:18px;color:var(--kd);margin-bottom:6px;min-height:0}.card .catp .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.card .catp .chips .tag{background:var(--k);color:var(--kt);font-size:17px;font-weight:700;padding:5px 14px 5px 5px;border-radius:8px;margin:0}.card .catp .chips .tag .link{color:inherit;font-size:14px}.card .catp .chips>.note{color:var(--bad);font-weight:600}
 .card .plus.kp{background:var(--kb);color:var(--kd);border:1px solid var(--k);margin-inline-start:4px}.card .plus.kp:hover{background:var(--k);color:var(--kt)}
 .perms{margin:6px 0 14px}.pt{width:100%;margin-bottom:10px}.pt th,.pt td{text-align:center;padding:4px 6px}.pt tbody th{text-align:right}.pt td label{display:block;padding:8px;cursor:pointer}.pt input{width:20px;height:20px}.pm{display:flex;flex-wrap:wrap;gap:8px}.pm label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}.pm label:has(:checked){border-color:#1f7a3d;background:#eef8f1}.perms.off{opacity:.45}.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
-@media(min-width:900px){.c3{grid-template-columns:1fr 1.45fr 1fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}dialog.wide2{width:min(1060px,96vw)}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
+@media(min-width:900px){.c3{grid-template-columns:1fr 1.45fr 1fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}dialog.wide2{width:min(1060px,96vw)}
+dialog.big.split{width:98vw;display:flex}dialog.split>.card{flex:1;min-width:0}
+dialog.split>aside.side{flex:none;width:min(430px,40vw);max-height:96vh;overflow-y:auto;padding:16px 18px;background:#fff;border-inline-start:4px solid var(--red);box-sizing:border-box}
+aside.side .hd{display:flex;align-items:center;gap:8px}aside.side h2{margin:0;font-size:18px}
+.cmpt{width:100%;margin-top:10px;font-size:14px}.cmpt th,.cmpt td{text-align:right;vertical-align:top;padding:6px}.cmpt tr.ch td{background:#fff4c2;font-weight:600}.cmpt tbody th{color:var(--soft);font-weight:500;white-space:nowrap}
+.links{margin-top:14px}.links h3{margin:0 0 6px;font-size:16px}
+.lnk{border:2px solid #d8d8dc;border-radius:10px;padding:10px 12px;margin-top:8px}.lnk .lh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnk .lv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.meter{display:inline-flex;gap:3px}.meter i{width:14px;height:8px;border-radius:2px;background:#ddd}
+.l4 .meter i,.l3 .meter i:nth-child(-n+3),.l2 .meter i:nth-child(-n+2),.l1 .meter i:first-child{background:currentColor}
+.l4 .lv,.l3 .lv{color:#1f7a3d}.l2 .lv{color:#b26a00}.l1 .lv{color:var(--bad)}.l4,.l3{border-color:#1f7a3d}.l2{border-color:#e0a100}
+.lnk .pw{margin-top:8px;padding:8px 10px;background:#fff4c2;border-radius:8px}.lnk .pw button{margin-top:6px;display:block}
+.lnk .upd2{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
 </style>
@@ -423,6 +434,36 @@ async function record(sec, id) {
   var r = (await api('/rest/v1/directory?select=*&section=eq.' + sec + '&id=eq.' + id))[0]; if (!r) throw new Error('הרשומה לא נמצאה');
   var s = S.streets.find(function (x) { return x.id === r.street_id; }); r.street = s ? s.name : null; return r;
 }
+// אותו אדם ברשימה אחרת: כמה סביר שזה באמת הוא
+function relLevel(z) {
+  var why = [z.same_phone && 'אותו טלפון', z.same_mail && 'אותו מייל', z.same_name && 'אותו שם', z.same_first && 'אותו שם פרטי', z.same_addr && 'אותה כתובת קודמת'].filter(Boolean).join(', ');
+  var lv = (z.same_phone || z.same_mail) && z.same_name ? ['סיכוי גבוה מאוד שזה הוא', 'l4'] : z.same_phone || z.same_mail ? ['סיכוי גבוה שזה הוא', 'l3'] : z.same_addr ? ['סיכוי בינוני. כדאי לבדוק', 'l2'] : ['סיכוי נמוך. לבדוק לפני שמעדכנים', 'l1'];
+  return { text: lv[0], cls: lv[1], why: why, sure: !!(z.same_phone || z.same_mail) };
+}
+// עדכון ממתין של רשומה אחרת, בחצי מסך ליד הכרטיס הפתוח. הכרטיס לא נסגר
+async function sidePend(z) {
+  var d = $('dlg'), old = d.querySelector('aside.side'); if (old) old.remove();
+  var box = el('aside', { 'class': 'side k-' + z.section, 'aria-label': 'עדכון ממתין' }, el('p', { 'class': 'note' }, 'טוען…')); d.classList.add('split'); d.append(box);
+  function close() { box.remove(); d.classList.remove('split'); }
+  var ids = z.pending.map(function (x) { return x.id; }), list = await api('/rest/v1/pending_updates?select=*&status=eq.waiting&order=created_at.desc&id=in.(' + ids.join(',') + ')');
+  var rec = await record(z.section, z.id), idx = 0;
+  function draw() {
+    var p = list[idx]; if (!p) { box.replaceChildren(el('div', { 'class': 'hd' }, el('h2', {}, 'אין עוד עדכונים ממתינים'), el('button', { type: 'button', 'class': 'ic end', 'aria-label': 'סגירה', onclick: close }, '✕')), el('p', {}, 'אפשר לחזור לכרטיס ולשמור אותו.')); return; }
+    var m = pendMerge(p, rec), SRC = { phone: 'בטלפון', site: 'באתר', office: 'במשרד' };
+    var rows = [['שם', [rec.name, people(rec)].filter(Boolean).join(' '), [m.name, people(m)].filter(Boolean).join(' ')], ['כתובת', addr(rec), addr(m)], ['טלפונים', rec.phones.map(function (x) { return fmt(x.n); }).join(', '), m.phones.map(function (x) { return fmt(x.n); }).join(', ')], ['מייל', (rec.emails || []).map(function (x) { return x.a; }).join(', '), (m.emails || []).map(function (x) { return x.a; }).join(', ')]];
+    if (z.section !== 'resident') rows.push(['פרטים', rec.description || '', m.description || ''], ['סיווגים', (rec.categories || []).join(', '), (m.categories || []).join(', ')]);
+    var ok = el('button', { type: 'button' }, 'אישור העדכון'), no = el('button', { type: 'button', 'class': 'sec' }, 'דחייה');
+    ok.onclick = function () { run(ok, async function () { await rpc('save_record', { p_section: z.section, p_id: rec.id, p: recP(Object.assign({}, m, { section: z.section })), p_seen: rec.updated_at, p_pending: p.id }); say('העדכון של ' + SEC[z.section].one + ' אושר'); rec = await record(z.section, z.id); list.splice(idx, 1); draw(); }); };
+    no.onclick = function () { run(no, async function () { if (!await ask('לדחות את העדכון?', 'הרשומה של ' + SEC[z.section].one + ' לא תשתנה.', 'דחייה', true)) return; await api('/rest/v1/pending_updates?id=eq.' + p.id + '&status=eq.waiting', 'PATCH', { status: 'rejected', handled_at: new Date().toISOString(), handled_by: S.me.user_id }); say('העדכון נדחה'); list.splice(idx, 1); draw(); }); };
+    box.replaceChildren(el('div', { 'class': 'hd' }, el('h2', {}, kt(z.section), ' עדכון ממתין'), el('button', { type: 'button', 'class': 'ic end', 'aria-label': 'סגירה', title: 'סגירה. הכרטיס נשאר פתוח', onclick: close }, '✕')),
+      el('p', { 'class': 'note' }, 'התקבל ' + (SRC[p.source] || '') + ' ב-' + new Date(p.created_at).toLocaleString('he-IL') + (list.length > 1 ? '. עדכון ' + (idx + 1) + ' מתוך ' + list.length : '')),
+      p.heard ? el('p', { 'class': 'note' }, 'מה שנשמע: ' + p.heard) : null, p.notes ? el('p', { 'class': 'note' }, p.notes) : null, p.has_audio ? player(p) : null,
+      el('table', { 'class': 'cmpt' }, el('thead', {}, el('tr', {}, el('th', {}), el('th', {}, 'רשום היום'), el('th', {}, 'אחרי העדכון'))), el('tbody', {}, rows.map(function (x) { var ch = sNorm(x[1]) !== sNorm(x[2]); return el('tr', { 'class': ch ? 'ch' : null }, el('th', {}, x[0]), el('td', {}, x[1] || '—'), el('td', {}, x[2] || '—')); }))),
+      el('p', { 'class': 'note' }, 'השורות המסומנות הן מה שישתנה.'),
+      el('div', { 'class': 'acts' }, can(z.section) || can(z.section + ':' + p.source) ? [ok, no] : el('p', { 'class': 'note' }, 'אין לך הרשאה לאשר עדכונים של ' + SEC[z.section].many), list.length > 1 ? el('button', { type: 'button', 'class': 'link end', onclick: function () { idx = (idx + 1) % list.length; draw(); } }, 'העדכון הבא') : null));
+  }
+  draw();
+}
 // pend = עדכון ממתין. השדות שלו ממולאים מעל הרשומה הקיימת, והשמירה מאשרת אותו
 async function edit(sec, r, after, pend, opts) {
   opts = opts || {};
@@ -591,14 +632,46 @@ async function edit(sec, r, after, pend, opts) {
         // אישור לפני כל שמירה, ובתוכו אזהרה אם מספר חדש כבר רשום במקום אחר, בכל הרשימות
         var had = (r && r.id ? r.phones : []).map(function (z) { return z.n; }), fresh = ph.map(function (z) { return z.n; }).filter(function (n) { return had.indexOf(n) < 0; });
         var own = fresh.length ? await rpc('phone_owners', { p_numbers: fresh, p_section: sec, p_id: isNew ? null : r.id }) : [];
+        // שינוי כתובת, טלפון או מייל: אולי יש לאותו אדם רשומה גם ברשימה אחרת
+        var newA = [(typed + ' ' + f.house.value).trim(), away].filter(Boolean).join(', '), base = null, chg = null, links = [];
+        if (!isNew) {
+          base = pend ? await record(sec, r.id) : r;
+          var bp = base.phones.map(function (z) { return z.n; }), np = ph.map(function (z) { return z.n; }), bm = (base.emails || []).map(function (z) { return z.a.toLowerCase(); }), nmm = p.emails.map(function (z) { return z.a.toLowerCase(); });
+          chg = { addr: sNorm(addr(base)) !== sNorm(newA), oldA: addr(base), newA: newA, addP: ph.filter(function (z) { return bp.indexOf(z.n) < 0; }), delP: bp.filter(function (n) { return np.indexOf(n) < 0; }), addM: p.emails.filter(function (z) { return bm.indexOf(z.a.toLowerCase()) < 0; }), delM: bm.filter(function (a) { return nmm.indexOf(a) < 0; }) };
+          if (chg.addr || chg.addP.length || chg.delP.length || chg.addM.length || chg.delM.length) {
+            var rel2 = await rpc('related_people', { p_section: sec, p_id: r.id, p_numbers: np, p_emails: nmm });
+            links = rel2.map(function (z) {
+              var lv = relLevel(z), zp = z.phones.map(function (x) { return x.n; }), zm = (z.emails || []).map(function (x) { return x.a.toLowerCase(); });
+              var todo = { addr: chg.addr && sNorm(addr(z)) !== sNorm(newA), addP: chg.addP.filter(function (x) { return zp.indexOf(x.n) < 0; }), delP: chg.delP.filter(function (n) { return zp.indexOf(n) >= 0; }), addM: chg.addM.filter(function (x) { return zm.indexOf(x.a.toLowerCase()) < 0; }), delM: chg.delM.filter(function (a) { return zm.indexOf(a) >= 0; }) };
+              var say1 = [todo.addr ? 'כתובת: ' + (addr(z) || 'ריקה') + ' ← ' + (newA || 'ריקה') : '', todo.addP.length ? 'להוסיף טלפון: ' + todo.addP.map(function (x) { return fmt(x.n); }).join(', ') : '', todo.delP.length ? 'להסיר טלפון: ' + todo.delP.map(fmt).join(', ') : '', todo.addM.length ? 'להוסיף מייל: ' + todo.addM.map(function (x) { return x.a; }).join(', ') : '', todo.delM.length ? 'להסיר מייל: ' + todo.delM.join(', ') : ''].filter(Boolean);
+              var box = el('input', { type: 'checkbox', checked: lv.sure && !z.pending.length }), mayW = can(z.section);
+              var ui = el('div', { 'class': 'lnk ' + lv.cls }, el('div', { 'class': 'lh' }, kt(z.section), el('b', {}, [z.name, people(z)].filter(Boolean).join(' ')), addr(z) ? el('span', { 'class': 'note' }, addr(z)) : null),
+                el('div', { 'class': 'lv' }, el('span', { 'class': 'meter' }, el('i'), el('i'), el('i'), el('i')), el('b', {}, lv.text), el('span', { 'class': 'note' }, lv.why)),
+                z.pending.length ? el('div', { 'class': 'pw' }, el('b', {}, z.pending.length > 1 ? 'יש ' + z.pending.length + ' עדכונים ממתינים לרשומה הזאת' : 'יש עדכון ממתין לרשומה הזאת'), el('span', { 'class': 'note' }, ' (' + new Date(z.pending[0].at).toLocaleDateString('he-IL') + '). כנראה הוא עדכן גם עליה.'),
+                  el('button', { type: 'button', 'class': 'sec', onclick: function () { this.closest('dialog').close(); run(null, function () { return sidePend(z); }); } }, 'להציג ליד הכרטיס')) : null,
+                !say1.length ? el('p', { 'class': 'note' }, 'שם כבר מעודכן.') : !mayW ? el('p', { 'class': 'note' }, 'אין לך הרשאה לעדכן ' + SEC[z.section].many + '.') : el('label', { 'class': 'upd2' }, box, el('span', {}, z.pending.length ? 'בלי לראות את העדכון, לעדכן שם:' : 'הוא לא עדכן עליה. לעדכן גם שם?', say1.map(function (t) { return el('span', { style: 'display:block' }, t); }))));
+              return { z: z, todo: todo, box: say1.length && mayW ? box : null, ui: ui };
+            });
+          }
+        }
         if (!await ask(isNew ? 'להוסיף ולשמור?' : 'לשמור את השינויים?', [el('b', {}, [p.name, p.first_name].filter(Boolean).join(' ')), el('span', { style: 'display:block' }, ph.map(function (z) { return fmt(z.n); }).join(', ')), typed ? el('span', { style: 'display:block' }, [(typed + ' ' + f.house.value).trim(), away].filter(Boolean).join(', ')) : null, chosen.length ? el('span', { style: 'display:block' }, chosen.join(', ')) : null, adList(),
-          own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', { style: 'margin-top:5px' }, kt(z.section), [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
+          own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', { style: 'margin-top:5px' }, kt(z.section), [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null,
+          links.length ? el('div', { 'class': 'links' }, el('h3', {}, links.length > 1 ? 'יש לו גם רשומות נוספות' : 'יש לו גם רשומה נוספת'), links.map(function (x) { return x.ui; })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
         if (SITE.length) { p.site = Object.assign({}, o.site); SITE.forEach(function (x) { p.site[x[0]] = sf[x[0]].value.trim() || null; }); }
         if (!confBox.hidden) p.confirmed = conf.checked;
         await saveAds();
         var newId = await rpc('save_record', { p_section: sec, p_id: isNew ? null : r.id, p: p, p_seen: isNew ? null : snap, p_pending: pend ? pend.id : null });
+        // עדכון הרשומות האחרות שסומנו. הכרטיס הזה כבר נשמר, אז תקלה שם רק מדווחת
+        var also = [], fail = [];
+        for (var li = 0; li < links.length; li++) { var L = links[li]; if (!L.box || !L.box.checked) continue;
+          try { var q = await record(L.z.section, L.z.id), t = L.todo, P = recP(Object.assign({}, q, { section: L.z.section }));
+            if (t.addr) { P.street_id = p.street_id; P.house = p.house; P.address_text = p.address_text; P.city = p.city; }
+            P.phones = P.phones.filter(function (x) { return t.delP.indexOf(x.n) < 0; }).concat(t.addP.map(function (x) { return { n: x.n, k: L.z.section === 'resident' || L.z.section === 'gemach' ? (x.k === 'phone' || x.k === 'mobile' ? x.k : kindFor(x.n)) : x.k, p: x.p, w: x.w }; }));
+            P.emails = P.emails.filter(function (x) { return t.delM.indexOf(x.a.toLowerCase()) < 0; }).concat(t.addM.map(function (x) { return { a: x.a, p: L.z.section === 'business' || L.z.section === 'institution' ? true : x.p }; }));
+            await rpc('save_record', { p_section: L.z.section, p_id: q.id, p: P, p_seen: q.updated_at, p_pending: null }); also.push(SEC[L.z.section].one + ' ' + q.name);
+          } catch (x) { fail.push(SEC[L.z.section].one + ' ' + L.z.name + ': ' + x.message); } }
       } catch (x) { err.textContent = x.message; err.hidden = false; return; }
-      S.touched = null; shut(); say(pend ? 'העדכון אושר ונשמר' : 'נשמר'); if (after) await after();
+      S.touched = null; shut(); say((pend ? 'העדכון אושר ונשמר' : 'נשמר') + (also.length ? '. עודכן גם: ' + also.join(', ') : '')); if (fail.length) await ask('לא הכול עודכן', fail.map(function (t) { return el('p', {}, t); }), 'הבנתי', false, true); if (after) await after();
       if (thenAd) await edit(sec, await record(sec, newId), after, null, { ads: true });
     });
   } }, el('header', {}, el('div', {}, el('h1', {}, isNew || pend ? null : kt(sec), pend ? 'אישור עדכון: ' + SEC[sec].one : isNew ? 'הוספת ' + SEC[sec].one : [o.name, people(o)].filter(Boolean).join(' ')), isNew || pend ? null : el('p', {}, [o.phones[0] ? fmt(o.phones[0].n) : '', addr(o)].filter(Boolean).join('  ·  '))), hc, !isNew && !pend && o.updated_at ? el('span', { 'class': 'upd', title: 'השינוי האחרון ברשומה. הפירוט ב"היסטוריה" למטה' }, 'עודכן לאחרונה', el('br'), new Date(o.updated_at).toLocaleDateString('he-IL') + ' ' + new Date(o.updated_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })) : null, el('button', { type: 'button', 'class': 'x', 'aria-label': 'סגירה', title: 'סגירה', onclick: function () { shutDlg(); } }, '✕')), err,
@@ -670,6 +743,30 @@ function playable(u) {
 // אותם סטטוסים וצבעים כמו בלוח הישן
 var STATUS = { 'לבדיקה': ['st-check', 'ספק בכתובת, כפילות או פרטים שלא זוהו'], 'שם לא מוכר': ['st-name', 'הפרטים אושרו, אבל השם לא נמצא ברשימות השמות'], 'שם תוקן': ['st-fixed', 'נבחר הכתיב הנפוץ. כדאי להציץ'], 'תקין': ['st-ok', 'זוהה בלי ספקות'], 'לא תקין': ['st-bad', 'סומן בגיליון כלא תקין'] };
 var PHONE_PANEL = 'https://uri.xn----zhcdeqvbbzcm8h.xn--4dbrk0ce/', pendTimer = null;
+// עדכון נכנס מעל רשומה קיימת: מה יישמר אם מאשרים
+function pendMerge(p, r) {
+  var x = p.data || {}, m = r ? Object.assign({}, r) : { name: '', phones: [], categories: [], emails: [], publish: true };
+  ['name', 'first_name', 'wife_name', 'description', 'contact_name'].forEach(function (k) { if (x[k]) m[k] = x[k]; });
+  if (x.street && p.source === 'site' && p.target_id) { if (sNorm(x.street) !== sNorm(addr(r)) && sNorm(x.street) !== sNorm(r.address_text || '')) { var ad = address(x.street); var sn = S.streets.find(function (s) { return s.id === ad.street_id; }), sure = sn && street(sn.name) && !ad.notes.some(function (n) { return n.indexOf('תוקן') >= 0; }); m.street = sure ? sn.name : null; m.house = sure ? ad.house || '' : ''; m.address_text = sure ? null : x.street; } }
+  else if (x.street) { m.street = x.street; m.house = x.house || ''; m.address_text = null; }
+  if (x.categories && x.categories.length) m.categories = r ? r.categories.concat(x.categories.filter(function (z) { return r.categories.indexOf(z) < 0; })) : x.categories;
+  var was = m.phones; if (x.replace_phone) was = was.filter(function (z) { return z.n !== digits(p.caller); });
+  m.phones = was; (x.phones || []).forEach(function (n) { var q = phone(n); if (q.n && !was.some(function (z) { return z.n === q.n; })) m.phones = [{ n: q.n, k: /^05/.test(q.n) ? 'mobile' : 'phone', p: true }].concat(m.phones); });
+  if (x.email && !(m.emails || []).some(function (z) { return z.a === x.email.toLowerCase(); })) m.emails = (m.emails || []).concat({ a: x.email, p: !!x.sheet });
+  if (x.site) m.site = Object.assign({}, r ? r.site : {}, x.site);
+  if (x.wa) { var wn = phone(x.wa); if (!wn.bad) { var wp = m.phones.find(function (z) { return z.n === wn.n; }); if (wp) m.phones = m.phones.map(function (z) { return z === wp ? Object.assign({}, z, { w: true }) : z; }); else m.phones = m.phones.concat({ n: wn.n, k: kindFor(wn.n), p: true, w: true }); } }
+  m.import_note = null;
+  p.info = [r ? 'רשום היום: ' + [r.name, people(r), addr(r), r.phones.map(function (z) { return fmt(z.n); }).join(', ')].filter(Boolean).join(' | ') : 'תיווצר רשומה חדשה', p.heard ? 'מה שנשמע: ' + p.heard : '', p.caller ? 'התקשר ממספר ' + fmt(p.caller) + ' (לזיהוי בלבד)' : '', p.source === 'site' && !x.sheet ? 'הלקוח רשם טלפונים: ' + ((x.phones || []).join(', ') || 'אין') + '. מספר ישן שכבר לא בשימוש יש להסיר ידנית.' : '', p.notes ? (x.sheet ? '' : p.source === 'site' ? 'הערת הלקוח: ' : 'הערות המערכת: ') + p.notes : ''].filter(Boolean).join('\n');
+  return m;
+}
+// רשומה מהמאגר בצורה ששומרים אותה
+function recP(m) {
+  var st = m.street ? S.streets.find(function (s) { return sNorm(s.name) === sNorm(m.street); }) : null;
+  var p = { name: m.name, first_name: m.first_name || '', wife_name: m.wife_name || '', contact_name: m.contact_name || '', description: m.description || '', street_id: st ? st.id : null, house: st ? m.house || '' : '',
+    address_text: st ? '' : m.address_text || (m.street ? (m.street + ' ' + (m.house || '')).trim() : ''), city: m.city || '', publish: m.publish !== false, in_guide: m.in_guide !== false, notes: m.notes || '', phones: m.phones || [], emails: m.emails || [], categories: m.categories || [] };
+  if (m.section === 'business' || m.section === 'institution') p.site = m.site || {};
+  return p;
+}
 async function pendingView(st) {
   var mine = ['resident', 'business', 'gemach', 'institution'].filter(canIn).concat(can('message:phone') ? ['message'] : []);
   st = st && st.show ? st : { show: 'waiting', sec: mine[0] || 'resident', status: '' };
@@ -693,18 +790,7 @@ async function pendingView(st) {
       el('div', { 'class': 'acts' }, el('button', { onclick: function () { run(this, function () { return card(p, null, c); }); } }, 'רשומה חדשה'), el('button', { 'class': 'sec', onclick: function () { shutDlg(); } }, 'סגירה'))));
   }
   async function card(p, r, c) {
-    var x = p.data || {}, m = r ? Object.assign({}, r) : { name: '', phones: [], categories: [], emails: [], publish: true };
-    ['name', 'first_name', 'wife_name', 'description', 'contact_name'].forEach(function (k) { if (x[k]) m[k] = x[k]; });
-    if (x.street && p.source === 'site' && p.target_id) { if (sNorm(x.street) !== sNorm(addr(r)) && sNorm(x.street) !== sNorm(r.address_text || '')) { var ad = address(x.street); var sn = S.streets.find(function (s) { return s.id === ad.street_id; }), sure = sn && street(sn.name) && !ad.notes.some(function (n) { return n.indexOf('תוקן') >= 0; }); m.street = sure ? sn.name : null; m.house = sure ? ad.house || '' : ''; m.address_text = sure ? null : x.street; } }
-    else if (x.street) { m.street = x.street; m.house = x.house || ''; m.address_text = null; }
-    if (x.categories && x.categories.length) m.categories = r ? r.categories.concat(x.categories.filter(function (z) { return r.categories.indexOf(z) < 0; })) : x.categories;
-    var was = m.phones; if (x.replace_phone) was = was.filter(function (z) { return z.n !== digits(p.caller); });
-    m.phones = was; (x.phones || []).forEach(function (n) { var q = phone(n); if (q.n && !was.some(function (z) { return z.n === q.n; })) m.phones = [{ n: q.n, k: /^05/.test(q.n) ? 'mobile' : 'phone', p: true }].concat(m.phones); });
-    if (x.email && !(m.emails || []).some(function (z) { return z.a === x.email.toLowerCase(); })) m.emails = (m.emails || []).concat({ a: x.email, p: !!x.sheet });
-    if (x.site) m.site = Object.assign({}, r ? r.site : {}, x.site);
-    if (x.wa) { var wn = phone(x.wa); if (!wn.bad) { var wp = m.phones.find(function (z) { return z.n === wn.n; }); if (wp) m.phones = m.phones.map(function (z) { return z === wp ? Object.assign({}, z, { w: true }) : z; }); else m.phones = m.phones.concat({ n: wn.n, k: kindFor(wn.n), p: true, w: true }); } }
-    m.import_note = null;
-    p.info = [r ? 'רשום היום: ' + [r.name, people(r), addr(r), r.phones.map(function (z) { return fmt(z.n); }).join(', ')].filter(Boolean).join(' | ') : 'תיווצר רשומה חדשה', p.heard ? 'מה שנשמע: ' + p.heard : '', p.caller ? 'התקשר ממספר ' + fmt(p.caller) + ' (לזיהוי בלבד)' : '', p.source === 'site' && !x.sheet ? 'הלקוח רשם טלפונים: ' + ((x.phones || []).join(', ') || 'אין') + '. מספר ישן שכבר לא בשימוש יש להסיר ידנית.' : '', p.notes ? (x.sheet ? '' : p.source === 'site' ? 'הערת הלקוח: ' : 'הערות המערכת: ') + p.notes : ''].filter(Boolean).join('\n');
+    var m = pendMerge(p, r);
     await edit(p.section, m, again, p);
     if (c.length) $('dlg').querySelector('.acts').append(el('button', { type: 'button', 'class': 'link end', onclick: function () { choose(p, c); } }, 'לשייך לרשומה אחרת'));
   }
