@@ -22,7 +22,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 16px 80px;width:100%;min-width:
 @media(min-width:900px){body.in{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}body.in header{grid-column:1/-1;position:sticky;top:0;z-index:6;height:66px;flex-wrap:nowrap}body.in nav{flex-direction:column;background:var(--main);border:0;padding:8px 0 24px;position:sticky;top:66px;height:calc(100vh - 66px);align-self:start;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#777 transparent}body.in nav>*{flex:none}
 body.in nav button{color:#fff;text-align:right;border:0;border-inline-start:5px solid transparent;padding:9px 16px}body.in nav button:hover{background:#444}body.in nav button[aria-current=page]{background:#fff;color:var(--ink);border-color:var(--red)}body.in nav small{display:block;color:#b8b8b8;padding:16px 21px 4px;font-size:13px}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}.two h2{margin-top:0}.two .facts{grid-template-columns:1fr 1fr}.two .facts b{font-size:23px;white-space:nowrap}.gd{margin-bottom:16px}.meter{height:14px;background:var(--pale);margin:8px 0}.meter i{display:block;height:100%;background:#237032}.facts b.r{color:var(--bad)}.facts b.g{color:#237032}.facts b.y{color:var(--warn)}
-.gd{columns:280px;column-gap:28px;font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);padding:16px}.gd p{margin:0;break-inside:avoid}.gd .h{color:var(--red);font-weight:700;font-size:18px;margin:8px 0 4px;break-after:avoid}.gd .r{display:flex;align-items:end}.gd .r i{flex:1;border-bottom:1px dotted #777;margin:0 4px 4px;min-width:14px}.gd .r b.num{flex:none}.gd .n{font-weight:700;margin-top:5px;break-after:avoid}.gd .n.biz{color:var(--red)}.gd .bigbox{border:1.5px solid var(--red);padding:4px 8px 6px;margin:6px 0;text-align:center;break-inside:avoid}.gd .bigbox .bh{color:var(--red);font-weight:700;font-size:15px;border-bottom:1px solid var(--red);margin-bottom:4px}.gd .bigbox .bt{color:var(--red);font-weight:700;font-size:16px}.gd .r>span{color:#333}.gd .r b.num{font-weight:600}.gd .h{text-align:right}
+.gd{columns:280px;column-gap:28px;font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);padding:16px}.gd p{margin:0;break-inside:avoid}.gd .h{color:var(--red);font-weight:700;font-size:18px;margin:8px 0 4px;break-after:avoid}.gd .r{display:flex;align-items:end}.gd .r i{flex:1;border-bottom:1px dotted #777;margin:0 4px 4px;min-width:14px}.gd .r b.num{flex:none}.gd .n{font-weight:700;margin-top:5px;break-after:avoid}.fixw b{display:block}.fixn{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 10px}.fixn .link{padding:2px 0}.gd .n.biz{color:var(--red)}.gd .bigbox{border:1.5px solid var(--red);padding:4px 8px 6px;margin:6px 0;text-align:center;break-inside:avoid}.gd .bigbox .bh{color:var(--red);font-weight:700;font-size:15px;border-bottom:1px solid var(--red);margin-bottom:4px}.gd .bigbox .bt{color:var(--red);font-weight:700;font-size:16px}.gd .r>span{color:#333}.gd .r b.num{font-weight:600}.gd .h{text-align:right}
 h1{font-size:24px;margin:0 0 16px}h2{font-size:18px;margin:24px 0 8px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:16px}.bar .grow{flex:1;min-width:220px}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
@@ -291,7 +291,7 @@ function go(tab, arg) {
     'ניהול', ['cats', 'סיווגים ורחובות'], m && ['tpl', 'נוסחי הודעות'], m && ['import', 'העברת נתונים'], m && ['site', 'חיבור לאתר'], m && ['log', 'יומן פעולות'], m && ['staff', 'עובדים']].filter(Boolean);
   $('nav').replaceChildren.apply($('nav'), t.map(function (x) { return typeof x === 'string' ? el('small', {}, x) : el('button', { 'class': SEC[x[0]] ? 'kn k-' + x[0] : null, 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go(x[0]); } }, x[1]); }));
   $('view').replaceChildren(el('p', { 'class': 'note' }, 'טוען…'));
-  var f = SEC[tab] ? function () { return listView(tab, arg); } : { home: homeView, calls: callsView, todo: todoView, search: searchView, report: reportView, tpl: tplView, site: siteView, log: logView, pending: pendingView, cats: catsView, ads: adsView, 'export': exportView, 'import': importView, staff: staffView }[tab];
+  var f = SEC[tab] ? function () { return listView(tab, arg); } : { home: homeView, calls: callsView, todo: todoView, search: searchView, report: reportView, tpl: tplView, site: siteView, log: logView, fix: fixView, pending: pendingView, cats: catsView, ads: adsView, 'export': exportView, 'import': importView, staff: staffView }[tab];
   return run(null, function () { return f(arg); });
 }
 
@@ -993,6 +993,16 @@ async function logView(st) {
   draw();
 }
 
+// רשימה לתיקון לפני ההדפסה: רשומות בלי סיווג, או מודעות בלי "מודפס בסיווג"
+async function fixView(st) {
+  st = st || { sec: 'business', kind: 'cat' };
+  var g = await guide(st.sec, false), rows = st.kind === 'adcat' ? g.noCatRows : g.missingRows, adcat = st.kind === 'adcat';
+  $('view').replaceChildren(el('h1', {}, adcat ? 'מודעות בלי "מודפס בסיווג"' : SEC[st.sec].many + ' בלי סיווג'),
+    el('p', {}, rows.length ? rows.length + (adcat ? ' עסקים. פותחים, בוחרים במודעה "מודפס בסיווג" ושומרים.' : ' רשומות לא ייכנסו למדריך. פותחים, מוסיפים סיווג ושומרים.') : 'הכול מסודר, אין מה לתקן.'),
+    el('div', { 'class': 'acts', style: 'margin:0 0 16px' }, el('button', { 'class': 'sec', onclick: function () { go('export'); } }, 'חזרה להפקת המדריך')),
+    rows.length ? table(rows.map(function (x) { return Object.assign({ section: st.sec }, x); }), false, function () { return fixView(st); }) : null);
+}
+
 async function tplView() {
   var c = await settings(), F = {}, url = el('input', { dir: 'ltr', value: c.customer_url || '', placeholder: 'https://kavvim.net/ishur.html' }), b = el('button', {}, 'שמירה');
   $('view').replaceChildren(el('h1', {}, 'נוסחי הודעות'), el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'דף הלקוח'), el('p', {}, 'דף שבו הלקוח מאשר את המודעה ומתקן פרטים, בקישור אישי. מורידים את הקובץ, מעלים אותו לאתר, ורושמים כאן את הכתובת.'), el('button', { 'class': 'sec', onclick: function () { var a = el('a', { href: URL.createObjectURL(new Blob([CUSTOMER_PAGE.replace('__BASE__', BASE).replace('__KEY__', S.key)], { type: 'text/html' })), download: 'ishur.html' }); document.body.append(a); a.click(); a.remove(); } }, 'הורדת דף הלקוח'), el('div', { style: 'margin-top:12px' }, field('הכתובת של הדף באתר', url))),
@@ -1106,7 +1116,7 @@ var GKIND = { mobile: 'נייד', phone: 'טלפון', 'public': 'ציבורי' 
 async function guide(sec, mix) {
   var white = sec === 'resident', withBiz = white && mix, he = function (a, b) { return a.localeCompare(b, 'he', { numeric: true }); };
   var got = await Promise.all([rpc('list_records', { p_section: sec, p_limit: null }), sec === 'business' || withBiz ? rpc('ad_references') : [], white && !withBiz ? [] : api('/rest/v1/categories?select=id,name&limit=1000&section=eq.business'), withBiz ? rpc('list_records', { p_section: 'business', p_limit: null }) : null, sec === 'institution' || sec === 'gemach' ? api('/rest/v1/categories?select=id,name&limit=1000&section=eq.' + sec) : []]);
-  var ids = {}, refs = {}, adCats = {}, big = {}, out = [], last = null, missing = 0, ads = null, noCat = 0;
+  var ids = {}, refs = {}, adCats = {}, big = {}, out = [], last = null, missing = 0, ads = null, noCat = 0, noCatIds = [], missingRows = [];
   got[2].concat(got[4]).forEach(function (c) { ids[c.id] = c.name; });
   // מנהל רואה את גודל המודעות: רישום מוגדל יוצא כמסגרת, ו"שורה" בלבד לא מקבלת "ראה פרסומנו"
   if ((sec === 'business' || withBiz) && boss() && S.edId) ads = await api('/rest/v1/ads?select=business_id,category_id,size,notes&edition_id=eq.' + S.edId).catch(function () { return null; });
@@ -1116,7 +1126,7 @@ async function guide(sec, mix) {
     got[1] = [];
     ads.forEach(function (a) { (byB[a.business_id] = byB[a.business_id] || []).push(a); });
     Object.keys(byB).forEach(function (b) {
-      var list = byB[b], pics = list.filter(function (a) { return !/שורה|מוגדל/.test(a.size) && a.category_id; }), l = adCats[b] = []; noCat += list.filter(function (a) { return !/שורה/.test(a.size) && !a.category_id; }).length;
+      var list = byB[b], pics = list.filter(function (a) { return !/שורה|מוגדל/.test(a.size) && a.category_id; }), l = adCats[b] = []; var nc = list.filter(function (a) { return !/שורה/.test(a.size) && !a.category_id; }).length; noCat += nc; if (nc) noCatIds.push(Number(b));
       list.forEach(function (a) { if (/מוגדל/.test(a.size)) big[b + '|' + (ids[a.category_id] || '*')] = a; if (!/שורה/.test(a.size) && ids[a.category_id] && l.indexOf(ids[a.category_id]) < 0) l.push(ids[a.category_id]); });
       if (!l.length) delete adCats[b];
       refs[b] = function (cat) { var t = pics.map(function (a) { return ids[a.category_id] === cat ? 'זה' : ids[a.category_id]; }).filter(function (x, i, all) { return all.indexOf(x) === i; }); return t.length ? 'ראה פרסומנו בסיווג ' + t.join(', ') : ''; };
@@ -1126,7 +1136,7 @@ async function guide(sec, mix) {
   // בעסקים נכנס רק מי שיש לו מודעה במהדורה הפתוחה: שורה, רישום מוגדל או מודעה
   var ok = function (r) { return r.publish && r.in_guide !== false; }, rows = got[0].rows.filter(function (r) { return ok(r) && (sec !== 'business' || byB[r.id]); });
   if (white) { if (withBiz) rows = rows.concat(got[3].rows.filter(function (b) { return ok(b) && adCats[b.id]; }).map(function (b) { return Object.assign({}, b, { biz: true }); })); rows.forEach(function (r) { r.cat = (r.name.replace(/[^א-תa-z0-9]/gi, '') || r.name).charAt(0); }); }
-  else rows = rows.reduce(function (o, r) { if (!r.categories.length) missing++; r.categories.forEach(function (c) { o.push(Object.assign({}, r, { cat: c })); }); return o; }, []);
+  else rows = rows.reduce(function (o, r) { if (!r.categories.length) { missing++; missingRows.push(r); } r.categories.forEach(function (c) { o.push(Object.assign({}, r, { cat: c })); }); return o; }, []);
   rows.sort(function (a, b) { return he(a.cat, b.cat) || (sec === 'gemach' ? he(addr(a) || 'תתת', addr(b) || 'תתת') : 0) || he(a.name, b.name) || he(people(a), people(b)); });
   rows.forEach(function (r) {
     if (r.cat !== last) { out.push({ s: 'head', text: r.cat }); last = r.cat; }
@@ -1161,7 +1171,7 @@ async function guide(sec, mix) {
     var ref = r.biz ? 'ראה פרסומו בסיווג ' + adCats[r.id].join(', ') : typeof refs[r.id] === 'function' ? refs[r.id](r.cat) : refs[r.id + '|' + r.cat]; if (ref) out.push({ s: 'ref', text: ref });
     for (var i = start; i < out.length - 1; i++) out[i].keep = true;              // רשומה לא נחצית בין טורים
   });
-  return { lines: out, count: rows.length, missing: missing, noCat: noCat };
+  return { lines: out, count: rows.length, missing: missing, noCat: noCat, missingRows: missingRows, noCatRows: sec === 'business' ? got[0].rows.filter(function (r) { return noCatIds.indexOf(r.id) >= 0; }) : [] };
 }
 function icml(lines, N, width) {
   function x(s) { return String(s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -1191,7 +1201,12 @@ function guideBox() {
   async function make() { var g = await guide(sec.value, mix.checked); if (!g.count) throw new Error(sec.value === 'business' ? 'אין עסקים עם מודעה במהדורה הפתוחה' : 'אין רשומות לפרסום ברשימה הזאת'); if (g.noCat) g.warn2 = g.noCat + ' מודעות בלי "מודפס בסיווג". בלי זה לא יופיע "ראה פרסומנו". משלימים בכרטיס העסק.';
     if (g.missing) g.warn = g.missing + (sec.value === 'business' ? ' עסקים מפרסמים בלי סיווג לא ייכנסו למדריך. כדאי להוסיף להם סיווג.' : ' רשומות בלי סיווג לא ייכנסו למדריך.'); if (part.value) g.lines = g.lines.slice(0, Number(part.value)); return g; }
   function draw(g) {
-    show.replaceChildren(g.warn ? el('div', { 'class': 'warnbox' }, g.warn) : '', g.warn2 ? el('div', { 'class': 'warnbox' }, g.warn2) : '', el('p', { 'class': 'note' }, 'סדר ותוכן בלבד. הגופן והמידות נקבעים באינדיזיין. מוצגות עד 120 שורות.'), el('div', { 'class': 'gd' }, (function (ls) { var o = [], box = null; ls.forEach(function (l) { if (/^big/.test(l.s)) { if (!box) { box = el('div', { 'class': 'bigbox' }); o.push(box); } box.append(l.s === 'bighead' ? el('p', { 'class': 'bh' }, l.text) : el('p', { 'class': l.s === 'bigtel' ? 'bt' : '' }, l.text)); if (l.bigEnd) box = null; } else { box = null; o.push(l); } }); return o; })(g.lines.slice(0, 120)).map(function (l) { if (l instanceof Element) return l;
+    // אזהרה עם השמות עצמם, וכפתור לרשימה שאפשר לעבוד ממנה
+    function fixBox(text, list, kind) {
+      return el('div', { 'class': 'warnbox fixw' }, el('b', {}, text), el('div', { 'class': 'fixn' }, list.slice(0, 10).map(function (x) { return el('button', { type: 'button', 'class': 'link', onclick: function () { run(null, async function () { await edit(sec.value, await record(sec.value, x.id), function () { return run(null, make); }, null, kind === 'adcat' ? { ads: true } : null); }); } }, [x.name, people(x)].filter(Boolean).join(' ')); }), list.length > 10 ? el('span', { 'class': 'note' }, 'ועוד ' + (list.length - 10)) : null),
+        el('button', { type: 'button', 'class': 'sec', onclick: function () { go('fix', { sec: sec.value, kind: kind }); } }, kind === 'adcat' ? 'למעבר לרשימת המודעות בלי סיווג להדפסה' : 'למעבר לרשימה בלי סיווגים'));
+    }
+    show.replaceChildren(g.warn ? fixBox(g.warn, g.missingRows, 'cat') : '', g.warn2 ? fixBox(g.warn2, g.noCatRows, 'adcat') : '', el('p', { 'class': 'note' }, 'סדר ותוכן בלבד. הגופן והמידות נקבעים באינדיזיין. מוצגות עד 120 שורות.'), el('div', { 'class': 'gd' }, (function (ls) { var o = [], box = null; ls.forEach(function (l) { if (/^big/.test(l.s)) { if (!box) { box = el('div', { 'class': 'bigbox' }); o.push(box); } box.append(l.s === 'bighead' ? el('p', { 'class': 'bh' }, l.text) : el('p', { 'class': l.s === 'bigtel' ? 'bt' : '' }, l.text)); if (l.bigEnd) box = null; } else { box = null; o.push(l); } }); return o; })(g.lines.slice(0, 120)).map(function (l) { if (l instanceof Element) return l;
       return l.s === 'head' ? el('p', { 'class': 'h' }, l.text) : l.s === 'name' ? el('p', { 'class': 'n' + (l.biz ? ' biz' : '') }, l.text) : l.s === 'ref' ? el('p', {}, l.text) : el('p', { 'class': 'r' }, el('span', {}, el('b', {}, l.lead), l.rest ? ' ' + l.rest : ''), l.tel ? [el('i'), el('b', { 'class': 'num' }, l.tel)] : null); })));
   }
   see.onclick = function () { run(see, async function () { draw(await make()); }); };
