@@ -104,6 +104,7 @@ aside.side .hd{display:flex;align-items:center;gap:8px}aside.side h2{margin:0;fo
 .mw{margin-top:8px}.mstep{display:flex;gap:12px;align-items:flex-start;padding:10px 0}.mstep .dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#e9e9ec;color:#fff}.mstep.ok .dot{background:#1f7a3d}.mstep.bad .dot{background:var(--bad)}.mstep.now .dot{border:3px solid #d9d9de;border-top-color:#1f7a3d;background:none;box-sizing:border-box;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .mdone{margin-top:8px;padding:14px;border-radius:10px;background:#e3f6e7;color:#1f7a3d;font-size:20px;font-weight:700;text-align:center}
 .mbar{height:12px;border-radius:6px;background:#eee;overflow:hidden;margin:6px 0 14px}.mbar i{display:block;height:100%;background:#1f7a3d;transition:width .4s}.mnums{display:flex;gap:10px;flex-wrap:wrap}.mnums>div{flex:1;min-width:110px;background:#f3f3f5;border-radius:10px;padding:10px;text-align:center}.mnums b{display:block;font-size:26px}.mnums .g b{color:#1f7a3d}.mnums .b b{color:var(--bad)}
+.sorth{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:4px 6px;margin:-4px -6px;border-radius:6px}.sorth:hover{background:#0000000d}.sorth:focus-visible{outline:3px solid #ffcc00}.sorth .arr{font-size:11px;opacity:.25}.sorth.on{color:var(--red,#be0000)}.sorth.on .arr{opacity:1}.sorth:hover .arr{opacity:.6}.sorth.on:hover .arr{opacity:1}
 .allbar{border-top:1px dashed var(--line);padding-top:10px;align-items:center}
 .lnk .upd2{margin-top:10px}.lnk .upd2>span{display:block;font-size:14px;margin-bottom:8px}.lnk .tog{width:100%;padding:11px;font-size:16px;font-weight:700;border-radius:9px;background:#fff;color:#1f7a3d;border:2px solid #1f7a3d}.lnk .tog:hover{background:#eaf5ee}.lnk .tog[aria-pressed=true]{background:#1f7a3d;color:#fff}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
@@ -406,17 +407,23 @@ function callCard(c, after, biz, back) {
 // כל הסיווגים שהמודעה מתפרסמת בהם
 function adCats(a) { return [a.category].concat(a.more_names || []).filter(Boolean).join(', '); }
 function kt(sec) { return el('span', { 'class': 'kt k-' + sec }, SEC[sec].one); }
-function table(rows, all, after, ads) {
-  if (!rows.length) return el('div', { 'class': 'empty' }, 'לא נמצאו רשומות');
-  var sec = all ? null : rows[0].section, head = [];
-  if (all) head.push('סוג');
-  head.push(all ? 'שם' : SEC[sec].name);
-  if (all || sec === 'resident') head.push('שמות');
-  if (sec === 'institution') head.push('תיאור'); if (sec === 'gemach') head.push('פרטים');
-  head.push('כתובת', 'טלפונים ומיילים'); if (sec !== 'resident') head.push('סיווגים');
-  if (ads) head.push('מודעה במהדורה');
-  head.push('');
-  return el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, head.map(function (h) { return el('th', {}, h); }))), el('tbody', {}, rows.map(function (r) {
+// sorter = { key, desc, set(key) }: כותרות שלוחצים עליהן כדי למיין, כמו בסייר הקבצים
+function table(rows, all, after, ads, sorter, secHint) {
+  var sec = all ? null : (rows[0] || {}).section || secHint, head = [];
+  if (all) head.push(['סוג']);
+  head.push([all ? 'שם' : SEC[sec].name, 'name']);
+  if (all || sec === 'resident') head.push(['שמות', 'people']);
+  if (sec === 'institution') head.push(['תיאור', 'desc']); if (sec === 'gemach') head.push(['פרטים', 'desc']);
+  head.push(['כתובת', 'street'], ['טלפונים ומיילים', 'phone']); if (sec !== 'resident') head.push(['סיווגים', 'cat']);
+  if (ads) head.push(['מודעה במהדורה', 'ad']);
+  head.push(['']);
+  function th(x) {
+    if (!sorter || !x[1]) return el('th', {}, x[0]);
+    var on = sorter.key === x[1];
+    return el('th', { 'aria-sort': on ? (sorter.desc ? 'descending' : 'ascending') : 'none' }, el('button', { type: 'button', 'class': 'sorth' + (on ? ' on' : ''), title: on ? 'לחיצה הופכת את הסדר' : 'מיון לפי ' + x[0], onclick: function () { sorter.set(x[1]); } }, x[0], el('span', { 'class': 'arr', 'aria-hidden': 'true' }, on ? (sorter.desc ? '▼' : '▲') : '▲')));
+  }
+  if (!rows.length) return el('div', {}, sorter ? el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, head.map(th))))) : null, el('div', { 'class': 'empty' }, 'לא נמצאו רשומות'));
+  return el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, head.map(th))), el('tbody', {}, rows.map(function (r) {
     var c = [];
     if (all) c.push(kt(r.section));
     c.push(el('button', { 'class': 'link', onclick: function (e) { e.stopPropagation(); edit(r.section, r, after); } }, r.name));
@@ -428,27 +435,41 @@ function table(rows, all, after, ads) {
     return el('tr', { 'class': 'go', onclick: function () { edit(r.section, r, after); } }, c.map(function (x) { return el('td', {}, x); }));
   }))));
 }
+// מה אפשר להציג בכל רשימה. המיון עצמו נעשה בלחיצה על הכותרות
+var SHOW = {
+  business: [['all', 'כל העסקים'], ['ad', 'יש מודעה במהדורה'], ['noad', 'אין מודעה במהדורה'], ['unpaid', 'עוד לא שילמו הכול'], ['paid', 'שילמו הכול'], ['notready', 'מודעה לא מוכנה'], ['notok', 'מודעה שהלקוח עוד לא אישר'], ['renew', 'פרסמו בשנה שעברה ועוד לא חידשו'], ['unconfirmed', 'עוד לא אישרו פרטים למהדורה'], ['nocat', 'בלי סיווג'], ['noemail', 'בלי מייל'], ['nophone', 'בלי טלפון לפרסום'], ['nopub', 'לא לפרסום'], ['noguide', 'לא בהדפסה'], ['outside', 'מחוץ למודיעין עילית'], ['check', 'לבדיקה']],
+  resident: [['all', 'כל התושבים'], ['check', 'לבדיקה'], ['nophone', 'בלי טלפון לפרסום'], ['noemail', 'בלי מייל'], ['nopub', 'לא לפרסום'], ['noguide', 'לא בהדפסה'], ['outside', 'מחוץ למודיעין עילית']],
+  gemach: [['all', 'כל הגמ"חים'], ['check', 'לבדיקה'], ['nocat', 'בלי סיווג'], ['nophone', 'בלי טלפון לפרסום'], ['noemail', 'בלי מייל'], ['nopub', 'לא לפרסום'], ['noguide', 'לא בהדפסה'], ['outside', 'מחוץ למודיעין עילית']],
+  institution: [['all', 'כל המוסדות'], ['check', 'לבדיקה'], ['nocat', 'בלי סיווג'], ['nophone', 'בלי טלפון לפרסום'], ['noemail', 'בלי מייל'], ['nopub', 'לא לפרסום'], ['noguide', 'לא בהדפסה'], ['outside', 'מחוץ למודיעין עילית']]
+};
 async function listView(sec, keepState) {
-  var st = keepState || { q: '', off: 0, cat: '', check: false, sort: 'name' }, N = 50, t, seq = 0;
+  S.listMem = S.listMem || {};
+  var mem = S.listMem[sec] || { sort: 'name', desc: false, show: 'all' };
+  var st = Object.assign({ q: '', off: 0, cat: '', check: false, sort: mem.sort, desc: mem.desc, show: mem.show }, keepState || {}), N = 50, t, seq = 0;
+  if (st.check) { st.show = 'check'; st.check = false; }
+  if (!SHOW[sec].some(function (x) { return x[0] === st.show; }) || (st.show === 'ad' || st.show === 'noad' || st.show === 'unpaid' || st.show === 'paid' || st.show === 'notready' || st.show === 'notok' || st.show === 'renew' || st.show === 'unconfirmed') && sec !== 'business') st.show = 'all';
   var cats = sec === 'resident' ? [] : await api('/rest/v1/categories?select=name&order=name&section=eq.' + sec);
   var q = el('input', { type: 'search', value: st.q, placeholder: 'אפשר כמה מילים בכל סדר' }), body = el('div');
   var cat = combo([['', 'כל הסיווגים']].concat(cats.map(function (c) { return [c.name, c.name]; })), st.cat);
-  var sort = select([['name', 'שם'], ['street', 'רחוב ומספר']], st.sort), chk = el('input', { type: 'checkbox', checked: st.check });
+  var show = select(SHOW[sec], st.show);
+  function remember() { S.listMem[sec] = { sort: st.sort, desc: st.desc, show: st.show }; }
+  var sorter = { set: function (k) { if (st.sort === k) st.desc = !st.desc; else { st.sort = k; st.desc = false; } st.off = 0; remember(); run(null, load); } };
   async function load() {
-    var me = ++seq, r = await rpc('list_records', { p_section: sec, p_q: st.q, p_limit: N, p_offset: st.off, p_category: st.cat || null, p_check: st.check, p_sort: st.sort });
+    var me = ++seq, r = await rpc('list_records', { p_section: sec, p_q: st.q, p_limit: N, p_offset: st.off, p_category: st.cat || null, p_sort: st.sort, p_desc: st.desc, p_show: st.show });
     if (me !== seq) return;
     if (!r.rows.length && st.off) { st.off = 0; return load(); }
     var ads = null;
     if (sec === 'business') { ads = {}; try { (await rpc('ads_info')).forEach(function (a) { (ads[a.business_id] = ads[a.business_id] || []).push(a); }); } catch (x) { ads = null; say(x.message, true); } if (me !== seq) return; }
-    body.replaceChildren(table(r.rows, false, load, ads), el('div', { 'class': 'acts' },
+    sorter.key = st.sort; sorter.desc = st.desc;
+    body.replaceChildren(table(r.rows, false, load, ads, sorter, sec), el('div', { 'class': 'acts' },
       el('button', { 'class': 'sec', disabled: !st.off, onclick: function () { st.off -= N; run(this, load); } }, 'הקודם'),
       el('span', { 'class': 'note' }, r.total ? (st.off + 1) + '-' + Math.min(st.off + N, r.total) + ' מתוך ' + r.total.toLocaleString('he-IL') : ''),
       el('button', { 'class': 'sec', disabled: st.off + N >= r.total, onclick: function () { st.off += N; run(this, load); } }, 'הבא')));
   }
   q.oninput = function () { clearTimeout(t); t = setTimeout(function () { st.q = q.value; st.off = 0; run(null, load); }, 250); };
-  cat.onchange = sort.onchange = chk.onchange = function () { st.cat = cat.value; st.sort = sort.value; st.check = chk.checked; st.off = 0; run(null, load); };
-  $('view').replaceChildren(el('h1', { 'class': 'kh k-' + sec }, SEC[sec].many), el('div', { 'class': 'bar' }, field('חיפוש', q, 'grow'), sec === 'resident' ? null : field('סיווג', cat), field('מיון', sort),
-    el('label', {}, chk, 'רק לבדיקה'), el('button', { onclick: function () { edit(sec, null, load); } }, 'הוספת ' + SEC[sec].one)), body);
+  cat.onchange = show.onchange = function () { st.cat = cat.value; st.show = show.value; st.off = 0; remember(); run(null, load); };
+  $('view').replaceChildren(el('h1', { 'class': 'kh k-' + sec }, SEC[sec].many), el('div', { 'class': 'bar' }, field('חיפוש', q, 'grow'), sec === 'resident' ? null : field('סיווג', cat), field('הצגה', show),
+    el('button', { onclick: function () { edit(sec, null, load); } }, 'הוספת ' + SEC[sec].one)), el('p', { 'class': 'note', style: 'margin:-4px 0 8px' }, 'למיון לוחצים על הכותרת של העמודה. לחיצה נוספת הופכת את הסדר.'), body);
   await load();
 }
 
@@ -530,7 +551,7 @@ async function edit(sec, r, after, pend, opts) {
         el('p', { 'class': 'big' }, el('b', {}, res.total), ' ' + (res.total === 1 ? SEC[sec].one + ' רשום' : SEC[sec].many + ' רשומים') + ' בסיווג הזה'),
         el('div', {}, res.rows.map(function (z) { var me = r && z.id === r.id; return el('button', { type: 'button', 'class': 'ci' + (me ? ' me' : ''), disabled: me, onclick: leave(function () { return edit(sec, z, after); }) }, z.name, el('span', { 'class': 'note' }, me ? 'זה הכרטיס הפתוח' : [z.phones[0] ? fmt(z.phones[0].n) : '', addr(z)].filter(Boolean).join('  ·  '))); })),
         res.total > res.rows.length ? el('p', { 'class': 'note' }, 'ועוד ' + (res.total - res.rows.length)) : null,
-        el('button', { type: 'button', 'class': 'sec', style: 'margin-top:8px', onclick: leave(async function () { S.touched = null; $('dlg').close(); go(sec, { q: '', off: 0, cat: c, check: false, sort: 'name' }); }) }, 'לרשימה המלאה'));
+        el('button', { type: 'button', 'class': 'sec', style: 'margin-top:8px', onclick: leave(async function () { S.touched = null; $('dlg').close(); go(sec, { q: '', off: 0, cat: c, show: 'all' }); }) }, 'לרשימה המלאה'));
     });
   }
   function drawCats() {
