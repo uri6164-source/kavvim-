@@ -99,7 +99,7 @@ aside.side .hd{display:flex;align-items:center;gap:8px}aside.side h2{margin:0;fo
 .l4 .meter i,.l3 .meter i:nth-child(-n+3),.l2 .meter i:nth-child(-n+2),.l1 .meter i:first-child{background:currentColor}
 .l4 .lv,.l3 .lv{color:#1f7a3d}.l2 .lv{color:#b26a00}.l1 .lv{color:var(--bad)}.l4,.l3{border-color:#1f7a3d}.l2{border-color:#e0a100}
 .lnk .pw{margin-top:8px;padding:8px 10px;background:#fff4c2;border-radius:8px}.lnk .pw button{margin-top:6px;display:block}
-.lnk .upd2{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
+.lnk .upd2{margin-top:10px}.lnk .upd2>span{display:block;font-size:14px;margin-bottom:8px}.lnk .tog{width:100%;padding:11px;font-size:16px;font-weight:700;border-radius:9px;background:#fff;color:#1f7a3d;border:2px solid #1f7a3d}.lnk .tog:hover{background:#eaf5ee}.lnk .tog[aria-pressed=true]{background:#1f7a3d;color:#fff}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
 </style>
@@ -644,19 +644,24 @@ async function edit(sec, r, after, pend, opts) {
               var lv = relLevel(z), zp = z.phones.map(function (x) { return x.n; }), zm = (z.emails || []).map(function (x) { return x.a.toLowerCase(); });
               var todo = { addr: chg.addr && sNorm(addr(z)) !== sNorm(newA), addP: chg.addP.filter(function (x) { return zp.indexOf(x.n) < 0; }), delP: chg.delP.filter(function (n) { return zp.indexOf(n) >= 0; }), addM: chg.addM.filter(function (x) { return zm.indexOf(x.a.toLowerCase()) < 0; }), delM: chg.delM.filter(function (a) { return zm.indexOf(a) >= 0; }) };
               var say1 = [todo.addr ? 'כתובת: ' + (addr(z) || 'ריקה') + ' ← ' + (newA || 'ריקה') : '', todo.addP.length ? 'להוסיף טלפון: ' + todo.addP.map(function (x) { return fmt(x.n); }).join(', ') : '', todo.delP.length ? 'להסיר טלפון: ' + todo.delP.map(fmt).join(', ') : '', todo.addM.length ? 'להוסיף מייל: ' + todo.addM.map(function (x) { return x.a; }).join(', ') : '', todo.delM.length ? 'להסיר מייל: ' + todo.delM.join(', ') : ''].filter(Boolean);
-              var box = el('input', { type: 'checkbox', checked: lv.sure && !z.pending.length }), mayW = can(z.section);
+              var box = el('button', { type: 'button', 'class': 'tog' }), mayW = can(z.section);
+              // כפתור בולט במקום תיבת סימון. כפתור השמירה אומר מה בדיוק יישמר
+              box.checked = lv.sure && !z.pending.length;
+              box.paint = function () { box.textContent = box.checked ? '✓ יעודכן גם ב' + SEC[z.section].one + '. לביטול ללחוץ שוב' : 'לעדכן גם ב' + SEC[z.section].one; box.setAttribute('aria-pressed', String(box.checked)); };
+              box.onclick = function () { box.checked = !box.checked; box.paint(); var y = box.closest('dialog').querySelector(':scope > .acts button'); if (y) y.textContent = saveLabel(); }; box.paint();
               var ui = el('div', { 'class': 'lnk ' + lv.cls }, el('div', { 'class': 'lh' }, kt(z.section), el('b', {}, [z.name, people(z)].filter(Boolean).join(' ')), addr(z) ? el('span', { 'class': 'note' }, addr(z)) : null),
                 el('div', { 'class': 'lv' }, el('span', { 'class': 'meter' }, el('i'), el('i'), el('i'), el('i')), el('b', {}, lv.text), el('span', { 'class': 'note' }, lv.why)),
                 z.pending.length ? el('div', { 'class': 'pw' }, el('b', {}, z.pending.length > 1 ? 'יש ' + z.pending.length + ' עדכונים ממתינים לרשומה הזאת' : 'יש עדכון ממתין לרשומה הזאת'), el('span', { 'class': 'note' }, ' (' + new Date(z.pending[0].at).toLocaleDateString('he-IL') + '). כנראה הוא עדכן גם עליה.'),
                   el('button', { type: 'button', 'class': 'sec', onclick: function () { this.closest('dialog').close(); run(null, function () { return sidePend(z); }); } }, 'להציג ליד הכרטיס')) : null,
-                !say1.length ? el('p', { 'class': 'note' }, 'שם כבר מעודכן.') : !mayW ? el('p', { 'class': 'note' }, 'אין לך הרשאה לעדכן ' + SEC[z.section].many + '.') : el('label', { 'class': 'upd2' }, box, el('span', {}, z.pending.length ? 'בלי לראות את העדכון, לעדכן שם:' : 'הוא לא עדכן עליה. לעדכן גם שם?', say1.map(function (t) { return el('span', { style: 'display:block' }, t); }))));
+                !say1.length ? el('p', { 'class': 'note' }, 'שם כבר מעודכן.') : !mayW ? el('p', { 'class': 'note' }, 'אין לך הרשאה לעדכן ' + SEC[z.section].many + '.') : el('div', { 'class': 'upd2' }, el('span', {}, z.pending.length ? 'אפשר גם בלי לראות את העדכון:' : 'הוא לא עדכן עליה.', say1.map(function (t) { return el('span', { style: 'display:block' }, t); })), box));
               return { z: z, todo: todo, box: say1.length && mayW ? box : null, ui: ui };
             });
           }
         }
+        function saveLabel() { var on = links.filter(function (x) { return x.box && x.box.checked; }); return !links.some(function (x) { return x.box; }) ? (own.length ? 'לשמור בכל זאת' : 'שמירה') : on.length ? 'לשמור ' + SEC[sec].one + ' + ' + on.map(function (x) { return SEC[x.z.section].one; }).join(' + ') : 'לשמור רק ' + SEC[sec].one; }
         if (!await ask(isNew ? 'להוסיף ולשמור?' : 'לשמור את השינויים?', [el('b', {}, [p.name, p.first_name].filter(Boolean).join(' ')), el('span', { style: 'display:block' }, ph.map(function (z) { return fmt(z.n); }).join(', ')), typed ? el('span', { style: 'display:block' }, [(typed + ' ' + f.house.value).trim(), away].filter(Boolean).join(', ')) : null, chosen.length ? el('span', { style: 'display:block' }, chosen.join(', ')) : null, adList(),
           own.length ? el('span', { 'class': 'dup' }, el('b', {}, 'שים לב: הטלפון כבר רשום אצל'), own.map(function (z) { return el('span', { style: 'margin-top:5px' }, kt(z.section), [z.name, people(z)].filter(Boolean).join(' ') + (addr(z) ? ', ' + addr(z) : '')); })) : null,
-          links.length ? el('div', { 'class': 'links' }, el('h3', {}, links.length > 1 ? 'יש לו גם רשומות נוספות' : 'יש לו גם רשומה נוספת'), links.map(function (x) { return x.ui; })) : null], own.length ? 'לשמור בכל זאת' : 'שמירה')) return;
+          links.length ? el('div', { 'class': 'links' }, el('h3', {}, links.length > 1 ? 'יש לו גם רשומות נוספות' : 'יש לו גם רשומה נוספת'), links.map(function (x) { return x.ui; })) : null], saveLabel())) return;
         if (SITE.length) { p.site = Object.assign({}, o.site); SITE.forEach(function (x) { p.site[x[0]] = sf[x[0]].value.trim() || null; }); }
         if (!confBox.hidden) p.confirmed = conf.checked;
         await saveAds();
