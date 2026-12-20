@@ -87,7 +87,7 @@ nav button.kn{display:flex;align-items:center;gap:9px}nav button.kn::before{cont
 .catpop{position:absolute;z-index:20;width:min(380px,92vw);max-height:60vh;overflow-y:auto;background:#fff;border-radius:12px;box-shadow:0 12px 36px #0000003d;padding:12px 16px 14px}.catpop .big{margin:0 0 8px;font-size:16px}.catpop .big b{font-size:24px}.catpop .ci{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:none;color:var(--ink);border:0;border-top:1px solid #ececef;border-radius:0;padding:7px 4px;text-align:right;font-weight:600}.catpop .ci:hover{background:#f3f3f5}.catpop .ci.me{color:var(--soft);opacity:1}.catpop .ci .note{font-weight:400;font-size:13px}
 .catp{background:var(--kb);border-radius:10px;padding:10px 12px 12px;margin-bottom:12px}.catp h2{font-size:18px;color:var(--kd);margin-bottom:6px;min-height:0}.card .catp .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.card .catp .chips .tag{background:var(--k);color:var(--kt);font-size:17px;font-weight:700;padding:5px 14px 5px 5px;border-radius:8px;margin:0}.card .catp .chips .tag .link{color:inherit;font-size:14px}.card .catp .chips>.note{color:var(--bad);font-weight:600}
 .card .plus.kp{background:var(--kb);color:var(--kd);border:1px solid var(--k);margin-inline-start:4px}.card .plus.kp:hover{background:var(--k);color:var(--kt)}
-.perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:6px 0 14px}.perms label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:600}.perms label:has(:checked){border-color:#1f7a3d;background:#eef8f1}.perms input{margin-top:3px}.perms small{display:block;font-weight:400;color:var(--soft);font-size:13px}.perms.off{opacity:.45}.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+.perms{margin:6px 0 14px}.pt{width:100%;margin-bottom:10px}.pt th,.pt td{text-align:center;padding:4px 6px}.pt tbody th{text-align:right}.pt td label{display:block;padding:8px;cursor:pointer}.pt input{width:20px;height:20px}.pm{display:flex;flex-wrap:wrap;gap:8px}.pm label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}.pm label:has(:checked){border-color:#1f7a3d;background:#eef8f1}.perms.off{opacity:.45}.mailbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
 @media(min-width:900px){.c3{grid-template-columns:1fr 1.45fr 1fr}.c2{grid-template-columns:1fr 1.1fr}.mainrow{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}dialog.wide2{width:min(1060px,96vw)}.msg2{display:grid;grid-template-columns:1fr 1fr;gap:24px}}@media(max-width:899px){.mainrow,.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.adnow{flex-wrap:wrap}.card>header,.card>.acts{padding-inline:16px}}
 .empty{padding:32px;text-align:center;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:8px}
 progress{width:100%;height:14px}[hidden]{display:none!important}
@@ -287,10 +287,14 @@ async function start() {
 function boss() { return S.me && S.me.role === 'manager'; }
 // במה העובד הזה רשאי לעבוד. מנהל רשאי בהכול. המאגר עצמו אוכף את זה גם כן
 function can(a) { return boss() || !!(S.me && (!S.me.perms || S.me.perms.indexOf(a) >= 0)); }
-var AREAS = [['resident', 'תושבים'], ['business', 'עסקים', 'כולל שיחות, תזכורות והודעות'], ['institution', 'מוסדות'], ['gemach', 'גמ"חים'], ['pending', 'עדכונים נכנסים', 'מהטלפון ומהאתר, רק ברשימות שמסומנות כאן'], ['cats', 'עריכת סיווגים ורחובות']];
+// עדכונים נכנסים לרשימה מסוימת, מכל מקור
+function canIn(s) { return can(s + ':phone') || can(s + ':site'); }
+function canAnyIn() { return ['resident', 'business', 'institution', 'gemach'].some(canIn) || can('message:phone'); }
+var AREA_SECS = [['resident', 'תושבים'], ['business', 'עסקים'], ['institution', 'מוסדות'], ['gemach', 'גמ"חים']], AREA_COLS = [['', 'רשומות קיימות'], [':phone', 'עדכונים מהטלפון'], [':site', 'עדכונים מהאתר']], AREA_MORE = [['message:phone', 'הודעות כלליות מהטלפון'], ['export', 'הפקת המדריך'], ['cats', 'עריכת סיווגים ורחובות']];
+function permText(p) { var o = []; AREA_SECS.forEach(function (s) { var c = AREA_COLS.filter(function (k) { return p.indexOf(s[0] + k[0]) >= 0; }); if (c.length) o.push(s[1] + (c.length === 3 ? '' : ' (' + c.map(function (k) { return k[1]; }).join(', ') + ')')); }); AREA_MORE.forEach(function (m) { if (p.indexOf(m[0]) >= 0) o.push(m[1]); }); return o.join(', ') || 'שום תחום'; }
 function go(tab, arg) {
   S.tab = tab; if (tab !== 'search') $('gq').value = '';
-  var m = boss(), t = [['home', 'ראשי'], 'רשומות', can('resident') && ['resident', 'תושבים'], can('business') && ['business', 'עסקים'], can('gemach') && ['gemach', 'גמ"חים'], can('institution') && ['institution', 'מוסדות'], 'עבודה שוטפת', m && ['ads', 'פרסום ותשלומים'], can('business') && ['calls', 'שיחות ותזכורות'], can('pending') && ['pending', 'עדכונים נכנסים'], m && ['report', 'דו"ח מפרסמים'], ['export', 'הפקת המדריך'],
+  var m = boss(), t = [['home', 'ראשי'], 'רשומות', can('resident') && ['resident', 'תושבים'], can('business') && ['business', 'עסקים'], can('gemach') && ['gemach', 'גמ"חים'], can('institution') && ['institution', 'מוסדות'], 'עבודה שוטפת', m && ['ads', 'פרסום ותשלומים'], can('business') && ['calls', 'שיחות ותזכורות'], canAnyIn() && ['pending', 'עדכונים נכנסים'], m && ['report', 'דו"ח מפרסמים'], can('export') && ['export', 'הפקת המדריך'],
     'ניהול', can('cats') && ['cats', 'סיווגים ורחובות'], m && ['tpl', 'נוסחי הודעות'], m && ['import', 'העברת נתונים'], m && ['site', 'חיבור לאתר'], m && ['log', 'יומן פעולות'], m && ['staff', 'עובדים']].filter(Boolean).filter(function (x, i, a) { return typeof x !== 'string' || (a[i + 1] && typeof a[i + 1] !== 'string'); });
   $('nav').replaceChildren.apply($('nav'), t.map(function (x) { return typeof x === 'string' ? el('small', {}, x) : el('button', { 'class': SEC[x[0]] ? 'kn k-' + x[0] : null, 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go(x[0]); } }, x[1]); }));
   $('view').replaceChildren(el('p', { 'class': 'note' }, 'טוען…'));
@@ -304,7 +308,7 @@ async function homeView(d) {
   $('ed').textContent = d.edition ? 'מהדורה: ' + d.edition : ''; S.edition = d.edition; S.edId = d.edition_id;
   function fact(n, label, fn) { return el('button', { onclick: fn }, el('b', {}, n), label); }
   var num = function (n) { return Number(n || 0).toLocaleString('he-IL'); }, f = ['resident', 'business', 'gemach', 'institution'].filter(can).map(function (k) { var b = fact(num(d[k]), SEC[k].many, function () { go(k); }); b.className = 'kf k-' + k; return b; });
-  if (d.waiting && can('pending')) f.push(fact(num(d.waiting), 'עדכונים מהטלפון', function () { go('pending'); }));
+  if (d.waiting && canAnyIn()) f.push(fact(num(d.waiting), 'עדכונים מהטלפון', function () { go('pending'); }));
   function color(b, c) { b.querySelector('b').className = c; return b; }
   var due = !can('business') ? [] : await api('/rest/v1/calls?select=*,businesses(name)&done=is.false&remind_on=lte.' + today() + '&order=remind_on&limit=8'), pct = d.business ? Math.round(100 * d.confirmed / d.business) : 0;
   $('view').replaceChildren(el('h1', {}, 'לוח ראשי'), el('div', { 'class': 'facts', style: 'margin:16px 0' }, f),
@@ -321,7 +325,7 @@ async function homeView(d) {
 var sSeq = 0;
 async function searchView(q) {
   q = $('gq').value; var me = ++sSeq, r = await rpc('list_records', { p_q: q, p_limit: 60 }); if (me !== sSeq || S.tab !== 'search') return;
-  $('view').replaceChildren(el('h1', {}, 'חיפוש: ' + q), el('p', { 'class': 'note' }, 'נמצאו ' + r.total + (r.total > 60 ? ', מוצגים 60 ראשונים' : '')), table(r.rows, true, function () { return searchView(); }));
+  $('view').replaceChildren(el('h1', {}, 'חיפוש: ' + q), el('p', { 'class': 'note' }, 'נמצאו ' + r.total + (r.total > 60 ? ', מוצגים 60 ראשונים' : '')), table(r.rows.filter(function (x) { return can(x.section); }), true, function () { return searchView(); }));
 }
 
 // עסקים שצריך לטפל בהם לפני המהדורה
@@ -503,7 +507,7 @@ async function edit(sec, r, after, pend, opts) {
     relKey = key; relBox.className = 'rel pn' + (rel.length ? ' hot' : ''); relBox.hidden = !rel.length && (isNew || !!pend);
     relBox.replaceChildren(el('h2', {}, rel.length ? 'הטלפון הזה רשום גם אצל:' : 'אין עוד רשומות על אותו טלפון'), rel.length ? el('div', { 'class': 'rels' }, rel.map(function (z) {
       var list = ads[z.id], now = (list || []).filter(function (a) { return a.is_open; }), last = (list || [])[0];
-      return el('button', { type: 'button', 'class': 'go1 k-' + z.section, title: 'לפתיחה', onclick: leave(function () { return edit(z.section, z, after); }) }, el('span', {}, kt(z.section), el('b', {}, [z.name, people(z)].filter(Boolean).join(' '))), addr(z) ? el('span', { 'class': 'ra' }, addr(z)) : null,
+      return el('button', { type: 'button', 'class': 'go1 k-' + z.section, title: can(z.section) ? 'לפתיחה' : 'אין הרשאה לפתוח', disabled: !can(z.section), onclick: leave(function () { return edit(z.section, z, after); }) }, el('span', {}, kt(z.section), el('b', {}, [z.name, people(z)].filter(Boolean).join(' '))), addr(z) ? el('span', { 'class': 'ra' }, addr(z)) : null,
         z.section === 'resident' ? null : el('span', {}, 'סיווג: ', el('b', {}, (z.categories || []).join(', ') || 'אין')), list ? el('span', {}, 'מודעה: ', el('b', {}, now.length ? now.map(function (a) { return a.size + (a.category ? ' (' + a.category + ')' : ''); }).join(', ') : 'אין במהדורה הזאת'), !now.length && last ? ', קודמת: ' + last.size + ' ב-' + last.edition : null) : null);
     })) : null, isNew || pend ? null : el('div', { 'class': 'end' }, 'להוסיף לאותו אדם: ', Object.keys(SEC).filter(function (k) { return can(k) && (k !== sec || k === 'gemach' || k === 'business'); }).map(function (k) { return el('button', { type: 'button', 'class': 'plus kp k-' + k, onclick: leave(function () { return edit(k, { name: k === 'business' || k === 'institution' ? '' : sec === 'resident' || sec === 'gemach' ? r.name : '', street: r.street, house: r.house, address_text: r.address_text, city: r.city, phones: r.phones.map(function (z) { return { n: z.n, k: z.k, p: z.p, w: z.w }; }), emails: r.emails || [], categories: [], publish: true }, after); }) }, '+ ' + SEC[k].one); })));
   }
@@ -515,7 +519,7 @@ async function edit(sec, r, after, pend, opts) {
   var conf = el('input', { type: 'checkbox' }), confBox = el('div', { hidden: true }, el('label', {}, conf, el('span')));
   if (sec === 'business') run(null, async function () { var e = (await api('/rest/v1/editions?select=id,name&status=eq.open'))[0]; if (!e) return; conf.checked = isNew || o.confirmed_edition === e.id; confBox.querySelector('span').textContent = 'הפרטים אושרו למהדורה ' + e.name; confBox.hidden = false; });
   // מודעות ותשלומים של העסק
-  var msgBox = el('div'), adsBox = el('div', { 'class': 'pn' }), hasAds = sec === 'business' && !pend, thenAd = false;
+  var msgBox = el('div'), adsBox = el('div', { 'class': 'pn' }), hasAds = sec === 'business' && !pend && can('business'), thenAd = false;
   async function reopen() { var q = await run(null, function () { return record(sec, r.id); }); if (q) await edit(sec, q, after, null, opts); else d.close(); }
   // המודעה נערכת כאן במקום. השינויים מחכים לכפתור "שמירה", ונשמרים יחד עם פרטי העסק אחרי אישור אחד
   var adInfo = null;
@@ -667,7 +671,8 @@ function playable(u) {
 var STATUS = { 'לבדיקה': ['st-check', 'ספק בכתובת, כפילות או פרטים שלא זוהו'], 'שם לא מוכר': ['st-name', 'הפרטים אושרו, אבל השם לא נמצא ברשימות השמות'], 'שם תוקן': ['st-fixed', 'נבחר הכתיב הנפוץ. כדאי להציץ'], 'תקין': ['st-ok', 'זוהה בלי ספקות'], 'לא תקין': ['st-bad', 'סומן בגיליון כלא תקין'] };
 var PHONE_PANEL = 'https://uri.xn----zhcdeqvbbzcm8h.xn--4dbrk0ce/', pendTimer = null;
 async function pendingView(st) {
-  st = st && st.show ? st : { show: 'waiting', sec: 'resident', status: '' };
+  var mine = ['resident', 'business', 'gemach', 'institution'].filter(canIn).concat(can('message:phone') ? ['message'] : []);
+  st = st && st.show ? st : { show: 'waiting', sec: mine[0] || 'resident', status: '' };
   var list = [], conn = null, SRC = { phone: 'טלפון', site: 'אתר', office: 'משרד' }, ST = { approved: 'אושר', rejected: 'נדחה' }, wait = st.show === 'waiting';
   var got = await Promise.all([api('/rest/v1/pending_updates?select=*&status=' + (wait ? 'eq.waiting&order=created_at.desc&limit=1000' : 'neq.waiting&order=handled_at.desc&limit=200&section=eq.' + st.sec)), wait ? null : api('/rest/v1/pending_updates?select=section&status=eq.waiting&limit=1000'), api('/rest/v1/integrations?select=name,last_seen&name=eq.phone')]);
   var open0 = got[1] || got[0], count = function (s) { return open0.filter(function (p) { return p.section === s; }).length; }, inSec = got[0].filter(function (p) { return p.section === st.sec; }); conn = got[2][0];
@@ -711,7 +716,7 @@ async function pendingView(st) {
   }
   function line(k, v) { return el('p', {}, el('b', {}, k), el('br'), el('code', {}, v), el('button', { 'class': 'link', onclick: function () { navigator.clipboard.writeText(v).then(function () { say('הועתק'); }, function () { say('לא הצלחתי להעתיק. אפשר לסמן ולהעתיק ידנית.', true); }); } }, 'העתקה')); }
   var mins = conn && conn.last_seen ? (Date.now() - new Date(conn.last_seen)) / 6e4 : null;
-  var show = select([['waiting', 'ממתינים'], ['done', 'טופלו']], st.show), tabs = [['resident', 'תושבים'], ['business', 'עסקים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות'], ['message', 'הודעות']];
+  var show = select([['waiting', 'ממתינים'], ['done', 'טופלו']], st.show), tabs = [['resident', 'תושבים'], ['business', 'עסקים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות'], ['message', 'הודעות']].filter(function (t) { return mine.indexOf(t[0]) >= 0; });
   function to(k, v) { st[k] = v; if (k !== 'status') st.status = ''; run(null, again); }
   show.onchange = function () { to('show', show.value); };
   $('view').replaceChildren(el('h1', {}, 'עדכונים נכנסים'),
@@ -1122,9 +1127,9 @@ async function guide(sec, mix) {
   var ids = {}, refs = {}, adCats = {}, big = {}, out = [], last = null, missing = 0, ads = null, noCat = 0, noCatIds = [], missingRows = [];
   got[2].concat(got[4]).forEach(function (c) { ids[c.id] = c.name; });
   // מנהל רואה את גודל המודעות: רישום מוגדל יוצא כמסגרת, ו"שורה" בלבד לא מקבלת "ראה פרסומנו"
-  if ((sec === 'business' || withBiz) && boss() && S.edId) ads = await api('/rest/v1/ads?select=business_id,category_id,size,notes&edition_id=eq.' + S.edId).catch(function () { return null; });
+  if ((sec === 'business' || withBiz) && (boss() || can('export'))) ads = await rpc('guide_ads').catch(function () { return null; });
   var byB = {};
-  if (sec === 'business' && !ads) throw new Error(boss() ? 'אין מהדורה פתוחה, ולכן לא ידוע מי מפרסם' : 'את רשימת העסקים מפיק מנהל, כי רק מנהל רואה מי מפרסם');
+  if (sec === 'business' && !ads) throw new Error('לא הצלחתי לקרוא את המודעות של המהדורה הפתוחה. אם עוד לא הורץ עדכון 14 ב-Supabase, צריך להריץ אותו.');
   if (ads) {
     got[1] = [];
     ads.forEach(function (a) { (byB[a.business_id] = byB[a.business_id] || []).push(a); });
@@ -1199,7 +1204,7 @@ function guideBox() {
   var D = { head: 'קווים כותרת', bighead: 'קווים מוגדל כותרת', bigtext: 'קווים מוגדל טקסט', bigtel: 'קווים מוגדל טלפון', line: 'קווים שורת שם', row: 'קווים רשומה', ref: 'קווים הפניה', name: 'קווים שם', biz: 'קווים שם עסק', tel: 'קווים טלפון', width: 60 }, L = { head: 'כותרת (אות או סיווג)', bighead: 'רישום מוגדל: כותרת', bigtext: 'רישום מוגדל: טקסט', bigtel: 'רישום מוגדל: טלפון', line: 'שורת שם (תושבים)', row: 'שורת כתובת וטלפון', ref: 'שורת "ראה פרסומנו"', name: 'שם (סגנון תו)', biz: 'שם עסק באדום (סגנון תו)', tel: 'טלפון (סגנון תו)' }, saved = {}, F = {};
   try { saved = JSON.parse(localStorage.getItem('kavvim_indesign') || '{}'); } catch (e) {}
   Object.keys(L).forEach(function (k) { F[k] = el('input', { value: saved[k] || D[k] }); }); F.width = el('input', { type: 'number', min: 20, max: 250, step: '0.5', value: saved.width || D.width });
-  var sec = select([['business', 'עסקים'], ['resident', 'תושבים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות']].filter(function (x) { return can(x[0]); }), boss() || !can('resident') ? 'business' : 'resident'), part = select([['60', 'ניסיון, 60 שורות ראשונות'], ['', 'הכול']], '60'), mix = el('input', { type: 'checkbox', checked: true }), mixL = el('label', { style: 'align-self:end;padding-bottom:10px' }, mix, ' לשלב עסקים מפרסמים, באדום'), show = el('div'), go1 = el('button', {}, 'הורדה לאינדיזיין'), see = el('button', { 'class': 'sec' }, 'תצוגה מקדימה');
+  var sec = select([['business', 'עסקים'], ['resident', 'תושבים'], ['gemach', 'גמ"חים'], ['institution', 'מוסדות']], 'business'), part = select([['60', 'ניסיון, 60 שורות ראשונות'], ['', 'הכול']], '60'), mix = el('input', { type: 'checkbox', checked: true }), mixL = el('label', { style: 'align-self:end;padding-bottom:10px' }, mix, ' לשלב עסקים מפרסמים, באדום'), show = el('div'), go1 = el('button', {}, 'הורדה לאינדיזיין'), see = el('button', { 'class': 'sec' }, 'תצוגה מקדימה');
   sec.onchange = function () { mixL.hidden = sec.value !== 'resident'; }; mixL.hidden = true;
   async function make() { var g = await guide(sec.value, mix.checked); if (!g.count) throw new Error(sec.value === 'business' ? 'אין עסקים עם מודעה במהדורה הפתוחה' : 'אין רשומות לפרסום ברשימה הזאת'); if (g.noCat) g.warn2 = g.noCat + ' מודעות בלי "מודפס בסיווג". בלי זה לא יופיע "ראה פרסומנו". משלימים בכרטיס העסק.';
     if (g.missing) g.warn = g.missing + (sec.value === 'business' ? ' עסקים מפרסמים בלי סיווג לא ייכנסו למדריך. כדאי להוסיף להם סיווג.' : ' רשומות בלי סיווג לא ייכנסו למדריך.'); if (part.value) g.lines = g.lines.slice(0, Number(part.value)); return g; }
@@ -1226,7 +1231,7 @@ function guideBox() {
 
 // ---------------------------------------------------------------- ייצוא
 function exportView() {
-  var sec = select(Object.keys(SEC).filter(can).map(function (k) { return [k, SEC[k].many]; }), 'resident'), sort = select([['name', 'לפי שם'], ['street', 'לפי רחוב'], ['category', 'לפי סיווג']], 'name'), b = el('button', {}, 'הורדת קובץ');
+  var sec = select(Object.keys(SEC).map(function (k) { return [k, SEC[k].many]; }), 'resident'), sort = select([['name', 'לפי שם'], ['street', 'לפי רחוב'], ['category', 'לפי סיווג']], 'name'), b = el('button', {}, 'הורדת קובץ');
   b.onclick = function () { run(b, async function () {
     var k = sec.value, by = sort.value, got = await Promise.all([rpc('list_records', { p_section: k, p_limit: null, p_sort: by === 'street' ? 'street' : 'name' }), k === 'business' ? rpc('ad_references') : []]), refs = {};
     var rows = got[0].rows.filter(function (r) { return r.publish; }), ids = {};
@@ -1256,7 +1261,7 @@ function csv(rows, name) {
 // ---------------------------------------------------------------- עובדים
 async function staffView() {
   var list = await rpc('staff_list');
-  function perms(x) { return x.role === 'manager' ? 'הכול, כולל כספים' : AREAS.filter(function (z) { return (x.perms || []).indexOf(z[0]) >= 0; }).map(function (z) { return z[1]; }).join(', ') || 'שום תחום'; }
+  function perms(x) { return permText(x.perms || []); }
   $('view').replaceChildren(el('h1', {}, 'עובדים'), el('div', { 'class': 'acts', style: 'margin:0 0 14px' }, el('button', { onclick: function () { staffCard(null); } }, 'הוספת עובד')),
     el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['שם', 'מייל', 'מה מותר לו', 'מצב', 'כניסה אחרונה'].map(function (x) { return el('th', {}, x); }))), el('tbody', {}, list.map(function (x) {
       return el('tr', { 'class': 'go', onclick: function () { staffCard(x); } }, el('td', {}, el('button', { 'class': 'link' }, x.full_name)), el('td', { dir: 'ltr', style: 'text-align:right' }, x.email), el('td', {}, x.role === 'manager' ? el('b', {}, 'מנהל: הכול') : perms(x)), el('td', {}, x.active ? el('span', { 'class': 'tag g' }, 'פעיל') : el('span', { 'class': 'tag b' }, 'חסום')), el('td', { 'class': 'note' }, x.last_sign_in ? new Date(x.last_sign_in).toLocaleString('he-IL') : 'עוד לא נכנס'));
@@ -1267,7 +1272,11 @@ async function staffView() {
 function staffCard(x) {
   var isNew = !x, dirty = false, m = el('input', { type: 'email', dir: 'ltr', required: '', autocomplete: 'off', value: x ? x.email : '', readOnly: !isNew }), n = el('input', { required: '', value: x ? x.full_name : '' }), pw = el('input', { type: 'text', dir: 'ltr', autocomplete: 'new-password', minlength: 8, placeholder: isNew ? 'לפחות 8 תווים' : '' }),
     role = select([['editor', 'עובד: רק התחומים שמסומנים'], ['manager', 'מנהל: הכול, כולל כספים ועובדים']], x ? x.role : 'editor'), act = el('input', { type: 'checkbox', checked: x ? x.active : true }), box = el('div', { 'class': 'perms' }), b = el('button', {}, isNew ? 'הוספה' : 'שמירה');
-  var C = {}; AREAS.forEach(function (z) { C[z[0]] = el('input', { type: 'checkbox', checked: x ? (x.perms || []).indexOf(z[0]) >= 0 : false }); box.append(el('label', {}, C[z[0]], el('span', {}, z[1], z[2] ? el('small', {}, z[2]) : null))); });
+  // טבלה: לכל רשימה, רשומות קיימות ועדכונים נכנסים לפי מקור
+  var C = {}, has = function (k) { return x ? (x.perms || []).indexOf(k) >= 0 : false; }, chk = function (k, lab) { C[k] = el('input', { type: 'checkbox', checked: has(k), 'aria-label': lab }); return C[k]; };
+  box.append(el('table', { 'class': 'pt' }, el('thead', {}, el('tr', {}, el('th'), AREA_COLS.map(function (c) { return el('th', {}, c[1]); }))), el('tbody', {}, AREA_SECS.map(function (s) { return el('tr', {}, el('th', {}, el('span', { 'class': 'kt k-' + s[0] }, s[1])), AREA_COLS.map(function (c) { return el('td', {}, el('label', {}, chk(s[0] + c[0], s[1] + ': ' + c[1]))); })); }))),
+    el('div', { 'class': 'pm' }, AREA_MORE.map(function (m) { return el('label', {}, chk(m[0], m[1]), m[1]); })),
+    el('p', { 'class': 'note' }, 'עובד שמסומן רק לעדכונים רואה את הרשומה הקיימת כדי להשוות, אבל משנה אותה רק כשהוא מאשר עדכון.'));
   function lock() { var mg = role.value === 'manager'; box.classList.toggle('off', mg); Object.keys(C).forEach(function (k) { C[k].disabled = mg; }); }
   role.onchange = lock; lock();
   async function signup() {
@@ -1282,7 +1291,7 @@ function staffCard(x) {
       var p = Object.keys(C).filter(function (k) { return C[k].checked; });
       if (role.value !== 'manager' && !p.length) throw new Error('צריך לסמן לפחות תחום אחד');
       if (isNew && !pw.value) throw new Error('לעובד חדש צריך סיסמה ראשונית');
-      if (!await ask(isNew ? 'להוסיף את ' + n.value.trim() + '?' : 'לשמור את השינויים?', [el('span', { style: 'display:block' }, m.value), el('span', { style: 'display:block' }, role.value === 'manager' ? 'מנהל: הכול' : 'מותר: ' + AREAS.filter(function (z) { return p.indexOf(z[0]) >= 0; }).map(function (z) { return z[1]; }).join(', ')), act.checked ? null : el('b', { style: 'display:block' }, 'חסום')], isNew ? 'הוספה' : 'שמירה')) return;
+      if (!await ask(isNew ? 'להוסיף את ' + n.value.trim() + '?' : 'לשמור את השינויים?', [el('span', { style: 'display:block' }, m.value), el('span', { style: 'display:block' }, role.value === 'manager' ? 'מנהל: הכול' : 'מותר: ' + permText(p)), act.checked ? null : el('b', { style: 'display:block' }, 'חסום')], isNew ? 'הוספה' : 'שמירה')) return;
       var made = pw.value ? await signup() : null;
       await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: role.value, p_active: act.checked, p_perms: p }).catch(function (er) { throw new Error(/אין משתמש/.test(er.message) ? 'לעובד הזה עוד אין משתמש. ממלאים סיסמה ראשונית.' : er.message); });
       $('dlg').close(); await staffView(); say(made === 'old' ? 'נשמר. לעובד כבר היה משתמש, והסיסמה שלו לא השתנתה.' : made ? 'נשמר. העובד נכנס עם המייל והסיסמה. מייל האישור ש-Supabase שולח לו לא נחוץ.' : 'נשמר');
