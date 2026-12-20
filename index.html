@@ -1279,7 +1279,7 @@ async function staffView() {
     el('div', { 'class': 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['שם', 'מייל', 'מה מותר לו', 'מצב', 'כניסה אחרונה'].map(function (x) { return el('th', {}, x); }))), el('tbody', {}, list.map(function (x) {
       return el('tr', { 'class': 'go', onclick: function () { staffCard(x); } }, el('td', {}, el('button', { 'class': 'link' }, x.full_name)), el('td', { dir: 'ltr', style: 'text-align:right' }, x.email), el('td', {}, x.role === 'manager' ? el('b', {}, 'מנהל: הכול') : perms(x)), el('td', {}, x.active ? el('span', { 'class': 'tag g' }, 'פעיל') : el('span', { 'class': 'tag b' }, 'חסום')), el('td', { 'class': 'note' }, x.last_sign_in ? new Date(x.last_sign_in).toLocaleString('he-IL') : 'עוד לא נכנס'));
     })))),
-    el('details', { 'class': 'box' }, el('summary', {}, 'אם מופיע "יצירת משתמשים סגורה"'), el('p', {}, 'זו הגדרה של פעם אחת ב-Supabase: Authentication ← Sign In / Providers ← להפעיל את "Allow new users to sign up" ולשמור.'), el('p', { 'class': 'note' }, 'גם כשזה פתוח, מי שיוצר לעצמו משתמש בלי שנרשם כאן כעובד לא רואה שום נתון.')));
+    );
 }
 function newPass(x) {
   var p = el('input', { type: 'text', dir: 'ltr', required: '', minlength: 8, autocomplete: 'new-password' }), b = el('button', {}, 'קביעה');
@@ -1306,7 +1306,7 @@ function staffCard(x) {
   async function signup() {
     var res = await fetch(BASE + '/auth/v1/signup', { method: 'POST', headers: { apikey: S.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m.value.trim(), password: pw.value }) }).catch(function () { throw new Error('אין חיבור'); }), j = await res.json().catch(function () { return {}; }), msg = String(j.msg || j.message || j.error_description || j.error || '');
     if (res.ok) return true; if (/already/i.test(msg)) return 'old';
-    if (/not allowed|disabled/i.test(msg)) throw new Error('יצירת משתמשים סגורה ב-Supabase. ההסבר נמצא בתחתית מסך העובדים.');
+    if (/not allowed|disabled/i.test(msg)) throw new Error('יצירת משתמשים סגורה ב-Supabase. צריך להפעיל שם: Authentication ← Sign In / Providers ← Allow new users to sign up.');
     if (/password/i.test(msg)) throw new Error('הסיסמה חלשה מדי. צריך לפחות 8 תווים, עם אותיות ומספרים.');
     if (/rate|limit|seconds/i.test(msg)) throw new Error('נוצרו הרבה משתמשים בזמן קצר. לנסות שוב בעוד כמה דקות.');
     throw new Error('יצירת המשתמש נכשלה: ' + msg);
