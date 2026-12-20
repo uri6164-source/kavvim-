@@ -1252,10 +1252,28 @@ function csv(rows, name) {
 
 // ---------------------------------------------------------------- עובדים
 async function staffView() {
-  var list = await api('/rest/v1/staff?select=*&order=full_name'), m = el('input', { type: 'email', dir: 'ltr', required: '' }), n = el('input', { required: '' }), r = select([['editor', 'עובד, בלי מחירים ותשלומים'], ['manager', 'מנהל, הכול']], 'editor'), a = select([['1', 'פעיל'], ['', 'חסום']], '1'), b = el('button', {}, 'שמירה');
-  $('view').replaceChildren(el('h1', {}, 'עובדים'), el('table', {}, el('thead', {}, el('tr', {}, ['שם', 'הרשאה', 'מצב'].map(function (h) { return el('th', {}, h); }))), el('tbody', {}, list.map(function (x) { return el('tr', {}, el('td', {}, x.full_name), el('td', {}, x.role === 'manager' ? 'מנהל' : 'עובד'), el('td', {}, x.active ? 'פעיל' : 'חסום')); }))),
-    el('h2', {}, 'הוספה או שינוי'), el('form', { 'class': 'box', onsubmit: function (e) { e.preventDefault(); run(b, async function () { await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: r.value, p_active: !!a.value }); say('נשמר'); await staffView(); }); } },
-      el('p', { 'class': 'note' }, 'קודם יוצרים לעובד משתמש ב-Supabase (Authentication > Users), ואז רושמים אותו כאן עם אותו מייל.'), el('div', { 'class': 'grid' }, field('מייל', m), field('שם', n), field('הרשאה', r), field('מצב', a)), el('div', { 'class': 'acts' }, b)));
+  var list = await api('/rest/v1/staff?select=*&order=full_name'), m = el('input', { type: 'email', dir: 'ltr', required: '', autocomplete: 'off' }), n = el('input', { required: '' }), pw = el('input', { type: 'text', dir: 'ltr', autocomplete: 'new-password', minlength: 8, placeholder: 'רק לעובד חדש' }), r = select([['editor', 'עובד, בלי מחירים ותשלומים'], ['manager', 'מנהל, הכול']], 'editor'), a = select([['1', 'פעיל'], ['', 'חסום']], '1'), b = el('button', {}, 'שמירה');
+  // עובד חדש: יוצרים לו משתמש מכאן, בלי להיכנס ל-Supabase
+  async function signup() {
+    var res = await fetch(BASE + '/auth/v1/signup', { method: 'POST', headers: { apikey: S.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m.value.trim(), password: pw.value }) }).catch(function () { throw new Error('אין חיבור'); }), j = await res.json().catch(function () { return {}; }), msg = String(j.msg || j.message || j.error_description || j.error || '');
+    if (res.ok) return j.user ? !j.user.confirmed_at && !j.user.email_confirmed_at : !j.confirmed_at && !j.email_confirmed_at;
+    if (/already/i.test(msg)) return 'old';                                   // כבר יש לו משתמש: רק רושמים אותו
+    if (/not allowed|disabled/i.test(msg)) throw new Error('יצירת משתמשים סגורה ב-Supabase. צריך לפתוח אותה פעם אחת, ראו את ההסבר בעמוד הזה.');
+    if (/password/i.test(msg)) throw new Error('הסיסמה חלשה מדי. צריך לפחות 8 תווים, עם אותיות ומספרים.');
+    if (/rate|limit|seconds/i.test(msg)) throw new Error('נוצרו הרבה משתמשים בזמן קצר. לנסות שוב בעוד כמה דקות.');
+    throw new Error('יצירת המשתמש נכשלה: ' + msg);
+  }
+  function edit1(x) { n.value = x.full_name; r.value = x.role; a.value = x.active ? '1' : ''; m.value = x.email || ''; pw.value = ''; m.focus(); }
+  $('view').replaceChildren(el('h1', {}, 'עובדים'), el('table', {}, el('thead', {}, el('tr', {}, ['שם', 'הרשאה', 'מצב', ''].map(function (h) { return el('th', {}, h); }))), el('tbody', {}, list.map(function (x) { return el('tr', {}, el('td', {}, x.full_name), el('td', {}, x.role === 'manager' ? 'מנהל' : 'עובד'), el('td', {}, x.active ? 'פעיל' : 'חסום'), el('td', {}, el('button', { 'class': 'link', onclick: function () { edit1(x); } }, 'שינוי'))); }))),
+    el('h2', {}, 'הוספת עובד או שינוי'), el('form', { 'class': 'box', onsubmit: function (e) { e.preventDefault(); run(b, async function () {
+      var wait = false; if (pw.value) { if (pw.value.length < 8) throw new Error('הסיסמה צריכה לפחות 8 תווים'); wait = await signup(); }
+      await rpc('set_staff', { p_email: m.value, p_name: n.value, p_role: r.value, p_active: !!a.value }).catch(function (x) { throw new Error(/אין משתמש/.test(x.message) ? 'לעובד הזה עוד אין משתמש. כדי ליצור אותו, ממלאים גם סיסמה ראשונית.' : x.message); });
+      await staffView(); say(wait === 'old' ? 'נשמר. לעובד הזה כבר היה משתמש, ולכן הסיסמה שלו לא השתנתה.' : wait ? 'נשמר. נשלח לעובד מייל אישור, והוא צריך ללחוץ עליו לפני הכניסה הראשונה.' : 'נשמר' + (pw.value ? '. העובד יכול להיכנס עם המייל והסיסמה.' : ''));
+    }); } },
+      el('div', { 'class': 'grid' }, field('מייל', m), field('שם', n), field('סיסמה ראשונית', pw), field('הרשאה', r), field('מצב', a)),
+      el('p', { 'class': 'note' }, 'עובד חדש: ממלאים הכול, כולל סיסמה ראשונית, ומוסרים לו אותה בעל פה. עובד קיים: אפשר להשאיר את הסיסמה ריקה. כדי לחסום עובד בוחרים "חסום", והוא לא יראה שום דבר.'),
+      el('div', { 'class': 'acts' }, b)),
+    el('details', { 'class': 'box' }, el('summary', {}, 'אם מופיע "יצירת משתמשים סגורה"'), el('p', {}, 'זו הגדרה של פעם אחת ב-Supabase: Authentication ← Sign In / Providers ← להפעיל את "Allow new users to sign up" ולשמור.'), el('p', { 'class': 'note' }, 'גם כשזה פתוח, מי שיוצר לעצמו משתמש בלי שנרשם כאן כעובד לא רואה שום נתון. התוכנה בודקת ברשימת העובדים בכל פעולה.')));
 }
 
 // ---------------------------------------------------------------- פירוק נתונים
