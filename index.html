@@ -357,6 +357,46 @@ async function backupCollect(note) {
     tables[t] = rows; counts[t] = rows.length; }
   return { format: meta.format, created: meta.created, counts: counts, users: meta.users, images: meta.images, tables: tables };
 }
+// מקום לתמונות המודעות בענן: מד, הקטנת תמונות גדולות, ופינוי מהדורות סגורות (נשארות בדרייב)
+function mb(n) { return (n / 1048576).toLocaleString('he-IL', { maximumFractionDigits: n < 10485760 ? 1 : 0 }) + ' MB'; }
+function storageBox(st) {
+  var box = el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'מקום לתמונות המודעות'), el('p', { 'class': 'note' }, 'בודק…')), bar = el('div', { 'class': 'mbar', hidden: true }, el('i', { style: 'width:0%' })), log = el('p', { 'class': 'note', role: 'status' });
+  async function draw() {
+    var u = await rpc('storage_usage'), pct = Math.round(100 * u.bytes / u.limit), big = u.big || [];
+    var shrink = el('button', { 'class': 'sec' }, 'הקטנת ' + big.length + ' תמונות גדולות'), clean = el('button', { 'class': 'sec' }, 'פינוי תמונות של מהדורות סגורות');
+    shrink.onclick = function () { run(shrink, async function () {
+      if (!await ask('להקטין ' + big.length + ' תמונות?', 'כל תמונה מעל 1 MB תוקטן לגודל תצוגה (עד 2000 פיקסלים). היא נשארת חדה לקריאה ולאישור הלקוח. ההדפסה ממילא נעשית מהקבצים שבאינדיזיין.', 'הקטנה')) return;
+      var saved = 0, bad = 0; bar.hidden = false;
+      for (var i = 0; i < big.length; i++) { var it = big[i]; log.textContent = 'מקטין ' + (i + 1) + ' מתוך ' + big.length + '…'; bar.firstChild.style.width = Math.round(100 * (i + 1) / big.length) + '%';
+        try { var r = await fetch(BASE + '/storage/v1/object/public/ads/' + encodeURIComponent(it.name) + '?t=' + Date.now()); if (!r.ok) throw 0; var bl = await r.blob(), sm = await shrinkImage(new File([bl], it.name, { type: bl.type }));
+          if (sm.size >= bl.size) continue;
+          var w = await fetch(BASE + '/storage/v1/object/ads/' + encodeURIComponent(it.name), { method: 'POST', headers: { apikey: S.key, Authorization: 'Bearer ' + S.token, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: sm });
+          if (!w.ok) throw 0; saved += bl.size - sm.size; } catch (e) { bad++; } }
+      log.replaceChildren('נחסכו ', el('bdi', {}, mb(saved)), bad ? '. ' + bad + ' תמונות לא הוקטנו, אפשר לנסות שוב' : ''); say('התמונות הוקטנו. נחסכו ' + mb(saved), !!bad); await draw();
+    }); };
+    clean.onclick = function () { run(clean, async function () {
+      var c = await rpc('storage_cleanup_list'), items = c.items || [];
+      if (!items.length) { say('אין תמונות של מהדורות סגורות לפנות'); return; }
+      if (!c.safe) throw new Error('קודם צריך גיבוי לילי מוצלח לדרייב, אחרי השינוי האחרון במודעות האלה. ' + (c.last_backup ? 'הגיבוי המוצלח האחרון: ' + new Date(c.last_backup).toLocaleString('he-IL') + '. לנסות שוב מחר בבוקר.' : 'הגיבוי הלילי עוד לא רץ.'));
+      var eds = items.map(function (x) { return x.edition; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      if (!await ask('לפנות ' + items.length + ' תמונות מהענן?', [el('p', {}, 'תמונות המודעות של מהדורות ' + eds.join(', ') + '. הן כבר שמורות בדרייב, בתיקייה "קווים גיבויים" ← "תמונות מודעות", ונשארות שם.'), el('p', { 'class': 'note' }, 'בתוכנה יופיע במקומן "התמונה שמורה בדרייב", עם שם הקובץ. שאר פרטי המודעות לא משתנים.')], 'פינוי')) return;
+      var done = []; bar.hidden = false;
+      for (var i = 0; i < items.length; i += 100) { var part = items.slice(i, i + 100);
+        var r = await fetch(BASE + '/storage/v1/object/ads', { method: 'DELETE', headers: { apikey: S.key, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: part.map(function (x) { return x.path; }) }) });
+        if (!r.ok) break; done = done.concat(part.map(function (x) { return x.id; })); bar.firstChild.style.width = Math.round(100 * done.length / items.length) + '%'; }
+      var n = done.length ? await rpc('storage_mark_drive', { p_ids: done }) : 0;
+      if (done.length < items.length) throw new Error('פונו ' + n + ' מתוך ' + items.length + '. לנסות שוב.');
+      say(n + ' תמונות פונו מהענן. הן נשארות בדרייב'); await draw();
+    }); };
+    box.replaceChildren(el('h2', { style: 'margin-top:0' }, 'מקום לתמונות המודעות'),
+      el('p', {}, 'בשימוש ', el('b', {}, el('bdi', {}, mb(u.bytes))), ' מתוך ', el('bdi', {}, mb(u.limit)), ' (' + pct + '%) · ' + u.files + ' תמונות ', el('span', { 'class': 'tag ' + (pct >= 80 ? 'b' : pct >= 60 ? 'w' : 'g') }, pct >= 80 ? 'כמעט מלא' : pct >= 60 ? 'כדאי לפנות בקרוב' : 'יש מקום')),
+      el('div', { 'class': 'ph-meter', style: 'height:10px;margin:6px 0 12px' }, el('i', { style: 'width:' + Math.max(1, Math.min(100, pct)) + '%;background:' + (pct >= 80 ? 'var(--bad)' : pct >= 60 ? '#d39a00' : '#237032') })),
+      el('p', { 'class': 'note' }, 'תמונות חדשות מוקטנות לבד לגודל תצוגה כשמעלים אותן. כשמתמלא: מפנים את תמונות המהדורות הסגורות. הן נשארות בדרייב, בגיבוי הלילי.'),
+      el('div', { 'class': 'acts' }, big.length ? shrink : null, clean), bar, log);
+  }
+  run(null, draw);
+  return box;
+}
 async function backupView() {
   var st = await backupState(), out = el('div'), rest = el('div');
   function cname(c) { return c.label || (c.name === 'backup' ? 'חשבון ראשי' : 'חשבון נוסף'); }
@@ -414,6 +454,7 @@ async function backupView() {
       !st.list.length ? el('p', { 'class': 'warnbox' }, 'הגיבוי הלילי עוד לא מחובר. עד שמחברים, כדאי להוריד גיבוי ידני לפחות פעם בשבוע.' + (tech() ? '' : ' את החיבור עושה המנהל הטכני.')) : el('div', { 'class': 'bk-list' }, st.list.map(conn)),
       el('p', { 'class': 'note' }, 'בכל חשבון, הגיבויים נמצאים בתיקייה "קווים גיבויים". נשמרים 30 הימים האחרונים, ועוד גיבוי אחד מכל חודש, לתמיד. תמונות המודעות נשמרות בתת-תיקייה "תמונות מודעות".'),
       tech() ? el('div', { 'class': 'acts' }, !st.list.length ? el('button', { onclick: function () { make(null, this); } }, 'חיבור: יצירת הסקריפט') : el('button', { 'class': 'sec', onclick: function () { make(null, this); } }, '+ גיבוי לחשבון דרייב נוסף')) : null, out),
+    storageBox(st),
     el('div', { 'class': 'box' }, el('h2', { style: 'margin-top:0' }, 'גיבוי ידני למחשב'), el('p', {}, 'קובץ אחד עם כל הנתונים. כדאי להוריד לפני הדפסת מהדורה, ולשמור גם בדיסק-און-קי.'), el('button', { onclick: function () { download(this); } }, 'הורדת גיבוי עכשיו')),
     tech() ? restoreBox() : null);
 }
@@ -657,6 +698,7 @@ async function homeView(d) {
     d.check ? el('p', { 'class': 'note' }, d.check + ' רשומות שהועברו מסומנות לבדיקה. אפשר לסנן אותן בכל רשימה.') : null);
   $('gq').focus();
   // תזכורת למנהל כשהגיבוי הלילי לא רץ
+  if (boss()) rpc('storage_usage').then(function (u) { var pct = u ? Math.round(100 * u.bytes / u.limit) : 0; if (pct < 80 || S.tab !== 'home') return; var h1 = $('view').querySelector('h1'); if (h1) h1.after(el('p', { 'class': 'warnbox' }, 'המקום לתמונות המודעות כמעט מלא (' + pct + '%). ', el('button', { 'class': 'link', onclick: function () { go('backup'); } }, 'לפינוי במסך הגיבויים'))); }).catch(function () {});
   if (boss()) backupState().then(function (st) { if (st.ok || S.tab !== 'home') return; var h1 = $('view').querySelector('h1');
     var w = el('p', { 'class': 'warnbox' }, !st.c ? 'הגיבוי הלילי עוד לא מחובר. ' : 'הגיבוי האחרון היה לפני ' + (st.hours === null ? 'הרבה זמן' : Math.floor(st.hours / 24) + ' ימים') + '. ', el('button', { 'class': 'link', onclick: function () { go('backup'); } }, 'למסך הגיבויים'));
     if (h1) h1.after(w); }).catch(function () {});
@@ -1242,7 +1284,7 @@ async function catsView(sec) {
 // ---------------------------------------------------------------- מהדורה ותשלומים
 // העלאת תמונת מודעה. החלפת תמונה מבטלת אישור קודם
 async function uploadAd(a, f) {
-  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error('צריך קובץ תמונה: JPG או PNG. קובץ PDF יש לייצא כתמונה.'); if (f.size > 5242880) throw new Error('התמונה גדולה מ-5MB');
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error('צריך קובץ תמונה: JPG או PNG. קובץ PDF יש לייצא כתמונה.'); f = await shrinkImage(f); if (f.size > 5242880) throw new Error('התמונה גדולה מדי גם אחרי הקטנה. לייצא אותה קטנה יותר');
   var old = a.image_path, path = crypto.randomUUID() + '.' + f.type.split('/')[1].replace('jpeg', 'jpg');
   function put() { return fetch(BASE + '/storage/v1/object/ads/' + path, { method: 'POST', headers: { apikey: S.key, Authorization: 'Bearer ' + S.token, 'Content-Type': f.type }, body: f }).catch(function () { throw new Error('ההעלאה נכשלה. לבדוק את החיבור, או אם הסינון חוסם.'); }); }
   var r = await put(); if (r.status === 400 || r.status === 401 || r.status === 403) { await rpc('dashboard'); r = await put(); } if (!r.ok) throw new Error('ההעלאה נכשלה (קוד ' + r.status + ')');
@@ -1250,7 +1292,20 @@ async function uploadAd(a, f) {
   await api('/rest/v1/ads?id=eq.' + a.id, 'PATCH', p); Object.assign(a, p);
   if (old) fetch(BASE + '/storage/v1/object/ads/' + old, { method: 'DELETE', headers: { apikey: S.key, Authorization: 'Bearer ' + S.token } }).catch(function () {});
 }
-function adPic(a) { return BASE + '/storage/v1/object/public/ads/' + a.image_path; }
+function adPic(a) {
+  if (/^drive\//.test(a.image_path || '')) return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="#f0f0f2"/><text x="200" y="120" font-family="Arial" font-size="22" text-anchor="middle" fill="#555">התמונה שמורה בדרייב</text><text x="200" y="156" font-family="Arial" font-size="16" text-anchor="middle" fill="#777">תיקייה "תמונות מודעות"</text><text x="200" y="186" font-family="Arial" font-size="13" text-anchor="middle" fill="#888" direction="ltr">' + a.image_path.slice(6) + '</text></svg>');
+  return BASE + '/storage/v1/object/public/ads/' + a.image_path;
+}
+// תמונה לתצוגה בתוכנה: עד 2000 פיקסלים, JPG. ההדפסה נעשית מהקבצים שבאינדיזיין, כך שאין צורך בקובץ המלא כאן
+var PIC_MAX = 2000, PIC_Q = 0.85;
+async function shrinkImage(f) {
+  var bmp; try { bmp = await createImageBitmap(f); } catch (e) { return f; }
+  var k = Math.min(1, PIC_MAX / Math.max(bmp.width, bmp.height)); if (k === 1 && f.size < 500000) return f;
+  var c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  var b = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', PIC_Q); });
+  return b && b.size < f.size ? new File([b], (f.name || 'ad').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f;
+}
 // ארבעת השלבים של מודעה, והדבר הבא שצריך לעשות
 // שורה ורישום מוגדל: בלי גרפיקה. הלקוח מאשר את הפרטים כמו שיודפסו
 // לפי הסימון "בלי גרפיקה" במחירון. גודל שלא במחירון, או עובד שלא רואה את המחירון: לפי השם
