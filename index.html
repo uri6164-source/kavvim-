@@ -405,23 +405,38 @@ async function backupView() {
 // ---------------------------------------------------------------- מערכת טלפונית
 // התוכנה מדברת עם הסקריפט של המערכת הטלפונית (בגוגל). העדכונים עצמם מגיעים ל"עדכונים נכנסים", וכאן: מצב, סטטיסטיקה, תיקוני שמיעה והגדרות
 var PANEL_LINE = "if (e && e.parameter && e.parameter.action === 'kavvim') return kavvimPanel_(e);";
-async function pcall(P, act, args) {
-  var r;
-  try { r = await fetch(P.url + '?action=kavvim', { method: 'POST', body: JSON.stringify({ k: P.tech || P.view, act: act, args: args || {} }) }); }
-  catch (e) { throw new Error('אין חיבור לסקריפט של המערכת הטלפונית. אם זה נמשך, לבדוק במסך "חיבור".'); }
-  var j = null; try { j = await r.json(); } catch (e) {}
-  if (!j) throw new Error('הסקריפט של המערכת הטלפונית לא ענה כמו שצריך. אולי חסרה השורה ב-doPost, או שלא נפרס בגרסה חדשה.');
-  if (!j.ok) throw new Error(j.error === 'אין הרשאה' ? 'הסקריפט דחה את הסיסמה. צריך להדביק בו את קובץ החיבור האחרון ולפרוס מחדש.' : j.error);
-  return j.data;
+// עד שתי פניות לסקריפט בבת אחת. מה שהעובד מחכה לו נכנס לפני הטעינה ברקע
+var PHQ = { n: 0, q: [] }, PH_LIMIT = 75;
+function phGate(fn, front) {
+  return new Promise(function (ok, bad) {
+    function go() { PHQ.n++; fn().then(ok, bad).finally(function () { PHQ.n--; var nx = PHQ.q.shift(); if (nx) nx(); }); }
+    if (PHQ.n < 2) go(); else if (front) PHQ.q.unshift(go); else PHQ.q.push(go);
+  });
 }
+async function pcall(P, act, args, back) {
+  return phGate(async function () {
+    var t0 = Date.now(), r, tries = 0;
+    while (true) {
+      var ab = new AbortController(), tm = setTimeout(function () { ab.abort(); }, PH_LIMIT * 1000);
+      try { r = await fetch(P.url + '?action=kavvim', { method: 'POST', body: JSON.stringify({ k: P.tech || P.view, act: act, args: args || {} }), signal: ab.signal }); clearTimeout(tm); break; }
+      catch (e) { clearTimeout(tm); if (ab.signal.aborted) throw new Error('המערכת הטלפונית לא ענתה תוך ' + PH_LIMIT + ' שניות (' + (PH_NAMES[act] || act) + '). כדאי לנסות שוב בעוד דקה.'); if (++tries > 1) throw new Error('אין חיבור לסקריפט של המערכת הטלפונית. אם זה נמשך, לבדוק במסך "חיבור".'); }
+    }
+    var j = null; try { j = await r.json(); } catch (e) {}
+    PH.took[act] = Math.round((Date.now() - t0) / 100) / 10;
+    if (!j) throw new Error('הסקריפט של המערכת הטלפונית לא ענה כמו שצריך. אולי חסרה השורה ב-doPost, או שלא נפרס בגרסה חדשה.');
+    if (!j.ok) throw new Error(j.error === 'אין הרשאה' ? 'הסקריפט דחה את הסיסמה. צריך להדביק בו את קובץ החיבור האחרון ולפרוס מחדש.' : j.error);
+    return j.data;
+  }, !back);
+}
+var PH_NAMES = { status: 'בדיקת המערכת', stats: 'סטטיסטיקה', mistakes: 'תיקוני שמיעה', settings: 'הגדרות', ping: 'בדיקת החיבור' };
 // מה שנטען בפעם הקודמת מוצג מיד, ובינתיים נטען מחדש ברקע
-var PH = { mem: {}, busy: {} };
+var PH = { mem: {}, busy: {}, took: {} };
 function phSaved(k, v) {
   try { var c = JSON.parse(localStorage.getItem('kavvim_phone') || '{}'); if (v === undefined) return c[k] || null; c[k] = { at: Date.now(), d: v }; localStorage.setItem('kavvim_phone', JSON.stringify(c)); } catch (e) { return null; }
 }
-function phGet(P, key, act, args, keep) {
+function phGet(P, key, act, args, keep, back) {
   if (PH.busy[key]) return PH.busy[key];
-  return PH.busy[key] = pcall(P, act, args).then(function (d) { PH.mem[key] = { at: Date.now(), d: d }; if (keep) phSaved(key, d); return d; }).finally(function () { delete PH.busy[key]; });
+  return PH.busy[key] = pcall(P, act, args, back).then(function (d) { PH.mem[key] = { at: Date.now(), d: d }; if (keep) phSaved(key, d); return d; }).finally(function () { delete PH.busy[key]; });
 }
 function phAgo(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? 'לפני ' + (m === 1 ? 'דקה' : m + ' דקות') : m < 1440 ? 'לפני ' + (m < 120 ? 'שעה' : Math.round(m / 60) + ' שעות') : new Date(t).toLocaleString('he-IL'); }
 // מציג מיד מה שיש (מהזיכרון או מהפעם הקודמת), ואחר כך את התשובה החדשה. fresh = לטעון מחדש גם אם יש משהו עדכני
@@ -430,7 +445,7 @@ async function phLoad(P, ctx, key, act, args, draw, opt) {
   if (old) draw(old.d, old.at);
   if (old && !opt.fresh && Date.now() - old.at < 90000) { ctx.fresh(old.at); return; }
   ctx.busy(true);
-  try { var d = await phGet(P, key, act, args, opt.keep); if (me !== ctx.seq) return; draw(d, Date.now()); ctx.fresh(Date.now()); }
+  try { var d = await phGet(P, key, act, args, opt.keep); if (me !== ctx.seq) return; draw(d, Date.now()); ctx.fresh(Date.now(), null, act); }
   catch (e) { if (me !== ctx.seq) return; if (old) { ctx.fresh(old.at, e.message); } else throw e; }
   finally { if (me === ctx.seq) ctx.busy(false); }
 }
@@ -440,7 +455,7 @@ async function phoneView(st) {
   var body = el('div', { 'class': 'ph-body' }), info = el('span', { 'class': 'ph-fresh', role: 'status' }), btns = {}, ctx = { seq: 0 };
   var strip = el('div', { 'class': 'ph-in' });
   ctx.busy = function (on) { info.classList.toggle('on', !!on); if (on) info.replaceChildren(el('i', { 'class': 'ph-spin' }), 'מתעדכן מהמערכת הטלפונית…'); };
-  ctx.fresh = function (at, err) { info.classList.remove('on'); info.replaceChildren(err ? el('span', { 'class': 'tag w', title: err }, 'לא הצלחתי לעדכן') : null, 'עודכן ' + phAgo(at), ' ', el('button', { type: 'button', 'class': 'link', onclick: function () { show(ctx.tab, Object.assign({}, ctx.st, { fresh: true })); } }, 'רענון')); };
+  ctx.fresh = function (at, err, act) { info.classList.remove('on'); info.replaceChildren(err ? el('span', { 'class': 'tag w', title: err }, 'לא הצלחתי לעדכן') : null, 'עודכן ' + phAgo(at), act && PH.took[act] && !err && Date.now() - at < 5000 ? ' (' + PH.took[act] + ' שניות)' : '', ' ', el('button', { type: 'button', 'class': 'link', onclick: function () { show(ctx.tab, Object.assign({}, ctx.st, { fresh: true })); } }, 'רענון')); };
   function show(tab, o) {
     ctx.seq++; ctx.tab = tab; ctx.st = o || {}; Object.keys(btns).forEach(function (k) { btns[k].setAttribute('aria-selected', k === tab ? 'true' : 'false'); });
     info.replaceChildren(); body.replaceChildren(el('div', { 'class': 'ph-wait' }, el('i', { 'class': 'ph-spin' }), 'טוען מהמערכת הטלפונית…'));
@@ -460,31 +475,37 @@ async function phoneView(st) {
   if (!P && !tech()) return;
   show(P ? st.tab || 'status' : 'connect', st);
   // שאר הלשוניות נטענות ברקע, כדי שהמעבר אליהן יהיה מיידי
-  if (P) setTimeout(function () { [['stats30', 'stats', { days: 30 }], ['mistakes', 'mistakes', {}]].concat(tech() ? [['settings', 'settings', {}]] : []).forEach(function (x) { if (!PH.mem[x[0]] || Date.now() - PH.mem[x[0]].at > 90000) phGet(P, x[0], x[1], x[2], x[0] !== 'settings').catch(function () {}); }); }, 300);
+  if (P) setTimeout(function () { [['stats30', 'stats', { days: 30 }], ['mistakes', 'mistakes', {}]].concat(tech() ? [['settings', 'settings', {}]] : []).forEach(function (x) { if (!PH.mem[x[0]] || Date.now() - PH.mem[x[0]].at > 90000) phGet(P, x[0], x[1], x[2], x[0] !== 'settings', true).catch(function () {}); }); }, 300);
 }
 function phLevel(l) { return l === 'ok' ? ['g', 'תקין', '✓'] : l === 'warn' ? ['w', 'לשים לב', '!'] : ['b', 'לא עובד', '✕']; }
 async function phStatus(P, body, st, ctx) {
-  var acts = el('div', { 'class': 'acts' });
+  var acts = el('div', { 'class': 'acts' }), hero = el('div'), kpis = el('div', { 'class': 'ph-kpis' }), checks = el('div'), me = ctx.seq, Q = null, D = null;
   if (tech()) acts.append(el('button', { 'class': 'sec', onclick: function () { var b = this; run(b, async function () { var r = await pcall(P, 'status_send'); say('דוח המצב נשלח ל-' + (r.sentTo || 'המייל שבהגדרות')); }); } }, 'שליחת דוח מצב למייל'),
     el('button', { 'class': 'sec', onclick: function () { var b = this; run(b, async function () { b.textContent = 'מעדכן את הרשימות…'; var r = await pcall(P, 'lists_sync'); say('הרשימות עודכנו: ' + r.res + ' תושבים, ' + r.glist + ' גמ"חים'); delete PH.mem.status; ctx.show('status', { fresh: true }); }); } }, 'עדכון הרשימות בטלפון עכשיו'));
-  function draw(d, at) {
-    var u = (d.units && d.units.info) || {}, items = ((d.items && d.items.items) || d.items || []).slice(), L = d.lists, min = d.units ? Number(d.units.minUnits) || 0 : 0;
-    var rank = { bad: 0, warn: 1, ok: 2 }; items.sort(function (a, b) { return rank[a.level] - rank[b.level]; });
-    var bad = items.filter(function (x) { return x.level === 'bad'; }).length, warn = items.filter(function (x) { return x.level === 'warn'; }).length, lv = bad ? 'bad' : warn ? 'warn' : 'ok';
-    var stt = d.units && d.units.sttNow, pct = u.units != null ? Math.max(4, Math.min(100, 100 * u.units / Math.max(100, min * 6))) : 0;
-    body.replaceChildren(
-      el('div', { 'class': 'ph-hero ' + lv }, el('span', { 'class': 'ph-ic' }, phLevel(lv)[2]), el('div', {}, el('b', {}, bad ? (bad === 1 ? 'תקלה אחת במערכת' : bad + ' תקלות במערכת') : warn ? 'המערכת עובדת, ' + (warn === 1 ? 'דבר אחד לבדוק' : warn + ' דברים לבדוק') : 'המערכת עובדת כמו שצריך'),
-        el('span', {}, bad || warn ? items.filter(function (x) { return x.level !== 'ok'; }).map(function (x) { return x.title; }).join(' · ') : 'ימות, זיהוי דיבור, הקלטות ומיילים'))),
-      el('div', { 'class': 'ph-kpis' },
-        el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'יחידות בימות'), el('b', { 'class': u.units != null && u.units < min ? 'r' : null }, u.units != null ? Number(u.units).toLocaleString('he-IL') : '—'),
-          el('div', { 'class': 'ph-meter ' + (u.units != null && u.units < min * 3 ? 'low' : '') }, el('i', { style: 'width:' + pct + '%' })), el('span', { 'class': 'note' }, u.units != null ? 'בערך ' + Math.floor(u.units / 1.2).toLocaleString('he-IL') + ' עדכונים' + (u.expire ? ' · בתוקף עד ' + u.expire : '') : '')),
-        el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'זיהוי דיבור'), el('b', { 'class': stt ? 'g' : 'r' }, stt ? 'פעיל' : 'כבוי'), el('span', { 'class': 'note' }, stt ? 'המתקשרים אומרים את הפרטים, והמערכת מזהה' : 'המתקשרים רק מקליטים, והעדכון מגיע לבדיקה')),
-        el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'רשימות בטלפון'), el('b', {}, L && L.at ? Number(L.res || 0).toLocaleString('he-IL') : '—'), el('span', { 'class': 'note' }, L && L.at ? 'תושבים ו-' + L.glist + ' גמ"חים, מהמאגר ' + phAgo(L.at) : 'עוד לא עודכנו מהמאגר'))),
-      el('h2', { 'class': 'ph-h2' }, 'בדיקת המערכת'),
-      el('div', { 'class': 'ph-checks' }, items.map(function (x) { var l = phLevel(x.level); return el('div', { 'class': 'ph-chk ' + x.level }, el('span', { 'class': 'ph-ic' }, l[2]), el('div', {}, el('b', {}, x.title), el('span', {}, x.detail))); })),
-      acts);
+  body.replaceChildren(hero, kpis, el('h2', { 'class': 'ph-h2' }, 'בדיקת המערכת'), checks, acts);
+  // הכרטיסים העליונים: מהבדיקה המלאה אם יש, ואם לא מההגדרות (פנייה קלה ומהירה)
+  function drawKpis() {
+    var src = D ? D.units : Q ? { info: Q.unitsInfo, sttNow: Q.stt !== false, minUnits: Q.minUnits } : null; if (!src) { kpis.replaceChildren(el('div', { 'class': 'ph-wait' }, el('i', { 'class': 'ph-spin' }), 'טוען…')); return; }
+    var u = src.info || {}, min = Number(src.minUnits) || 0, stt = src.sttNow, L = D ? D.lists : null, pct = u.units != null ? Math.max(4, Math.min(100, 100 * u.units / Math.max(100, min * 6))) : 0;
+    kpis.replaceChildren(
+      el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'יחידות בימות'), el('b', { 'class': u.units != null && u.units < min ? 'r' : null }, u.units != null ? Number(u.units).toLocaleString('he-IL') : '—'),
+        el('div', { 'class': 'ph-meter ' + (u.units != null && u.units < min * 3 ? 'low' : '') }, el('i', { style: 'width:' + pct + '%' })), el('span', { 'class': 'note' }, u.units != null ? 'בערך ' + Math.floor(u.units / 1.2).toLocaleString('he-IL') + ' עדכונים' + (u.expire ? ' · בתוקף עד ' + u.expire : '') : '')),
+      el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'זיהוי דיבור'), el('b', { 'class': stt ? 'g' : 'r' }, stt ? 'פעיל' : 'כבוי'), el('span', { 'class': 'note' }, stt ? 'המתקשרים אומרים את הפרטים, והמערכת מזהה' : 'המתקשרים רק מקליטים, והעדכון מגיע לבדיקה')),
+      el('div', { 'class': 'ph-kpi' }, el('span', { 'class': 'note' }, 'רשימות בטלפון'), el('b', {}, L && L.at ? Number(L.res || 0).toLocaleString('he-IL') : '—'), el('span', { 'class': 'note' }, L && L.at ? 'תושבים ו-' + L.glist + ' גמ"חים, מהמאגר ' + phAgo(L.at) : D ? 'עוד לא עודכנו מהמאגר' : 'מגיע עם הבדיקה')));
   }
-  await phLoad(P, ctx, 'status', 'status', { force: !!st.fresh }, draw, { keep: true, fresh: !!st.fresh });
+  function drawChecks(d) {
+    D = d; drawKpis();
+    var items = ((d.items && d.items.items) || d.items || []).slice(), rank = { bad: 0, warn: 1, ok: 2 }; items.sort(function (a, b) { return rank[a.level] - rank[b.level]; });
+    var bad = items.filter(function (x) { return x.level === 'bad'; }).length, warn = items.filter(function (x) { return x.level === 'warn'; }).length, lv = bad ? 'bad' : warn ? 'warn' : 'ok';
+    hero.replaceChildren(el('div', { 'class': 'ph-hero ' + lv }, el('span', { 'class': 'ph-ic' }, phLevel(lv)[2]), el('div', {}, el('b', {}, bad ? (bad === 1 ? 'תקלה אחת במערכת' : bad + ' תקלות במערכת') : warn ? 'המערכת עובדת, ' + (warn === 1 ? 'דבר אחד לבדוק' : warn + ' דברים לבדוק') : 'המערכת עובדת כמו שצריך'),
+      el('span', {}, bad || warn ? items.filter(function (x) { return x.level !== 'ok'; }).map(function (x) { return x.title; }).join(' · ') : 'ימות, זיהוי דיבור, הקלטות ומיילים'))));
+    checks.replaceChildren(el('div', { 'class': 'ph-checks' }, items.map(function (x) { var l = phLevel(x.level); return el('div', { 'class': 'ph-chk ' + x.level }, el('span', { 'class': 'ph-ic' }, l[2]), el('div', {}, el('b', {}, x.title), el('span', {}, x.detail))); })));
+  }
+  checks.replaceChildren(el('div', { 'class': 'ph-wait' }, el('i', { 'class': 'ph-spin' }), 'בודק את כל חלקי המערכת: ימות, הקלטות, מיילים וגיבוי. זה לוקח בדרך כלל עד חצי דקה.'));
+  var q = PH.mem.settings; if (q) Q = q.d; drawKpis();
+  if (!q || Date.now() - q.at > 90000) phGet(P, 'settings', 'settings', {}).then(function (x) { Q = x; if (me === ctx.seq && !D) drawKpis(); }).catch(function () {});
+  try { await phLoad(P, ctx, 'status', 'status', { force: !!st.fresh }, drawChecks, { keep: true, fresh: !!st.fresh }); }
+  catch (e) { if (me !== ctx.seq) return; ctx.busy(false); checks.replaceChildren(el('p', { 'class': 'warnbox' }, e.message), el('button', { 'class': 'sec', onclick: function () { ctx.show('status', { fresh: true }); } }, 'לנסות שוב')); }
 }
 async function phStats(P, body, st, ctx) {
   var days = st.days || 30;
@@ -519,7 +540,7 @@ async function phFixes(P, body, st, ctx) {
 }
 async function phSettings(P, body, st, ctx) {
   var c = PH.mem.settings, S0 = c && Date.now() - c.at < 90000 && !st.fresh ? c.d : null;
-  if (S0) ctx.fresh(c.at); else { ctx.busy(true); try { S0 = await phGet(P, 'settings', 'settings', {}); } finally { ctx.busy(false); } ctx.fresh(Date.now()); }
+  if (S0) ctx.fresh(c.at); else { ctx.busy(true); try { S0 = await phGet(P, 'settings', 'settings', {}); } finally { ctx.busy(false); } ctx.fresh(Date.now(), null, 'settings'); }
   var D = JSON.parse(JSON.stringify(S0)), sec = 'general', pane = el('div', { 'class': 'ph-pane' }), dirty = false;
   D.texts = {}; S0.defs.forEach(function (d) { D.texts[d.key] = S0.texts[d.key] != null && String(S0.texts[d.key]).trim() ? S0.texts[d.key] : d.def || ''; });
   D.special = Object.assign({ close: {} }, S0.special); D.special.close = Object.assign({}, D.special.close); D.menu = Object.assign({}, S0.menu); D.email = Object.assign({}, S0.email);
