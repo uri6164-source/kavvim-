@@ -4,7 +4,7 @@
 //
 //  התקנה (פעם אחת):
 //  1. בעורך: + ליד "קבצים" > סקריפט > שם: Kavvim, ולהדביק את כל הקובץ הזה
-//  2. הגדרות הפרויקט > מאפייני סקריפט: להוסיף KAVVIM_KEY ו-KAVVIM_TOKEN (מוצגים בתוכנה: מערכת טלפונית > הגדרת החיבור)
+//  2. הגדרות הפרויקט > מאפייני סקריפט: להוסיף KAVVIM_KEY ו-KAVVIM_TOKEN (מוצגים בתוכנה: מסך "חיבורים", שורת "המערכת הטלפונית")
 //  3. להריץ את הפונקציה  kavvimSetup
 //  להפסקה: להריץ  kavvimStop
 //  לא צריך פריסה חדשה, ושום קובץ קיים לא משתנה.
@@ -92,6 +92,9 @@ function kavvimItem_(kind, r, link) {
     it.caller = tel(M_CALLER); it.notes = s(M_NOTES);
   }
   if (kind !== 'msg') it.data.status = s(kind === 'reg' ? COL_STATUS : G_STATUS);        // תקין / שם תוקן / שם לא מוכר / לבדיקה
+  // כמה יחידות ירדו בימות על השיחה (נרשם בגיליון אחרי העתקת ההקלטה, כמו בלוח הניהול)
+  var units = String(r[tabCfg_(kind).call - 1] || '').split('|')[3];
+  if (units !== undefined && units !== '') it.data.units = units;
   return it;
 }
 
