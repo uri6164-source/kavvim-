@@ -1,12 +1,12 @@
 // ================================================================
 //  השרת המהיר של המערכת הטלפונית (Cloudflare Worker)
-//  גרסה 20261224-1: עדכון שעוד לא אושר בתוכנה לא מוקרא למתקשר. הוא שומע שהעדכון ממתין לאישור.
+//  גרסה 20261225-6: משפטים קבועים מקבצי קול (בלי המתנה להמרת טקסט). 20261225-5: מדידת מהירות (בכתובת /health). 20261225-4: סגירת גמ"ח כשיש יותר מ-8 (מקישים מספר וסולמית). 20261225-3: גמ"ח רשום בטלפון (זיהוי, הקראה, גמ"ח נוסף/כתובת/טלפון/נסגר). 20261225-2: הודעות ברורות בעדכון טלפון (להחליף/להוסיף, עם המספרים). 20261225-1: עדכון תושב קיים ממספר לא מוכר (הקשת הטלפון הרשום), והעדכון מגיע לכרטיס הקיים. 20261224-1: עדכון שעוד לא אושר לא מוקרא.
 //  גרסה 20261216-1: תשובה מהירה יותר אחרי דיבור, 2 שניות שקט במקום 3, וסיסמה מתוך המשתנה IVR_KEY.
 //  נוצר אוטומטית מהקוד של Apps Script. כל הלוגיקה של השיחה היא אותו קוד של Apps Script,
 //  ורק השמירה לגיליון נעשית ברקע (המתקשר לא מחכה לגוגל).
 //  צריך: חיבור D1 בשם DB, ומשתנים SECRET ו-GAS_URL (ההוראות במדריך).
 // ================================================================
-const WORKER_VERSION = '20261224-1';
+const WORKER_VERSION = '20261225-6';
 
 const APP = (function () {
   // ---- תחליפים לשירותי גוגל (בזמן שיחה לא פונים לגוגל בכלל)
@@ -4274,6 +4274,286 @@ var SURNAMES_DATA = [
     }
     return kvAnswer0(s, ans);
   };
+  // ---- עדכון תושב קיים כשהמספר שמתקשר לא מוכר: מבקשים את הטלפון שרשום אצלנו, ומקריאים את הפרטים
+  //      העדכון מסומן בטלפון שלפיו זוהה התושב, וכך מגיע בתוכנה כעדכון לכרטיס הקיים
+  var KV_WHO_ = 'לעדכון פרטים של תושב רשום, הקישו 1. לרישום תושב חדש, הקישו 2';
+  var KV_TYPE_ = 'אנא הקישו את מספר הטלפון שרשום אצלנו כיום, ובסיום סולמית';
+  var KV_MISS_ = 'המספר לא נמצא. להקשה מחדש, הקישו 1. לרישום כתושב חדש, הקישו 2';
+  var KV_MISS2_ = 'המספר לא נמצא. נעבור לרישום תושב חדש';
+  var KV_INTRO_ = 'הפרטים הרשומים אצלנו עבור המספר שהקשתם';
+  var KV_TPEND_ = 'עבור המספר שהקשתם כבר התקבל עדכון, והוא ממתין לאישור. לעדכון מחדש של הפרטים, הקישו 1. אם אין שינוי, הקישו 2';
+  function kvWrapWho_() {
+    if (ask_.kvWho) return;
+    var ask0 = ask_, ans0 = knownAnswer_, prompt0 = knownPrompt_, after0 = afterAddress_;
+    var dig = function (x) { return String(x || '').replace(/\D/g, ''); };
+    // מתקשר ממספר אחר, שאפשר להוסיף לפרטים
+    var other = function (s) { var c = dig(s.caller); return s.kvTyped && validPhone_(c) && c !== s.knownPhone ? c : ''; };
+    var keepD = function (s) { var k = s.known; s.d = { first: k.f || '', wife: k.w || '', last: k.l || '', street: k.s || '', house: k.h || '' }; };
+    knownAsk_ = function (s, prefix) {
+      s.knownChecked = true;
+      if (settings_().known === false) return null;
+      var c0 = dig(s.caller), k0 = null;
+      if (validPhone_(c0)) { try { k0 = knownLookup_(c0); } catch (e) {} }
+      // רק תושב (כתובת מאושרת או עדכון ממתין). מספר שרשום רק כגמ"ח - לא נחשב כאן
+      if (k0 && (k0.s || k0.p)) { s.known = k0; s.knownBack = s.phase; s.phase = 'known'; s.knownPhone = c0; return knownPrompt_(s, prefix); }
+      s.knownBack = s.phase; s.phase = 'kvWho'; s.empty = 0;
+      return ask_(s, prefix);
+    };
+    // הקראת הפרטים כשהתושב זוהה לפי מספר שהקיש (בלי "שלום" ובלי "המספר הזה")
+    knownPrompt_ = function (s, prefix) {
+      var k = s.known || {};
+      if (!s.kvTyped) return prompt0(s, prefix);
+      if (k.p && !k.s) return readTap_(msgs_(prefix, t_(KV_TPEND_)), nextParam_(s), 1, 1, '1.2');
+      return readTap_(msgs_(prefix, t_(KV_INTRO_), t_(fullName_({ first: k.f, wife: k.w, last: k.l })),
+        t_(sayStreet_(k.s)), k.h ? n_(k.h) : '', k.p ? t_(KV_PEND_ALSO_) : '', t_(msg_('knownKeys3'))), nextParam_(s), 1, 1, '1.2.3.4');
+    };
+    ask_ = function (s, prefix) {
+      switch (s.phase) {
+        case 'kvWho': return readTap_(msgs_(prefix, t_(KV_WHO_)), nextParam_(s), 1, 1, '1.2');
+        case 'kvPhone': return readTap_(msgs_(prefix, t_(KV_TYPE_)), nextParam_(s), 10, 9, '', 10);
+        case 'kvMiss': return readTap_(msgs_(prefix, t_(KV_MISS_)), nextParam_(s), 1, 1, '1.2');
+        case 'kvAdd':                                    // בסוף: להוסיף את המספר שממנו מתקשרים?
+          return readTap_(msgs_(prefix, t_('המספר שממנו אתם מתקשרים'), d_(other(s)), t_('לא רשום אצלנו. להוספת המספר הזה לפרטים שלכם, כמספר נוסף, הקישו 1. אם לא, הקישו 2')),
+            nextParam_(s), 1, 1, '1.2');
+        case 'kvPhoneWhich':                             // עדכון טלפון ממספר אחר: להחליף, להוסיף, או מספר אחר
+          return readTap_(msgs_(prefix, t_('המספר הרשום אצלנו הוא'), d_(s.knownPhone), t_('המספר שממנו אתם מתקשרים הוא'), d_(other(s)),
+            t_('להחלפת המספר הרשום במספר שממנו אתם מתקשרים, הקישו 1. להוספת המספר שממנו אתם מתקשרים כמספר נוסף, הקישו 2. לעדכון למספר אחר, הקישו 3')),
+            nextParam_(s), 1, 1, '1.2.3');
+        case 'phoneHow':                                 // להחליף או להוסיף, עם המספרים עצמם
+          if (s.known && s.knownPhone) return readTap_(msgs_(prefix, t_('להחלפת המספר הרשום'), d_(s.knownPhone), t_('במספר החדש'), d_(s.phone),
+            t_('הקישו 1. להוספת המספר החדש כמספר נוסף, כך ששני המספרים יהיו רשומים, הקישו 2')), nextParam_(s), 1, 1, '1.2');
+      }
+      return ask0(s, prefix);
+    };
+    ask_.kvWho = true;
+    // אחרי עדכון כתובת או כל הפרטים: המספר הרשום נשאר, ושואלים אם להוסיף את המספר שממנו מתקשרים
+    afterAddress_ = function (s) {
+      if (s.kvTyped && s.known && s.known.s && (s.knownMode === 'addr' || s.knownMode === 'all')) {
+        s.phone = s.knownPhone;
+        if (other(s)) { s.phase = 'kvAdd'; s.kvAfter = 'save'; s.empty = 0; return ask_(s, ''); }
+        return finish_(s);
+      }
+      return after0(s);
+    };
+    knownAnswer_ = function (s, ans) {
+      var back = function (pre) { s.phase = s.knownBack || 'details'; s.empty = 0; return ask_(s, pre || ''); };
+      var again = function () { if (++s.empty >= MAX_EMPTY) return hangupMsg_(t_(msg_('noAnswer'))); return ask_(s, ''); };
+      if (s.phase === 'kvWho' || s.phase === 'kvMiss') {
+        if (ans === '2') return back();
+        if (ans === '1') { s.phase = 'kvPhone'; s.empty = 0; return ask_(s, ''); }
+        return again();
+      }
+      if (s.phase === 'kvPhone') {
+        var p = dig(ans), k = null;
+        if (!p) return again();
+        s.empty = 0;
+        if (validPhone_(p)) { try { k = knownLookup_(p); } catch (e) {} }
+        if (k && (k.s || k.p)) { s.known = k; s.knownPhone = p; s.kvTyped = true; s.phase = 'known'; return knownPrompt_(s, ''); }
+        s.kvMiss = (s.kvMiss || 0) + 1;
+        if (s.kvMiss >= 2) return back(t_(KV_MISS2_));
+        s.phase = 'kvMiss';
+        return ask_(s, '');
+      }
+      if (s.phase === 'kvAdd') {
+        if (ans !== '1' && ans !== '2') return again();
+        s.kvAddCaller = ans === '1'; s.empty = 0;
+        if (s.kvAfter === 'save') return finish_(s);
+        if (!s.kvAddCaller) return hangupMsg_(t_(msg_('knownOk')));
+        s.knownMode = 'phone'; s.phoneHow = 'add'; s.phone = other(s); keepD(s);   // "אין שינוי" + הוספת המספר
+        return finish_(s);
+      }
+      if (s.phase === 'kvPhoneWhich') {
+        s.empty = 0;
+        if (ans === '1' || ans === '2') { s.phone = other(s); s.phoneHow = ans === '1' ? 'replace' : 'add'; return finish_(s); }
+        if (ans === '3') { s.phase = 'phone'; return ask_(s, ''); }
+        return again();
+      }
+      if (s.phase === 'known' && s.kvTyped && s.known && s.known.s && other(s)) {
+        if (ans === '2') { s.knownMode = 'phone'; s.empty = 0; keepD(s); s.phase = 'kvPhoneWhich'; return ask_(s, ''); }
+        if (ans === '4') { s.phase = 'kvAdd'; s.kvAfter = 'none'; s.empty = 0; return ask_(s, ''); }
+      }
+      return ans0(s, ans);
+    };
+  }
+  kvWrapWho_();
+  // ---- גמ"ח רשום בטלפון (כמו בתושבים): מזהים לפי המספר שמתקשר, או לפי מספר שהמתקשר מקיש.
+  //      מקריאים את הגמ"חים שרשומים במקום, ומציעים: גמ"ח נוסף, כתובת, טלפון, גמ"ח שנסגר, או אין שינוי.
+  //      העדכון מסומן בטלפון שלפיו זוהה המקום, וכך מגיע בתוכנה כעדכון לכרטיס הקיים.
+  var GK_WHO_ = 'לעדכון גמ"ח רשום, הקישו 1. לרישום גמ"ח חדש, הקישו 2';
+  var GK_TYPE_ = 'אנא הקישו את מספר הטלפון של הגמ"ח, כפי שהוא רשום אצלנו, ובסיום סולמית';
+  var GK_MISS_ = 'המספר לא נמצא. להקשה מחדש, הקישו 1. לרישום גמ"ח חדש, הקישו 2';
+  var GK_MISS2_ = 'המספר לא נמצא. נעבור לרישום גמ"ח חדש';
+  var GK_KEYS_ = 'להוספת גמ"ח חדש באותו מקום, הקישו 1. לעדכון הכתובת, הקישו 2. לעדכון מספר הטלפון, הקישו 3. אם אחד הגמ"חים נסגר, הקישו 4. אם הכל נכון ואין שינוי, הקישו 5';
+  var GK_PEND_ = 'העדכון ששלחתם על הגמ"ח התקבל, והוא ממתין לאישור. לרישום עדכון נוסף, הקישו 1. אם אין, הקישו 2';
+  var GK_OK_ = 'תודה רבה. הפרטים נשארים כמו שהם. יום טוב';
+  function kvWrapGemach_() {
+    if (ask_.kvGk) return;
+    var ask0 = ask_, ans0 = knownAnswer_;
+    var dig = function (x) { return String(x || '').replace(/\D/g, ''); };
+    var nm = function (n) { n = String(n || '').trim(); return n && n !== '(בלי שם)' ? n : ''; };
+    var other = function (s) { var c = dig(s.caller); return s.gkTyped && validPhone_(c) && c !== s.gkPhone ? c : ''; };
+    var look = function (p) { var k = null; try { k = knownLookup_(p); } catch (e) {} return k && k.gm && (k.gm.s || k.gm.t || k.gm.p) ? k.gm : null; };
+    var items = function (s) { return ((s.gk && s.gk.t) || []).filter(String); };
+    var cleanType = function (t) { return String(t || '').replace(/גמ\s*["״׳']?\s*ח(ים)?/g, ' ').replace(/^\s*(של|עבור|ל|סוג)\s+/, '').replace(/\s+/g, ' ').trim(); };
+    var addr = function (text) {
+      var w = splitWords_(text).filter(function (x) { return !/^(כתובת|הכתובת|החדשה|רחוב|רח|ברחוב|מודיעין|עילית|בעיר|היא|זה)$/.test(x); });
+      var hn = findHouseNumber_(w, 1), before = hn.index > 0 ? w.slice(0, hn.index) : w, st = bestStreetTail_(before);
+      return { street: st ? st.street : '', house: hn.house || '', sure: !!st && st.score >= STREET_SURE_SCORE, heard: st ? st.heard : '' };
+    };
+    var place = function (s) { var g = s.gk || {}; return { family: nm(g.n), street: g.s || '', house: g.h || '' }; };
+    // שמירה: שורה בלשונית הגמ"חים, עם הסימון בהערות (נוסף ב-saveGemach_ שבקובץ הזה)
+    var save = function (s, act, extra) {
+      var p = place(s); s.gAct = act; s.g = Object.assign({ family: p.family, street: p.street, house: p.house, gemach: '', checks: [] }, extra || {});
+      if (act === 'close' || act === 'closeall') { s.gkClosed = s.g.gemach; s.g.gemach = ''; }   // מה שנסגר נרשם בהערות, לא כגמ"ח חדש
+      s.checks = s.g.checks || []; if (!s.phone) s.phone = s.gkPhone;
+      return finish_(s);
+    };
+    // לפני שמירה: אם מתקשרים ממספר אחר - להוסיף אותו?
+    var maybeAdd = function (s, act, extra) {
+      if (other(s)) { s.gkNext = { act: act, extra: extra || null }; s.phase = 'gkAdd'; s.empty = 0; return ask_(s, ''); }
+      return save(s, act, extra);
+    };
+    var menu = function (s, pre) { s.phase = s.gk && !s.gk.s && !(s.gk.t || []).length ? 'gkPend' : 'gkMenu'; s.empty = 0; return ask_(s, pre || ''); };
+    var start = function (s, pre) { s.phase = s.gkBack || phaseFor_('gemach'); s.empty = 0; s.gk = null; return ask0(s, pre || ''); };
+
+    ask_ = function (s, prefix) {
+      if (s.kind === 'gemach' && (s.phase === 'gDetails' || s.phase === 'gRecord') && !s.gkChecked) {
+        s.gkChecked = true; s.gkBack = s.phase;
+        if (settings_().known !== false) {
+          var c = dig(s.caller), g = validPhone_(c) ? look(c) : null;
+          if (g) { s.gk = g; s.gkPhone = c; return menu(s, prefix); }
+          s.phase = 'gkWho'; s.empty = 0;
+        }
+      }
+      var gk = s.gk || {}, list = items(s);
+      switch (s.phase) {
+        case 'gkWho': return readTap_(msgs_(prefix, t_(GK_WHO_)), nextParam_(s), 1, 1, '1.2');
+        case 'gkPhone': return readTap_(msgs_(prefix, t_(GK_TYPE_)), nextParam_(s), 10, 9, '', 10);
+        case 'gkMiss': return readTap_(msgs_(prefix, t_(GK_MISS_)), nextParam_(s), 1, 1, '1.2');
+        case 'gkPend': return readTap_(msgs_(prefix, t_(GK_PEND_)), nextParam_(s), 1, 1, '1.2');
+        case 'gkMenu':
+          return readTap_(msgs_(prefix, t_(s.gkTyped ? 'הגמ"חים הרשומים אצלנו עבור המספר שהקשתם' : 'הגמ"חים הרשומים אצלנו עבור המספר הזה'),
+            nm(gk.n) ? t_('משפחת ' + nm(gk.n)) : '', gk.s ? t_('ב' + sayStreet_(gk.s)) : '', gk.s && gk.h ? n_(gk.h) : '',
+            list.length ? t_(list.map(function (x) { return 'גמ"ח ' + x; }).join('. ')) : '', gk.p ? t_(KV_PEND_ALSO_) : '', t_(GK_KEYS_)), nextParam_(s), 1, 1, '1.2.3.4.5');
+        case 'gkType': return readVoiceLong_(msgs_(prefix, t_('אמרו בבקשה את סוג הגמ"ח החדש. למשל, גמ"ח חלות')), nextParam_(s));
+        case 'gkTypeOk': return readTap_(msgs_(prefix, t_('גמ"ח ' + s.gkNew + '. אם נכון, הקישו 1. לומר שוב, 2')), nextParam_(s), 1, 1, '1.2');
+        case 'gkAddr': return readVoiceLong_(msgs_(prefix, t_('אמרו בבקשה את הכתובת החדשה. שם הרחוב ומספר הבית')), nextParam_(s));
+        case 'gkAddrOk': return readTap_(msgs_(prefix, t_('הכתובת החדשה'), t_(sayStreet_(s.gkA.street)), s.gkA.house ? n_(s.gkA.house) : '', t_('אם נכון, הקישו 1. לומר שוב, 2')), nextParam_(s), 1, 1, '1.2');
+        case 'gkWhich':                                   // עדכון טלפון ממספר אחר
+          return readTap_(msgs_(prefix, t_('המספר הרשום אצלנו הוא'), d_(s.gkPhone), t_('המספר שממנו אתם מתקשרים הוא'), d_(other(s)),
+            t_('להחלפת המספר הרשום במספר שממנו אתם מתקשרים, הקישו 1. להוספת המספר שממנו אתם מתקשרים כמספר נוסף, הקישו 2. לעדכון למספר אחר, הקישו 3')), nextParam_(s), 1, 1, '1.2.3');
+        case 'gkNum': return readTap_(msgs_(prefix, t_('הקישו בבקשה את מספר הטלפון החדש, ובסיום סולמית')), nextParam_(s), 10, 9, '', 10);
+        case 'gkNumOk': return readTap_(msgs_(prefix, t_('הקשתם'), d_(s.gkNum), t_('אם נכון, הקישו 1. להקשה מחדש, 2')), nextParam_(s), 1, 1, '1.2');
+        case 'gkHow':
+          return readTap_(msgs_(prefix, t_('להחלפת המספר הרשום'), d_(s.gkPhone), t_('במספר החדש'), d_(s.gkNum),
+            t_('הקישו 1. להוספת המספר החדש כמספר נוסף, כך ששני המספרים יהיו רשומים, הקישו 2')), nextParam_(s), 1, 1, '1.2');
+        case 'gkClose':
+          if (list.length <= 1) return readTap_(msgs_(prefix, t_(list.length ? 'לאישור שגמ"ח ' + list[0] + ' נסגר, הקישו 1. לחזרה לתפריט, הקישו 2' : 'לאישור שהגמ"ח נסגר, הקישו 1. לחזרה לתפריט, הקישו 2')), nextParam_(s), 1, 1, '1.2');
+          if (list.length <= 8) return readTap_(msgs_(prefix, t_('איזה גמ"ח נסגר?'), t_(list.map(function (x, i) { return 'לגמ"ח ' + x + ', הקישו ' + (i + 1); }).join('. ')),
+            t_('אם כל הגמ"חים במקום הזה נסגרו, הקישו 9. לחזרה לתפריט, הקישו 0')), nextParam_(s), 1, 1, list.map(function (x, i) { return i + 1; }).concat([9, 0]).join('.'));
+          // יותר מ-8: כל גמ"ח עם מספר, ומקישים את המספר וסולמית
+          return readTap_(msgs_(prefix, t_('איזה גמ"ח נסגר? הקישו את המספר שלו ובסיום סולמית.'), t_(list.map(function (x, i) { return (i + 1) + ', גמ"ח ' + x; }).join('. ')),
+            t_('אם כל הגמ"חים במקום הזה נסגרו, הקישו 99 וסולמית. לחזרה לתפריט, הקישו 0 וסולמית')), nextParam_(s), 2, 1, '');
+        case 'gkAdd':
+          return readTap_(msgs_(prefix, t_('המספר שממנו אתם מתקשרים'), d_(other(s)), t_('לא רשום אצלנו. להוספת המספר הזה לגמ"ח, כמספר נוסף, הקישו 1. אם לא, הקישו 2')), nextParam_(s), 1, 1, '1.2');
+      }
+      return ask0(s, prefix);
+    };
+    ask_.kvGk = true;
+
+    knownAnswer_ = function (s, ans) {
+      if (!/^gk/.test(s.phase || '')) return ans0(s, ans);
+      var again = function () { if (++s.empty >= MAX_EMPTY) return hangupMsg_(t_(msg_('noAnswer'))); return ask_(s, ''); };
+      var list = items(s), stt = sttOn_();
+      switch (s.phase) {
+        case 'gkWho': case 'gkMiss':
+          if (ans === '2') return start(s);
+          if (ans === '1') { s.phase = 'gkPhone'; s.empty = 0; return ask_(s, ''); }
+          return again();
+        case 'gkPhone':
+          var p = dig(ans), g = null;
+          if (!p) return again();
+          s.empty = 0;
+          if (validPhone_(p)) g = look(p);
+          if (g) { s.gk = g; s.gkPhone = p; s.gkTyped = true; return menu(s); }
+          s.gkMissN = (s.gkMissN || 0) + 1;
+          if (s.gkMissN >= 2) return start(s, t_(GK_MISS2_));
+          s.phase = 'gkMiss'; return ask_(s, '');
+        case 'gkPend':
+          if (ans === '1') return start(s);
+          if (ans === '2') return hangupMsg_(t_(KV_PEND_OK_));
+          return again();
+        case 'gkMenu':
+          s.empty = 0;
+          if (ans === '1') { if (!stt) { s.gAct = 'add'; return start(s); } s.phase = 'gkType'; return ask_(s, ''); }
+          if (ans === '2') { if (!stt) { s.gAct = 'addr'; return start(s); } s.phase = 'gkAddr'; return ask_(s, ''); }
+          if (ans === '3') { s.phase = other(s) ? 'gkWhich' : 'gkNum'; return ask_(s, ''); }
+          if (ans === '4') { s.phase = 'gkClose'; return ask_(s, ''); }
+          if (ans === '5') { if (other(s)) { s.gkNext = { act: 'none' }; s.phase = 'gkAdd'; return ask_(s, ''); } return hangupMsg_(t_(GK_OK_)); }
+          return again();
+        case 'gkType':
+          if (isEmpty_(ans)) return again();
+          s.empty = 0; addHeard_(s, ans); s.gkNew = cleanType(ans);
+          if (!s.gkNew) return ask_(s, t_(msg_('notHeard')));
+          s.phase = 'gkTypeOk'; return ask_(s, '');
+        case 'gkTypeOk':
+          if (ans === '1') return maybeAdd(s, 'add', { gemach: s.gkNew });
+          if (ans === '2') { if (failed_(s)) return maybeAdd(s, 'add', { gemach: s.gkNew, checks: ['המתקשר ביקש לומר שוב פעמיים - להאזין להקלטה'] }); s.phase = 'gkType'; return ask_(s, ''); }
+          return again();
+        case 'gkAddr':
+          if (isEmpty_(ans)) return again();
+          s.empty = 0; addHeard_(s, ans); s.gkA = addr(ans);
+          if (!s.gkA.street) { if (failed_(s)) return maybeAdd(s, 'addr', { street: '', house: '', checks: ['הכתובת החדשה לא זוהתה - להאזין להקלטה'] }); return ask_(s, t_('לא הצלחתי להבין את הכתובת. נסו שוב בבקשה')); }
+          s.phase = 'gkAddrOk'; return ask_(s, '');
+        case 'gkAddrOk':
+          if (ans === '1') return maybeAdd(s, 'addr', { street: s.gkA.street, house: s.gkA.house, checks: (s.gkA.sure ? [] : ['הרחוב תוקן: נשמע "' + s.gkA.heard + '"']).concat(s.gkA.house ? [] : ['חסר מספר בית']) });
+          if (ans === '2') { if (failed_(s)) return maybeAdd(s, 'addr', { street: s.gkA.street, house: s.gkA.house, checks: ['המתקשר ביקש לומר שוב פעמיים - להאזין להקלטה'] }); s.phase = 'gkAddr'; return ask_(s, ''); }
+          return again();
+        case 'gkWhich':
+          s.empty = 0;
+          if (ans === '1' || ans === '2') { s.phone = other(s); s.gkHow = ans === '1' ? 'replace' : 'add'; return save(s, 'phone'); }
+          if (ans === '3') { s.phase = 'gkNum'; return ask_(s, ''); }
+          return again();
+        case 'gkNum':
+          var n = dig(ans);
+          if (!n) return again();
+          if (!validPhone_(n)) return ask_(s, t_(msg_('badPhone')));
+          s.empty = 0; s.gkNum = n; s.phase = 'gkNumOk'; return ask_(s, '');
+        case 'gkNumOk':
+          if (ans === '1') { s.phase = 'gkHow'; s.empty = 0; return ask_(s, ''); }
+          if (ans === '2') { s.phase = 'gkNum'; s.empty = 0; return ask_(s, ''); }
+          return again();
+        case 'gkHow':
+          if (ans !== '1' && ans !== '2') return again();
+          s.phone = s.gkNum; s.gkHow = ans === '1' ? 'replace' : 'add';
+          return other(s) ? maybeAdd(s, 'phone') : save(s, 'phone');
+        case 'gkClose':
+          s.empty = 0;
+          if (list.length <= 1) {
+            if (ans === '1') return maybeAdd(s, list.length ? 'close' : 'closeall', { gemach: list[0] || '' });
+            if (ans === '2') return menu(s);
+            return again();
+          }
+          var big = list.length > 8, a2 = String(ans || '').replace(/\D/g, '');
+          if (a2 === '0') return menu(s);
+          if (a2 === (big ? '99' : '9')) return maybeAdd(s, 'closeall', { gemach: list.join(' · ') });
+          var i = parseInt(a2, 10) - 1;
+          if (i >= 0 && i < list.length) return maybeAdd(s, 'close', { gemach: list[i] });
+          return again();
+        case 'gkAdd':
+          if (ans !== '1' && ans !== '2') return again();
+          s.kvAddCaller = ans === '1'; s.empty = 0;
+          var nx = s.gkNext || { act: 'none' };
+          if (nx.act === 'none') {
+            if (!s.kvAddCaller) return hangupMsg_(t_(GK_OK_));
+            s.phone = other(s); s.gkHow = 'add'; return save(s, 'phone');
+          }
+          return save(s, nx.act, nx.extra);
+      }
+      return ans0(s, ans);
+    };
+  }
+  kvWrapGemach_();
 
   return {
     run: function (v, mem, props, known) {
@@ -4309,7 +4589,7 @@ async function runBatch(env, list) { for (let i = 0; i < list.length; i += 50) a
 
 // ההגדרות, הרחובות, השמות והאיותים - נשמרים גם בזיכרון של השרת לדקה (קריאה אחת למסד בדקה)
 const CFG_MAP = { settings: ['props', 'ivr_settings'], streets: ['mem', 'streets_v2'], names: ['mem', 'extra_names_v1'],
-                  spell: ['mem', 'spell_v2'], units: ['mem', 'yemot_units'] };
+                  spell: ['mem', 'spell_v2'], units: ['mem', 'yemot_units'], voices: ['mem', 'voice_map_v1'] };
 let SNAP = null, SNAP_AT = 0;
 async function snapshot(env) {
   if (SNAP && Date.now() - SNAP_AT < 60000) return SNAP;
@@ -4330,13 +4610,17 @@ async function ivr(params, env, ctx) {
   if (callId) {
     const caller = String(params.ApiPhone || '').replace(/\D/g, '');
     const reads = [env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('call:' + callId)];
-    if (caller.length >= 9) reads.push(env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('known:' + APP.knownPart(caller)));
+    // "תושב רשום": החלק של המספר שמתקשר, וגם של מספר טלפון שהמתקשר הקיש (עדכון תושב קיים ממספר אחר)
+    const parts = [caller].concat(Object.keys(params).filter(k => /^p\d+$/.test(k)).map(k => String(params[k] || '').replace(/\D/g, '')))
+      .filter(x => /^0\d{8,9}$/.test(x)).map(x => APP.knownPart(x)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+    parts.forEach(pt => reads.push(env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('known:' + pt)));
     const res = await env.DB.batch(reads);
     raw = res[0].results.length ? res[0].results[0].v : null;
-    if (res[1] && res[1].results.length) { try { known = JSON.parse(res[1].results[0].v); } catch (e) {} }
+    res.slice(1).forEach(r => { if (r.results.length) { try { known = Object.assign(known || {}, JSON.parse(r.results[0].v)); } catch (e) {} } });
     if (raw !== null) mem[callId] = raw;
   }
   const out = APP.run(params, mem, Object.assign({}, snap.props), known);
+  out.body = voiceBody(out.body, snap.mem.voice_map_v1, String(params.ApiPhone || '').replace(/\D/g, ''));
   const writes = [];
   if (callId) {                                         // מצב השיחה
     const now = out.mem[callId];
@@ -4351,7 +4635,12 @@ async function ivr(params, env, ctx) {
   items.forEach(q => {
     const s = q.s, d = s && s.d;
     if (q.fn !== 'saveRow_' || !d || !(d.last || d.first || d.street)) return;
-    [s.phone, s.caller].map(x => String(x || '').replace(/\D/g, '')).filter(x => x.length >= 9).forEach(p => { patch[p] = { p: 1 }; });
+    [s.phone, s.caller, s.known ? s.knownPhone : ''].map(x => String(x || '').replace(/\D/g, '')).filter(x => x.length >= 9).forEach(p => { patch[p] = { p: 1 }; });
+  });
+  items.forEach(q => {                                  // גמ"ח: גם הוא נכנס מיד כ"ממתין לאישור"
+    const s = q.s;
+    if (q.fn !== 'saveGemach_' || !s) return;
+    [s.phone, s.caller, s.gkPhone].map(x => String(x || '').replace(/\D/g, '')).filter(x => x.length >= 9).forEach(p => { if (!patch[p]) patch[p] = { gp: 1 }; });
   });
   if (writes.length) await env.DB.batch(writes);
   if (Object.keys(patch).length) await knownPatch(env, patch);
@@ -4368,9 +4657,15 @@ async function knownPatch(env, patch) {
     const cur = await kvGet(env, 'known:' + part);
     const o = cur ? JSON.parse(cur) : {};
     // "ממתין לאישור" לא מוחק כתובת מאושרת: היא נשארת, ומתווסף לה הסימון
+    // גמ"ח (gm) באותו מספר נשאר גם כשמעדכנים את התושב, ולהפך. gp = עדכון גמ"ח שממתין לאישור
     Object.keys(byPart[part]).forEach(p => {
-      const nw = byPart[part][p], old = o[p];
-      o[p] = nw && nw.p && !nw.s ? Object.assign({}, old && old.s ? old : {}, { p: 1 }) : nw;
+      const nw = byPart[part][p], old = o[p] || {};
+      let v;
+      if (nw && nw.gp) v = Object.assign({}, old, { gm: Object.assign({}, old.gm || {}, { p: 1 }) });
+      else if (nw && nw.p && !nw.s) v = Object.assign({}, old.s ? old : {}, { p: 1 });
+      else v = nw;
+      if (v && !v.gm && old.gm) v = Object.assign({}, v, { gm: old.gm });
+      o[p] = v;
     });
     writes.push(kvPut(env, 'known:' + part, JSON.stringify(o)));
   }
@@ -4425,6 +4720,37 @@ async function sync(body, env) {
   return { ok: true };
 }
 
+// ---------------------------------------------------------------- קבצי קול
+// משפט קבוע שיש לו קובץ קול מוכן (הועלה לימות) מושמע מהקובץ, בלי זמן המתנה להמרת טקסט לקול.
+// מה שאין לו קובץ (שמות, כתובות, נוסח ששונה בלוח) נשאר טקסט כמו קודם
+let VOICE_SRC = null, VOICE = null;
+function voiceCfg(src) {
+  if (src !== VOICE_SRC) { VOICE_SRC = src; try { VOICE = src ? JSON.parse(src) : null; } catch (e) { VOICE = null; } }
+  return VOICE;
+}
+function voiceBody(body, src, caller) {
+  const v = voiceCfg(src);
+  if (!v || !v.map || !(v.all || (v.test || []).indexOf(caller) >= 0)) return body;
+  return String(body).replace(/(^read=|^id_list_message=|\.)t-([^.=&]+)/g, (m, pre, txt) => v.map[txt] ? pre + 'f-' + v.map[txt] : m);
+}
+// אילו משפטים הוקראו כטקסט (בלי קובץ) - כדי להשלים קבצים בפעם הבאה. רק משפטים קבועים, בלי מספרים ארוכים
+function voiceMissing(body) {
+  const pr = (String(body).match(/^(?:read|id_list_message)=([^=&]*)/) || [])[1] || '';
+  return pr.split('.').filter(p => p.indexOf('t-') === 0).map(p => p.slice(2)).filter(t => t.length > 2 && t.length < 160);
+}
+
+// מדידת מהירות: כמה זמן לקח לשרת לענות, וכמה טקסט ימות צריכה להקריא (בלי פרטי המתקשר). 40 האחרונות
+async function saveTime(env, ms, colo, body, ext) {
+  const txt = String(body || ''), say = (decodeURIComponent(txt.replace(/\+/g, ' ')).match(/t-[^.=&]*/g) || []).join('').length;
+  const r = await env.DB.batch([env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('meta:times'), env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('meta:said')]);
+  const list = r[0].results.length ? JSON.parse(r[0].results[0].v) : [], said = r[1].results.length ? JSON.parse(r[1].results[0].v) : {};
+  list.push({ at: Date.now(), ms: ms, colo: colo || '', chars: say });
+  voiceMissing(txt).forEach(t => { said[t] = (said[t] || 0) + 1; });
+  const keys = Object.keys(said); if (keys.length > 400) keys.sort((a, b) => said[a] - said[b]).slice(0, keys.length - 400).forEach(k => delete said[k]);
+  const w = [kvPut(env, 'meta:times', JSON.stringify(list.slice(-40))), kvPut(env, 'meta:said', JSON.stringify(said))];
+  if (ext) w.push(kvPut(env, 'meta:ext', String(ext)));
+  await env.DB.batch(w);
+}
 async function health(env) {
   await table(env);
   const synced = await env.DB.prepare("SELECT COUNT(*) AS n FROM kv WHERE k = 'cfg:settings'").first();
@@ -4432,7 +4758,17 @@ async function health(env) {
   const dead = await env.DB.prepare("SELECT COUNT(*) AS n FROM kv WHERE k LIKE 'dead:%'").first();
   return { version: WORKER_VERSION, token: !!env.SYNC_TOKEN, gas: !!env.GAS_URL, synced: !!(synced && synced.n),
            knownAt: Number(await kvGet(env, 'meta:knownAt') || 0), outbox: pend ? pend.n : 0, oldestWaiting: pend && pend.t || 0,
-           dead: dead ? dead.n : 0, lastError: await kvGet(env, 'meta:lastError') };
+           dead: dead ? dead.n : 0, lastError: await kvGet(env, 'meta:lastError'), speed: await speed(env),
+           ext: await kvGet(env, 'meta:ext'),
+           voices: await (async () => { const sn = await snapshot(env), v = voiceCfg(sn.mem.voice_map_v1); return v ? { files: Object.keys(v.map || {}).length, all: !!v.all, test: (v.test || []).length } : null; })() };
+}
+async function speed(env) {
+  const cur = await kvGet(env, 'meta:times'), list = cur ? JSON.parse(cur) : [];
+  if (!list.length) return 'עוד אין שיחות למדידה';
+  const ms = list.map(x => x.ms).sort((a, b) => a - b);
+  return { 'שיחות שנמדדו': list.length, 'זמן תשובה ממוצע (אלפיות שנייה)': Math.round(ms.reduce((a, b) => a + b, 0) / ms.length),
+           'הכי איטי': ms[ms.length - 1], 'מיקום השרת': list[list.length - 1].colo,
+           'אחרונות': list.slice(-15).map(x => x.ms + 'ms, ' + x.chars + ' תווים להקראה') };
 }
 
 async function params(req) {
@@ -4466,11 +4802,19 @@ export default {
         return Response.json(await sync(body, env));
       }
       if (url.pathname === '/health') return Response.json(await health(env));
+      // מה הוקרא כטקסט (כדי להשלים קבצי קול). יש בזה שמות וכתובות של מתקשרים, לכן רק עם הסיסמה המשותפת
+      if (url.pathname === '/said' && req.method === 'POST') {
+        const body = await req.json();
+        if (!env.SYNC_TOKEN || body.token !== env.SYNC_TOKEN) return new Response('forbidden', { status: 403 });
+        await table(env);
+        return Response.json(JSON.parse(await kvGet(env, 'meta:said') || '{}'));
+      }
       const p = await params(req);
       if (p.ApiCallId && !keyOk(p.key, env)) return new Response('id_list_message=t-גישה נדחתה&go_to_folder=hangup', { headers: TEXT });
       if (!p.ApiCallId) return new Response('השרת הטלפוני פועל. גרסה ' + WORKER_VERSION, { headers: TEXT });
-      const t0 = Date.now(), body = await ivr(p, env, ctx);
-      console.log(JSON.stringify({ ms: Date.now() - t0, colo: req.cf && req.cf.colo }));    // רק זמנים, בלי פרטי המתקשר
+      const t0 = Date.now(), body = await ivr(p, env, ctx), ms = Date.now() - t0;
+      console.log(JSON.stringify({ ms: ms, colo: req.cf && req.cf.colo }));    // רק זמנים, בלי פרטי המתקשר
+      ctx.waitUntil(saveTime(env, ms, req.cf && req.cf.colo, body, p.ApiExtension).catch(() => {}));
       return new Response(body, { headers: TEXT });
     } catch (e) {
       console.log(e && e.stack || e);
