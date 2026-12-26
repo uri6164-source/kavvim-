@@ -30,7 +30,7 @@ body.wide main{max-width:860px}.pg{display:grid;grid-template-columns:repeat(aut
 <main id="m"><p>טוען…</p></main>
 <script>
 'use strict';
-var BASE = 'https://nxtfyxcbphmsqnuzyszv.supabase.co', KEY = '__KEY__', T = location.hash.slice(1), M = document.getElementById('m');
+var BASE = 'https://nxtfyxcbphmsqnuzyszv.supabase.co', KEY = 'sb_publishable_dP_Pyn5wR3_1dwMlIJpqJQ_kOiONrx2', T = location.hash.slice(1), M = document.getElementById('m');
 function el(tag, at) { var n = document.createElement(tag); Object.keys(at || {}).forEach(function (k) { if (k.slice(0, 2) === 'on' || k === 'value' || k === 'hidden') n[k] = at[k]; else if (at[k] != null) n.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) { if (c) n.append(c); }); return n; }
 async function rpc(fn, a) {
   var r; try { r = await fetch(BASE + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ p_token: T }, a)) }); } catch (e) { throw new Error('אין חיבור. אפשר לנסות שוב, או להתקשר אלינו: 08-9741222'); }
