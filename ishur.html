@@ -14,6 +14,15 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;font
 button{font:inherit;font-size:19px;font-weight:600;background:#be0000;color:#fff;border:1px solid #be0000;border-radius:0;padding:11px 28px;margin:16px 0 0 8px;cursor:pointer}button:hover{background:#9e0000;border-color:#9e0000}button.s{background:#fff;color:#333;border-color:#ccc}button.s:hover{background:#fff6f6;border-color:#be0000}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}.msg{padding:12px 14px;margin-top:14px;background:#fff3d6}.msg.g{background:#e3f6e7}.msg.b{background:#fbe6e6}[hidden]{display:none!important}
 .fl{display:flex;flex-direction:column;gap:12px;margin-top:16px}.fc{background:#fff;border:1px solid #ddd;border-radius:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.fh{display:flex;align-items:center;gap:12px}.fi{flex:none;width:46px;height:46px;border-radius:10px;background:#f1f1f4;color:#555;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.5px}.fi.pdf{background:#fde8e8;color:#b3261e}.fi.img{background:#e8f1fd;color:#1f5fae}.fi.doc{background:#e8eefb;color:#2b4a8a}.fi.xls{background:#e6f4e9;color:#237032}.fn{flex:1;min-width:0}.fn b{display:block;word-break:break-word;font-size:16px}.fn span{color:#777;font-size:14px}.fp{max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;border:1px solid #eee;background:#fafafa;align-self:center}.fa{display:flex;gap:8px;flex-wrap:wrap}.fa a{font:inherit;font-size:16px;text-decoration:none;padding:9px 20px;border-radius:0;border:1px solid #2e2e2e;color:#2e2e2e;background:#fff}.fa a.d{background:#be0000;border-color:#be0000;color:#fff;font-weight:700}.sub{color:#666;margin:0}
+body.wide main{max-width:860px}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:14px 10px 12px;background:#fff;color:#2e2e2e;border:1px solid #ccc;font-weight:400}.pc:hover{background:#fff6f6;border-color:#be0000}
+.pc[aria-pressed=true]{border:3px solid #be0000;padding:12px 8px 10px;background:#fff}.pc[aria-pressed=true]::after{content:'✓';position:absolute;top:6px;left:8px;width:26px;height:26px;border-radius:50%;background:#be0000;color:#fff;font-size:16px;line-height:26px;font-weight:700}
+.pc .pp{width:96px;height:auto;margin-bottom:6px}.pc b{font-size:19px}.pc .dm{font-size:14px;color:#777}.pc .pr{font-size:24px;font-weight:700;color:#be0000}.pc .was{position:absolute;top:6px;right:8px;font-size:12px;background:#2e2e2e;color:#fff;padding:1px 8px}
+.rd{display:flex;gap:12px;align-items:flex-start;font-weight:400;border:1px solid #ddd;padding:12px 14px;margin-top:10px;cursor:pointer}.rd:has(input:checked){border-color:#be0000;background:#fff6f6}.rd input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:#be0000}.rd b{display:block}.rd small{color:#666;font-size:15px}
+.up{border:2px dashed #bbb;padding:14px;background:#fafafa}.up input{border:0;padding:8px 0;background:none}.err{color:#b3261e;font-size:15px;font-weight:400}
+.sum p{margin:16px 0 0;font-size:19px}a.pdf{display:inline-block;text-decoration:none;color:#2e2e2e;border:1px solid #2e2e2e;padding:9px 20px;font-size:16px}a.pdf:hover{border-color:#be0000;color:#be0000}
+.done h1{color:#1e7a34}
+@media(max-width:520px){.pg{grid-template-columns:1fr 1fr;gap:8px}.pc .pp{width:70px}.pc b{font-size:17px}.pc .pr{font-size:21px}.pc .was{font-size:11px;padding:1px 5px}}
 </style>
 </head>
 <body>
@@ -21,7 +30,7 @@ button{font:inherit;font-size:19px;font-weight:600;background:#be0000;color:#fff
 <main id="m"><p>טוען…</p></main>
 <script>
 'use strict';
-var BASE = 'https://nxtfyxcbphmsqnuzyszv.supabase.co', KEY = 'sb_publishable_dP_Pyn5wR3_1dwMlIJpqJQ_kOiONrx2', T = location.hash.slice(1), M = document.getElementById('m');
+var BASE = 'https://nxtfyxcbphmsqnuzyszv.supabase.co', KEY = '__KEY__', T = location.hash.slice(1), M = document.getElementById('m');
 function el(tag, at) { var n = document.createElement(tag); Object.keys(at || {}).forEach(function (k) { if (k.slice(0, 2) === 'on' || k === 'value' || k === 'hidden') n[k] = at[k]; else if (at[k] != null) n.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) { if (c) n.append(c); }); return n; }
 async function rpc(fn, a) {
   var r; try { r = await fetch(BASE + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ p_token: T }, a)) }); } catch (e) { throw new Error('אין חיבור. אפשר לנסות שוב, או להתקשר אלינו: 08-9741222'); }
@@ -85,7 +94,82 @@ async function filesPage() {
         el('div', { 'class': 'fa' }, el('a', { 'class': 'd', href: url + '?download=' + encodeURIComponent(f.name) }, 'הורדה'), el('a', { href: url, target: '_blank', rel: 'noopener' }, 'פתיחה')));
     })), el('p', { 'class': 'sub', style: 'margin-top:22px;font-size:15px' }, 'שאלות? אפשר להשיב למייל, או להתקשר אלינו: 08-9741222'));
 }
+// ---- מחירון: הלקוח בוחר גודל, מעלה מודעה (או מבקש שנעצב) ושולח. #price = מפרסם חדש, #p-<קוד> = חידוש לעסק מוכר
+var PT = /^p-[0-9a-f]{64}$/.test(T) ? T.slice(2) : '';
+function nis(x) { return '₪' + Number(x).toLocaleString('he-IL', { maximumFractionDigits: 2 }); }
+function shapes(z) { return String(z.dims || '').split('|').map(function (s) { var m = s.trim().match(/^(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)$/); return m ? { h: +m[1], w: +m[2] } : null; }).filter(Boolean); }
+function sv(tag, at) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.append(arguments[i]); return n; }
+// ציור של עמוד במדריך, והמקום שהמודעה תופסת בו
+function pagePic(sh, text) {
+  var W = 125, H = 175, g = sv('svg', { viewBox: '-6 -6 137 187', 'aria-hidden': 'true', 'class': 'pp' }, sv('rect', { x: 0, y: 0, width: W, height: H, fill: '#e8eaeb', stroke: '#9a9a9a', 'stroke-width': 1.2 }));
+  if (text) { for (var i = 0; i < 9; i++) g.append(sv('rect', { x: 10, y: 14 + i * 17, width: i % 3 ? 105 : 80, height: 5, rx: 2.5, fill: '#c9cccd' })); g.append(sv('rect', { x: 7, y: 112, width: 111, height: 26, fill: '#fff', stroke: '#be0000', 'stroke-width': 2 })); return g; }
+  var w = sh ? Math.min(W - 8, sh.w * 10 - 8) : W - 8, h = sh ? Math.min(H - 8, sh.h * 10 - 8) : H - 8;
+  g.append(sv('rect', { x: 4, y: H - 4 - h, width: w, height: h, fill: '#fff', stroke: '#2e2e2e', 'stroke-width': 1.6 }));
+  return g;
+}
+async function pricePage() {
+  document.title = 'קווים - מחירון';
+  var d = await rpc('price_get', { p_token: PT || null }); if (!d.ok) { M.replaceChildren(el('section', {}, 'הקישור לא תקין או שפג תוקפו. אפשר להתקשר אלינו: 08-9741222')); return; }
+  var B = d.biz || null, last = B && B.last, pick = null, mode = '', file = null, cards = el('div', { 'class': 'pg' }), step2 = el('section', { hidden: true }), step3 = el('section', { hidden: true }), sum = el('div', { 'class': 'sum' }), box = el('div');
+  document.body.classList.add('wide');
+  var opts = []; (d.sizes || []).forEach(function (z) { var s = shapes(z); if (s.length > 1) s.forEach(function (x) { opts.push({ z: z, sh: x, shape: x.h > x.w ? 'לאורך' : 'לרוחב' }); }); else opts.push({ z: z, sh: s[0] || null, shape: '' }); });
+  opts.forEach(function (o) {
+    var mine = last && last.size === o.z.name;
+    o.b = el('button', { type: 'button', 'class': 'pc', 'aria-pressed': 'false', onclick: function () { choose(o); } }, mine ? el('span', { 'class': 'was' }, 'מה שהיה לכם') : '', pagePic(o.sh, o.z.text),
+      el('b', {}, o.z.name + (o.shape ? ' ' + o.shape : '')), o.sh ? el('span', { 'class': 'dm' }, el('bdi', { dir: 'ltr' }, o.sh.h + '×' + o.sh.w), ' ס"מ') : el('span', { 'class': 'dm' }, o.z.text ? 'בלי גרפיקה' : '\u00a0'), el('span', { 'class': 'pr' }, nis(o.z.price)));
+    cards.append(o.b);
+  });
+  function choose(o) {
+    pick = o; opts.forEach(function (x) { x.b.setAttribute('aria-pressed', String(x === o)); });
+    if (o.z.text) { mode = 'text'; step2.hidden = true; } else { if (mode === 'text' || !mode) mode = ''; drawMode(); step2.hidden = false; }
+    step3.hidden = false; paint(); (o.z.text ? step3 : step2).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // המודעה: קובץ מוכן, אותה מודעה כמו בשנה שעברה, או שנעצב
+  var fIn = el('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.tif,.tiff,.ai,.eps,.psd,.zip', onchange: function () { var f = fIn.files[0]; fErr.textContent = ''; file = null; if (!f) return paint();
+    var ext = (f.name.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1].toLowerCase();
+    if (['pdf', 'jpg', 'jpeg', 'png', 'tif', 'tiff', 'ai', 'eps', 'psd', 'zip'].indexOf(ext) < 0) { fErr.textContent = 'אפשר להעלות PDF, תמונה (JPG, PNG, TIFF), AI, EPS, PSD או ZIP'; fIn.value = ''; return paint(); }
+    if (f.size > 25 * 1048576) { fErr.textContent = 'הקובץ גדול מ-25MB. אפשר לשלוח אותו במייל: kavvim@kavvim.net'; fIn.value = ''; return paint(); }
+    file = { f: f, ext: ext }; paint(); } }), fErr = el('div', { 'class': 'err', role: 'alert' }), fLab = el('label', { 'class': 'up', hidden: true }, 'בחירת קובץ (PDF או תמונה, עד 25MB)', fIn, fErr);
+  function radio(v, t, sub) { var i = el('input', { type: 'radio', name: 'md', value: v, onchange: function () { mode = v; drawMode(); paint(); } }); i.checked = mode === v; return el('label', { 'class': 'rd' }, i, el('span', {}, el('b', {}, t), sub ? el('small', {}, sub) : '')); }
+  function drawMode() {
+    step2.replaceChildren(el('h2', {}, '2. המודעה'), radio('file', 'יש לי מודעה מוכנה', 'מעלים את הקובץ כאן'), last && last.image ? radio('same', 'אותה מודעה כמו בשנה שעברה', 'בלי שינויים, או שנכתוב בהערות מה לשנות') : '', radio('design', 'אין לי מודעה', 'נעצב לכם מודעה ונשלח לאישור'), fLab);
+    fLab.hidden = mode !== 'file';
+  }
+  var F = {}; function fld(k, l, v, at) { F[k] = el(k === 'note' ? 'textarea' : 'input', Object.assign({ value: v || '', oninput: paint }, at)); return el('label', {}, l, F[k]); }
+  var send = el('button', { type: 'submit' }, 'שליחת ההזמנה');
+  step3.append(el('h2', {}, '3. הפרטים שלכם'), fld('name', 'שם העסק', B ? B.name : '', { required: '', maxlength: 120 }), fld('phone', 'טלפון', B ? B.phone : '', { required: '', dir: 'ltr', inputmode: 'tel', maxlength: 20 }), fld('note', 'הערות (לא חובה)', '', { rows: 3, maxlength: 1000, placeholder: 'למשל: באיזה סיווג לפרסם, מה לשנות במודעה' }), sum, send, box);
+  function ready() { return pick && (pick.z.text || mode) && (mode !== 'file' || file) && F.name.value.trim() && /^0\d{8,9}$/.test(F.phone.value.replace(/\D/g, '')); }
+  function paint() {
+    sum.replaceChildren(pick ? el('p', {}, 'בחרתם: ', el('b', {}, pick.z.name + (pick.shape ? ' ' + pick.shape : '')), ' · ' + nis(pick.z.price) + (d.note ? ' (' + d.note + ')' : '')) : '');
+    send.disabled = !ready();
+  }
+  async function upload() {
+    var id = (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4)).toString(16); }));
+    var path = 'in/' + id + '.' + file.ext.replace('jpeg', 'jpg'), r;
+    try { r = await fetch(BASE + '/storage/v1/object/orders/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': file.f.type || 'application/octet-stream' }, body: file.f }); } catch (e) { throw new Error('העלאת הקובץ נכשלה. לבדוק את החיבור ולנסות שוב, או לשלוח את הקובץ במייל: kavvim@kavvim.net'); }
+    if (!r.ok) throw new Error('העלאת הקובץ נכשלה (' + r.status + '). אפשר לנסות שוב, או לשלוח את הקובץ במייל: kavvim@kavvim.net');
+    return { path: path, name: file.f.name, size: file.f.size, type: file.f.type || '' };
+  }
+  var form = el('form', { onsubmit: function (e) { e.preventDefault(); if (!ready()) return; act([send], box, async function () {
+    box.replaceChildren(msg(mode === 'file' ? 'מעלה את הקובץ… זה יכול לקחת קצת זמן' : 'שולח…'));
+    var fl = mode === 'file' ? await upload() : null;
+    await rpc('order_send', { p_token: PT || null, p: { size: pick.z.name, shape: pick.shape, name: F.name.value.trim(), phone: F.phone.value, note: F.note.value.trim(), mode: pick.z.text ? 'text' : mode, file: fl } });
+    M.replaceChildren(el('section', { 'class': 'done' }, el('h1', {}, 'תודה! ההזמנה התקבלה'), el('p', {}, pick.z.name + (pick.shape ? ' ' + pick.shape : '') + ' · ' + nis(pick.z.price) + (d.note ? ' (' + d.note + ')' : '')),
+      el('p', {}, mode === 'design' ? 'נעצב לכם מודעה ונשלח אותה לאישור.' : mode === 'text' ? 'נשלח לכם את הרישום לאישור לפני ההדפסה.' : 'נבדוק את המודעה ונחזור אליכם.'), el('p', {}, 'נחזור אליכם בהקדם. לשאלות: 08-9741222')));
+    window.scrollTo(0, 0); return '';
+  }); } }, step2, step3);
+  M.replaceChildren(
+    B ? el('h1', {}, 'שלום, ' + (B.contact || B.name)) : el('h1', {}, 'מחירון מדריך קווים' + (d.edition ? ' ' + d.edition : '')),
+    el('p', { 'class': 'sub' }, B ? 'מתחילים את מדריך קווים' + (d.edition ? ' ' + d.edition : '') + '. ' + (last ? 'במדריך ' + last.edition + ' פרסמתם ' + last.size + '. ' : '') + 'נשמח שתמשיכו איתנו: בוחרים גודל ושולחים, וזהו.' : 'מדריך הטלפון של מודיעין עילית. בוחרים גודל, מעלים מודעה או מבקשים שנעצב, ושולחים.'),
+    B && B.now ? msg('כבר רשום אצלנו למדריך החדש: ' + B.now.join(', ') + '. אפשר להזמין כאן עוד מודעה.', 'g') : '',
+    el('section', {}, el('h2', {}, '1. בוחרים גודל'), cards, d.note ? el('p', { 'class': 'sub', style: 'margin-top:12px' }, d.note) : '',
+      d.pdf && /^https:\/\//.test(d.pdf.url || '') ? el('p', { style: 'margin:12px 0 0' }, el('a', { 'class': 'pdf', href: d.pdf.url, target: '_blank', rel: 'noopener' }, '📄 המחירון המעוצב (PDF)')) : ''),
+    form, el('p', { 'class': 'sub', style: 'margin-top:22px;font-size:15px' }, 'לפרטים: 08-9741222 · kavvim@kavvim.net'));
+  if (last) { var mine = opts.filter(function (o) { return o.z.name === last.size; }); if (mine.length === 1) choose(mine[0]); window.scrollTo(0, 0); }
+  paint();
+}
 (async function () {
+  if (T === 'price' || PT) { try { await pricePage(); } catch (e) { M.replaceChildren(msg(e.message, 'b')); } return; }
   if (/^f-[0-9a-f]{40}$/.test(T)) { try { await filesPage(); } catch (e) { M.replaceChildren(el('section', {}, e.message)); } return; }
   try { var d = /^[0-9a-f]{64}$/.test(T) ? await rpc('customer_get') : { ok: false }; if (!d.ok) { M.replaceChildren(el('section', {}, 'הקישור לא תקין או שפג תוקפו. אפשר להתקשר אלינו: 08-9741222')); return; }
     D = d; M.replaceChildren(el('h1', {}, d.name), d.ad ? adPart(d.ad) : '', form(d)); } catch (e) { M.replaceChildren(msg(e.message, 'b')); }
