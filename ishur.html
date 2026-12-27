@@ -23,6 +23,7 @@ body.wide main{max-width:860px}.pg{display:grid;grid-template-columns:repeat(aut
 .sum p{margin:16px 0 0;font-size:19px}a.pdf{display:inline-block;text-decoration:none;color:#2e2e2e;border:1px solid #2e2e2e;padding:9px 20px;font-size:16px}a.pdf:hover{border-color:#be0000;color:#be0000}
 .done h1{color:#1e7a34}
 @media(max-width:520px){.pg{grid-template-columns:1fr 1fr;gap:8px}.pc .pp{width:70px}.pc b{font-size:17px}.pc .pr{font-size:21px}.pc .was{font-size:11px;padding:1px 5px}}
+.lastad{text-align:center}.lastad h2{text-align:right}.lastad img{display:block;max-width:100%;max-height:420px;margin:0 auto;border:1px solid #ddd;background:#fff}.lastad p{margin:10px 0 0;font-size:19px;font-weight:700}
 </style>
 </head>
 <body>
@@ -160,7 +161,8 @@ async function pricePage() {
   }); } }, step2, step3);
   M.replaceChildren(
     B ? el('h1', {}, 'שלום, ' + (B.contact || B.name)) : el('h1', {}, 'מחירון מדריך קווים' + (d.edition ? ' ' + d.edition : '')),
-    el('p', { 'class': 'sub' }, B ? 'מתחילים את מדריך קווים' + (d.edition ? ' ' + d.edition : '') + '. ' + (last ? 'במדריך ' + last.edition + ' פרסמתם ' + last.size + '. ' : '') + 'נשמח שתמשיכו איתנו: בוחרים גודל ושולחים, וזהו.' : 'מדריך הטלפון של מודיעין עילית. בוחרים גודל, מעלים מודעה או מבקשים שנעצב, ושולחים.'),
+    el('p', { 'class': 'sub' }, B ? 'מתחילים את מדריך קווים' + (d.edition ? ' ' + d.edition : '') + '. ' + 'נשמח שתמשיכו איתנו: בוחרים גודל ושולחים, וזהו.' : 'מדריך הטלפון של מודיעין עילית. בוחרים גודל, מעלים מודעה או מבקשים שנעצב, ושולחים.'),
+    last ? el('section', { 'class': 'lastad' }, el('h2', {}, 'הפרסום שלכם במדריך ' + last.edition), last.image ? el('img', { src: BASE + '/storage/v1/object/public/ads/' + last.image, alt: 'המודעה שלכם משנה שעברה' }) : null, el('p', {}, last.size)) : '',
     B && B.now ? msg('כבר רשום אצלנו למדריך החדש: ' + B.now.join(', ') + '. אפשר להזמין כאן עוד מודעה.', 'g') : '',
     el('section', {}, el('h2', {}, '1. בוחרים גודל'), cards, d.note ? el('p', { 'class': 'sub', style: 'margin-top:12px' }, d.note) : '',
       d.pdf && /^https:\/\//.test(d.pdf.url || '') ? el('p', { style: 'margin:12px 0 0' }, el('a', { 'class': 'pdf', href: d.pdf.url, target: '_blank', rel: 'noopener' }, '📄 המחירון המעוצב (PDF)')) : ''),
