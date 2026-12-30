@@ -14,7 +14,17 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;font
 .lst.big{border:3px solid #BE0000}.lst.big>b{display:block;font-size:19px}.lst.big .tel{display:block;margin:0;text-align:right}.pay{margin:0 0 14px}
 .cats{background:#f7f7f8;border:1px solid #e4e4e7;padding:10px 14px;margin:0 0 14px}.cats p{margin:0 0 4px}.cats .cat{display:inline-block;background:#fff;border:1px solid #ccc;padding:0 8px;margin:2px 0}.cats .sm{font-size:14px;color:#666;margin:4px 0 0}.pay p{margin:0 0 6px}.ad{width:100%;border:1px solid #ccc;display:block}label{display:block;font-weight:600;font-size:16px;margin-top:14px}input,textarea{font:inherit;font-weight:400;font-size:19px;color:#000;background:#fff;width:100%;padding:12px 16px;border:1px solid #ccc;border-radius:0;margin-top:6px}input:focus,textarea:focus{border-color:#be0000;outline:none}
 button{font:inherit;font-size:19px;font-weight:600;background:#be0000;color:#fff;border:1px solid #be0000;border-radius:0;padding:11px 28px;margin:16px 0 0 8px;cursor:pointer}button:hover{background:#9e0000;border-color:#9e0000}button.s{background:#fff;color:#333;border-color:#ccc}button.s:hover{background:#fff6f6;border-color:#be0000}button:disabled{opacity:.5}
-:focus-visible{outline:3px solid #e0a100;outline-offset:2px}.msg{padding:12px 14px;margin-top:14px;background:#fff3d6}.msg.g{background:#e3f6e7}.msg.b{background:#fbe6e6}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}.msg{padding:12px 14px;margin-top:14px;background:#fff3d6}
+.pw{border:2px solid #2b2b2b;padding:14px 16px;margin:0 0 16px;background:#fff}.pw h3{margin:0 0 8px;font-size:20px}.pw .sm{font-size:14px;color:#555}
+.pts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pts .pt{margin:0;background:#fff;color:#2b2b2b;border:2px solid #2b2b2b;padding:8px 18px;font-size:17px}.pts .pt[aria-pressed=true]{background:#2b2b2b;color:#fff}
+.pd{background:#f6f6f7;padding:6px 12px;margin-bottom:6px}.pl{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #e6e6e9}.pl:last-child{border:0}.pl span{min-width:110px;color:#555}.pl b{font-size:19px;flex:1}
+.cp{margin:0;padding:4px 12px;font-size:14px;background:#fff;color:#2b2b2b;border:1px solid #999}
+.pf h3{margin-top:16px}.pf select{font:inherit;font-size:19px;width:100%;padding:11px 14px;border:1px solid #ccc;background:#fff;margin-top:6px}
+.lbl{font-weight:600;font-size:16px;margin-top:14px}
+.dz{border:2px dashed #999;background:#fafafa;padding:16px;margin-top:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.dz:focus,.dz.on{border-color:#be0000;background:#fff6f6;outline:0}.dz span{font-size:14px;color:#555}.dz img{max-width:100%;max-height:220px}
+.dz .lnk,.lnk{margin:0;padding:0;background:none;border:0;color:#be0000;text-decoration:underline;font-size:15px}
+.pr{margin:6px 0 0;padding-inline-start:20px}.pr li{margin:3px 0}.okc{color:#1e6b32}.noc{color:#a11}
+.msg.g{background:#e3f6e7}.msg.b{background:#fbe6e6}[hidden]{display:none!important}
 .fl{display:flex;flex-direction:column;gap:12px;margin-top:16px}.fc{background:#fff;border:1px solid #ddd;border-radius:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.fh{display:flex;align-items:center;gap:12px}.fi{flex:none;width:46px;height:46px;border-radius:10px;background:#f1f1f4;color:#555;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.5px}.fi.pdf{background:#fde8e8;color:#b3261e}.fi.img{background:#e8f1fd;color:#1f5fae}.fi.doc{background:#e8eefb;color:#2b4a8a}.fi.xls{background:#e6f4e9;color:#237032}.fn{flex:1;min-width:0}.fn b{display:block;word-break:break-word;font-size:16px}.fn span{color:#777;font-size:14px}.fp{max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;border:1px solid #eee;background:#fafafa;align-self:center}.fa{display:flex;gap:8px;flex-wrap:wrap}.fa a{font:inherit;font-size:16px;text-decoration:none;padding:9px 20px;border-radius:0;border:1px solid #2e2e2e;color:#2e2e2e;background:#fff}.fa a.d{background:#be0000;border-color:#be0000;color:#fff;font-weight:700}.sub{color:#666;margin:0}
 body.wide main{max-width:860px}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:14px 10px 12px;background:#fff;color:#2e2e2e;border:1px solid #ccc;font-weight:400}.pc:hover{background:#fff6f6;border-color:#be0000}
@@ -46,6 +56,7 @@ function adPart(a) {
   // המחיר ומה שולם עד עכשיו
   if (a.price != null && Number(a.price) > 0) { var nis = function (x) { return '₪' + Number(x).toLocaleString('he-IL', { maximumFractionDigits: 2 }); }, pr = Number(a.price), pd = Number(a.paid || 0);
     s.append(el('div', { 'class': 'pay' }, el('p', {}, a.text ? 'מחיר הרישום: ' : 'מחיר המודעה: ', el('b', {}, nis(pr))), pd >= pr ? msg('שולם במלואו. תודה!', 'g') : pd > 0 ? msg('שולם עד עכשיו ' + nis(pd) + '. נותרה יתרה של ' + nis(pr - pd) + '.') : msg('עוד לא שולם.'))); }
+  var pp = payPart(a); if (pp) s.append(pp);
   // באילו סיווגים: איפה המודעה מתפרסמת, ובאילו סיווגים העסק רשום במדריך
   var ac = a.cats || [], bc = D.cats || [];
   if (ac.length || bc.length) s.append(el('div', { 'class': 'cats' },
@@ -67,10 +78,12 @@ function adPart(a) {
 var D = null;
 function tel(n) { n = String(n || ''); return /^05\d{8}$/.test(n) ? n.slice(0, 3) + '-' + n.slice(3) : /^0\d{8}$/.test(n) ? n.slice(0, 2) + '-' + n.slice(2) : n; }
 function textPart(a, s) {
-  var d = D, ad = [d.address || d.address_text, d.city].filter(Boolean).join(', '), P = (d.pub_phones || []).filter(function (p) { return p.k !== 'fax'; }).sort(function (a, b) { return (a.k === 'mobile') - (b.k === 'mobile'); }), ph = P.map(function (p) { return tel(p.n); }), KN = { mobile: 'נייד', phone: 'טלפון', 'public': 'ציבורי' }, big = /מוגדל/.test(a.size);
-  var box = big ? el('div', { 'class': 'lst big' }, el('b', {}, d.name), d.description ? el('div', {}, d.description) : '', String(a.notes || '').split('\n').filter(function (t) { return t.trim(); }).map(function (t) { return el('div', {}, t); }), ad ? el('div', {}, ad) : '', ph.length ? el('div', { 'class': 'tel' }, ph.join(', ')) : '', (d.pub_emails || []).map(function (m) { return el('div', {}, m); }))
+  var d = D, ad = [d.address || d.address_text, d.city].filter(Boolean).join(', '), P = (d.pub_phones || []).filter(function (p) { return p.k !== 'fax' && !p.b; }).sort(function (a, b) { return (a.k === 'mobile') - (b.k === 'mobile'); }), ph = P.map(function (p) { return tel(p.n); }), KN = { mobile: 'נייד', phone: 'טלפון', 'public': 'ציבורי' }, big = /מוגדל/.test(a.size);
+  var BR = (d.branches || []).map(function (b) { return { t: b.t, ph: (d.pub_phones || []).filter(function (p) { return p.b === b.id && p.k !== 'fax'; }).sort(function (x, y) { return (x.k === 'mobile') - (y.k === 'mobile'); }) }; });   // סניפים: שורה לכל סניף
+  var box = big ? el('div', { 'class': 'lst big' }, el('b', {}, d.name), d.description ? el('div', {}, d.description) : '', String(a.notes || '').split('\n').filter(function (t) { return t.trim(); }).map(function (t) { return el('div', {}, t); }), ad ? el('div', {}, ad) : '', ph.length ? el('div', { 'class': 'tel' }, ph.join(', ')) : '', flat(BR.map(function (b) { return [b.t ? el('div', {}, b.t) : '', b.ph.length ? el('div', { 'class': 'tel' }, b.ph.map(function (p) { return tel(p.n); }).join(', ')) : '']; })), (d.pub_emails || []).map(function (m) { return el('div', {}, m); }))
                 : el('div', { 'class': 'lst' }, el('div', { 'class': 'lx' }, el('span', {}, el('b', {}, d.name), ' ', d.description || ad), ph[0] ? el('span', { 'class': 'tel' }, ph[0]) : ''), d.description && ad ? el('div', {}, ad) : '',
-                    P.slice(1).map(function (p) { return el('div', { 'class': 'lx' }, el('span', { 'class': 'k' }, KN[p.k] || ''), el('span', { 'class': 'tel' }, tel(p.n))); }));   // כמו במדריך: כל טלפון נוסף בשורה משלו
+                    P.slice(1).map(function (p) { return el('div', { 'class': 'lx' }, el('span', { 'class': 'k' }, KN[p.k] || ''), el('span', { 'class': 'tel' }, tel(p.n))); }),
+                    flat(BR.map(function (b) { return [el('div', { 'class': 'lx' }, el('span', {}, b.t), b.ph[0] ? el('span', { 'class': 'tel' }, tel(b.ph[0].n)) : '')].concat(b.ph.slice(1).map(function (p) { return el('div', { 'class': 'lx' }, el('span', { 'class': 'k' }, KN[p.k] || ''), el('span', { 'class': 'tel' }, tel(p.n))); })); })));   // כמו במדריך: כל טלפון נוסף בשורה משלו
   s.firstChild.textContent = 'הרישום שלכם במדריך, מהדורה ' + a.edition + ', ' + a.size;
   s.append(el('p', {}, 'כך הפרטים שלכם יודפסו במדריך:'), box);
   var out = el('div'), note = el('textarea', { rows: 3 }), lab = el('label', { hidden: true }, 'מה לתקן?', note), ok = el('button', {}, 'הפרטים נכונים, מאשר'), no = el('button', { 'class': 's' }, 'יש מה לתקן');
@@ -106,6 +119,73 @@ async function filesPage() {
 }
 // ---- מחירון: הלקוח בוחר גודל, מעלה מודעה (או מבקש שנעצב) ושולח. #price = מפרסם חדש, #p-<קוד> = חידוש לעסק מוכר
 var PT = /^p-[0-9a-f]{64}$/.test(T) ? T.slice(2) : '';
+// ---------------------------------------------------------------- תשלום: פרטים להעברה, ביט ו-PayBox, ודיווח "שילמתי" עם אסמכתא
+var PAYN = { bank: 'העברה בנקאית', bit: 'ביט', paybox: 'PayBox' };
+function flat(x) { return [].concat.apply([], x.map(function (y) { return Array.isArray(y) ? flat(y) : [y]; })).filter(function (y) { return y !== '' && y != null; }); }
+function payPart(a) {
+  var I = a.pay_info || {}, pr = Number(a.price || 0), pd = Number(a.paid || 0), left = Math.round((pr - pd) * 100) / 100, R = a.reports || [];
+  var ways = [['bank', I.account], ['bit', I.bit], ['paybox', I.paybox]].filter(function (w) { return w[1]; }).map(function (w) { return w[0]; });
+  if (!ways.length || (left <= 0 && !R.length)) return null;
+  var box = el('div', { 'class': 'pw' }), sel = ways[0], out = el('div');
+  function copy(v) { return el('button', { type: 'button', 'class': 'cp', onclick: function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '✓ הועתק'; setTimeout(function () { b.textContent = 'העתקה'; }, 1500); }).catch(function () {}); } }, 'העתקה'); }
+  function line(t, v) { return v ? el('div', { 'class': 'pl' }, el('span', {}, t), el('b', { dir: 'ltr' }, v), copy(String(v))) : ''; }
+  var det = el('div', { 'class': 'pd' });
+  function drawDet() {
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.w === sel)); });
+    det.replaceChildren.apply(det, flat([sel === 'bank' ? [line('בנק', I.bank), line('סניף', I.branch), line('מספר חשבון', I.account), line('על שם', I.to)]
+      : [line(sel === 'bit' ? 'מספר לביט' : 'מספר ל-PayBox', I[sel]), line('על שם', I.to)], left > 0 ? line('סכום לתשלום', String(left)) : '']));
+    how.value = sel;
+  }
+  var tabs = ways.map(function (w) { return el('button', { type: 'button', 'class': 'pt', 'data-w': w, onclick: function () { sel = w; drawDet(); } }, PAYN[w]); });
+  // הטופס "שילמתי"
+  var how = el('select', {}, ways.map(function (w) { return el('option', { value: w }, PAYN[w]); })), amt = el('input', { type: 'number', step: '0.01', min: '1', dir: 'ltr', value: left > 0 ? String(left) : '' }), note = el('input', { maxlength: 300, placeholder: 'לא חובה. למשל: שם המשלם' });
+  var file = null, fIn = el('input', { type: 'file', accept: 'image/*,application/pdf', hidden: true }), zone = el('div', { 'class': 'dz', tabindex: 0, role: 'button', 'aria-label': 'צירוף אסמכתא' }), zErr = el('div', { 'class': 'err', role: 'alert' });
+  function setFile(f) {
+    zErr.textContent = ''; if (!f) return;
+    var ext = (String(f.name || '').split('.').pop() || '').toLowerCase(); if (!/^(png|jpe?g|gif|webp|heic|pdf)$/.test(ext)) ext = /pdf/.test(f.type) ? 'pdf' : /png/.test(f.type) ? 'png' : /jpe?g/.test(f.type) ? 'jpg' : /webp/.test(f.type) ? 'webp' : '';
+    if (!ext) { zErr.textContent = 'אפשר לצרף תמונה או PDF'; return; }
+    if (f.size > 10 * 1048576) { zErr.textContent = 'הקובץ גדול מ-10MB'; return; }
+    file = { f: f, ext: ext.replace('jpeg', 'jpg'), name: f.name && f.name !== 'image.png' ? f.name : 'אסמכתא.' + ext }; drawZone();
+  }
+  function drawZone() {
+    zone.replaceChildren.apply(zone, file ? [/^image\//.test(file.f.type) ? el('img', { src: URL.createObjectURL(file.f), alt: 'האסמכתא' }) : el('b', {}, '📄 ' + file.name), el('span', {}, ' · '), el('button', { type: 'button', 'class': 'lnk', onclick: function (e) { e.stopPropagation(); file = null; drawZone(); } }, 'הסרה')]
+      : [el('b', {}, '📎 צירוף אסמכתא'), el('span', {}, 'מדביקים כאן צילום מסך (Ctrl+V), גוררים קובץ, או לוחצים לבחירה')]);
+  }
+  zone.onclick = function () { fIn.click(); }; zone.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fIn.click(); } };
+  fIn.onchange = function () { setFile(fIn.files[0]); fIn.value = ''; };
+  zone.ondragover = function (e) { e.preventDefault(); zone.classList.add('on'); }; zone.ondragleave = function () { zone.classList.remove('on'); };
+  zone.ondrop = function (e) { e.preventDefault(); zone.classList.remove('on'); setFile(e.dataTransfer.files[0]); };
+  // הדבקה: מכל מקום בדף, כשהטופס פתוח
+  document.addEventListener('paste', function (e) { if (!form.isConnected || form.hidden) return; var it = [].find.call((e.clipboardData || {}).items || [], function (x) { return x.kind === 'file'; }); if (it) { e.preventDefault(); setFile(it.getAsFile()); zone.focus(); } });
+  async function upload() {
+    var id = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4)).toString(16); });
+    var path = 'in/' + id + '.' + file.ext, r;
+    try { r = await fetch(BASE + '/storage/v1/object/orders/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': file.f.type || 'application/octet-stream' }, body: file.f }); } catch (e) { throw new Error('העלאת האסמכתא נכשלה. לבדוק את החיבור ולנסות שוב'); }
+    if (!r.ok) throw new Error('העלאת האסמכתא נכשלה (' + r.status + '). אפשר לנסות שוב');
+    return { path: path, name: file.name, size: file.f.size, type: file.f.type || '' };
+  }
+  var send = el('button', { type: 'submit' }, 'שליחת הדיווח');
+  var form = el('form', { 'class': 'pf', hidden: true, onsubmit: function (e) { e.preventDefault(); act([send], out, async function () {
+    if (!(Number(amt.value) > 0)) throw new Error('לכתוב את הסכום ששילמתם');
+    out.replaceChildren(msg(file ? 'מעלה את האסמכתא…' : 'שולח…'));
+    var fl = file ? await upload() : null;
+    await rpc('customer_pay', { p_method: how.value, p_amount: Number(amt.value), p_note: note.value.trim() || null, p_file: fl });
+    form.hidden = true; paid.hidden = true; file = null;
+    rep.prepend(el('li', {}, nis(amt.value) + ' ב' + PAYN[how.value] + ' · עכשיו · ', el('b', {}, 'ממתין לאישור')));
+    return msg('תודה! קיבלנו את הדיווח. נבדוק ונעדכן כשהתשלום יירשם.', 'g');
+  }); } },
+    el('h3', {}, 'דיווח על תשלום'), el('label', {}, 'איך שילמתם', how), el('label', {}, 'כמה שילמתם (₪)', amt), el('label', {}, 'הערה', note),
+    el('div', { 'class': 'lbl' }, 'אסמכתא (לא חובה, אבל עוזר לנו)'), zone, fIn, zErr, send);
+  var paid = el('button', { type: 'button', onclick: function () { form.hidden = false; paid.hidden = true; amt.focus(); } }, 'שילמתי, לדיווח');
+  var rep = el('ul', { 'class': 'pr' }, R.map(function (r) { return el('li', {}, nis(r.amount) + ' ב' + (PAYN[r.method] || '') + ' · ' + new Date(r.at).toLocaleDateString('he-IL') + ' · ',
+    r.status === 'ok' ? el('b', { 'class': 'okc' }, '✓ התקבל ונרשם') : r.status === 'no' ? el('b', { 'class': 'noc' }, 'לא התקבל' + (r.answer ? ': ' + r.answer : '')) : el('b', {}, 'ממתין לאישור')); }));
+  drawZone();
+  box.append.apply(box, flat([el('h3', {}, 'תשלום'), left > 0 ? el('p', {}, 'אפשר לשלם בהעברה או באפליקציה, ואז ללחוץ "שילמתי". לתשלום: ', el('b', {}, nis(left))) : '',
+    left > 0 ? [el('div', { 'class': 'pts', role: 'group', 'aria-label': 'דרך תשלום' }, tabs), det, I.note ? el('p', { 'class': 'sm' }, I.note) : '', paid, form] : '',
+    R.length ? [el('div', { 'class': 'lbl' }, 'הדיווחים שלכם'), rep] : '', out]));
+  drawDet();
+  return box;
+}
 function nis(x) { return '₪' + Number(x).toLocaleString('he-IL', { maximumFractionDigits: 2 }); }
 function shapes(z) { return String(z.dims || '').split('|').map(function (s) { var m = s.trim().match(/^(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)$/); return m ? { h: +m[1], w: +m[2] } : null; }).filter(Boolean); }
 function sv(tag, at) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.append(arguments[i]); return n; }
