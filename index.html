@@ -612,11 +612,13 @@ function go(tab, arg) {
 // בכל עדכון: משנים את TOUR_VER ומחליפים את הצעדים. need: למי זה רלוונטי. go: לאיזה מסך לעבור. sel: מה להדגיש
 var TOUR_VER = '2026-12-31';
 function tourBtn(re) { return function () { return [].find.call(document.querySelectorAll('#dlg[open] button, #view button'), function (b) { return re.test(b.textContent) && b.getClientRects().length; }); }; }
-async function tourCard() {
-  if (document.querySelector('#dlg[open] .brbox')) return;
-  if (S.tab !== 'business') await go('business');
-  var x = await rpc('list_records', { p_section: 'business', p_q: '', p_limit: 1, p_offset: 0 }); if (!x.rows.length) return;
-  edit('business', await record('business', x.rows[0].id), null); tour.opened = true;
+async function tourCard(sec) {
+  sec = typeof sec === 'string' ? sec : 'business';
+  if (sec === 'business' ? document.querySelector('#dlg[open] .brbox') : document.querySelector('#dlg[open] .card.k-' + sec)) return;
+  if ($('dlg').open) $('dlg').close();
+  if (S.tab !== sec) await go(sec);
+  var x = await rpc('list_records', { p_section: sec, p_q: '', p_limit: 1, p_offset: 0 }); if (!x.rows.length) return;
+  edit(sec, await record(sec, x.rows[0].id), null); tour.opened = true;
 }
 var TOUR = [
   { t: 'מה חדש בתוכנה ✨', x: 'נוספו כמה דברים חדשים. בדקה אחת נעבור עליהם, ובכל צעד יודגש המקום בתוכנה.', first: true },
@@ -802,7 +804,7 @@ var HELP = [
   { k: 'פרטי תשלום חשבון בנק ביט פייבוקס paybox bit העברה בנקאית מספר חשבון', t: 'פרטי התשלום שהלקוח רואה', x: 'ב"אישורי לקוחות": "💳 פרטי תשלום ללקוחות". שם ממלאים בנק, סניף, חשבון, ביט ו-PayBox.', tab: 'links', sel: tourBtn(/פרטי תשלום ללקוחות/) },
   { k: 'אסמכתא דיווח תשלום לקוח שילם אישור תשלום קבלה', t: 'דיווח תשלום של לקוח', x: 'ב"אישורי לקוחות", המשבצת הסגולה "דיווחי תשלום לאישור". לוחצים "✓ אישור ורישום", והלקוח מקבל מייל תודה.', tab: 'links', sel: tourBtn(/דיווחי תשלום לאישור/) },
   { k: 'קישור לקוח אישור מודעה מי פתח מי אישר ביקש תיקון תיקון', t: 'מי פתח את הקישור ומי אישר', x: 'המסך "אישורי לקוחות" מראה כל קישור: נשלח, נפתח, אושר, ביקש תיקון.', tab: 'links', sel: '#nav [data-tab=links]' },
-  { k: 'מחירון מחירים מחיר גודל גדלים לשנות מחיר', t: 'המחירון: גדלים ומחירים', x: 'ב"פרסום ותשלומים", הכפתור "מחירון". שם משנים מחיר לכל גודל.', tab: 'ads', sel: tourBtn(/^מחירון$/) },
+  { k: 'מחירון מחירים מחיר גודל גדלים לשנות מחיר לשנות מחירון לעדכן מחירון משנים מחירון עדכון מחירים', t: 'המחירון: גדלים ומחירים', x: 'ב"פרסום ותשלומים", הכפתור "מחירון". שם משנים מחיר לכל גודל.', tab: 'ads', sel: tourBtn(/^מחירון$/) },
   { k: 'לשלוח מחירון מחירון במייל מחירון ללקוח', t: 'שליחת מחירון במייל', x: 'ב"פרסום ותשלומים": "📄 שליחת מחירון למייל". אפשר גם לכל עסקי הארכיון.', tab: 'ads', sel: tourBtn(/שליחת מחירון למייל/) },
   { k: 'מודעה חדשה הוספת מודעה פרסום חדש להוסיף מודעה', t: 'הוספת מודעה', x: 'ב"פרסום ותשלומים": "הוספת מודעה". בוחרים עסק, גודל ומחיר.', tab: 'ads', sel: tourBtn(/^הוספת מודעה$/) },
   { k: 'מהדורה חדשה לפתוח מהדורה לסגור מהדורה שנה חדשה', t: 'פתיחה וסגירה של מהדורה', x: 'ב"פרסום ותשלומים": "ניהול המהדורה" ו"מהדורה חדשה".', tab: 'ads', sel: tourBtn(/^מהדורה חדשה$|ניהול המהדורה/) },
@@ -818,15 +820,15 @@ var HELP = [
   { k: 'ביטול לבטל פעולה טעות החזרה אחורה מי שינה מי מחק יומן', t: 'ביטול פעולה, ומי עשה מה', x: 'ב"יומן פעולות": כל פעולה עם מי ומתי, "מה היה ומה עכשיו", ו"ביטול".', tab: 'log', sel: tourBtn(/^ביטול$/) },
   { k: 'נמחק מחקתי שחזור סל מחזור החזרת רשומה', t: 'רשומה שנמחקה', x: 'ב"סל מחזור": "שחזור" ליד הרשומה.', tab: 'trash', sel: tourBtn(/^שחזור$/) },
   { k: 'עובד חדש הרשאות עובדים מי מחובר סיסמה לעובד', t: 'עובדים והרשאות', x: 'במסך "עובדים": "הוספת עובד", ולחיצה על עובד משנה הרשאות.', tab: 'staff', sel: tourBtn(/^הוספת עובד$/) },
-  { k: 'סיסמה סיסמא שלי להחליף סיסמה לשנות סיסמה לשנות סיסמא הסיסמה שלי', t: 'החלפת הסיסמה שלי', x: 'לוחצים על השם שלך למעלה, בצד שמאל.', sel: '#who' },
+  { k: 'סיסמה סיסמא שלי משנים מחליפים שכחתי להחליף סיסמה לשנות סיסמה לשנות סיסמא הסיסמה שלי', t: 'החלפת הסיסמה שלי', x: 'לוחצים על השם שלך למעלה, בצד שמאל.', sel: '#who' },
   { k: 'נוסח נוסחים טקסט מייל הודעה לשנות נוסח תבנית', t: 'נוסחי ההודעות', x: 'ב"הגדרות דואר", החלק "נוסחים קבועים". משנים פעם אחת, וזה נכנס בכל ההודעות.', tab: 'tpl', sel: tourTxt('#view h2', /נוסחים קבועים/) },
   { k: 'נוסח מעוצב תבנית מעוצבת עיצוב מייל', t: 'נוסחים מעוצבים למייל', x: 'ב"הגדרות דואר": "+ נוסח חדש".', tab: 'tpl', sel: tourBtn(/נוסח חדש/) },
   { k: 'דוח שבועי דו"ח למנהל סיכום שבוע', t: 'הדו"ח השבועי', x: 'ב"הגדרות דואר", החלק "דו"ח שבועי למנהל".', tab: 'tpl', sel: tourTxt('#view h2', /דו"ח שבועי/) },
-  { k: 'מייל חדש לשלוח מייל הודעה וואטסאפ whatsapp לשלוח הודעה מייל ללקוח לכתוב ללקוח', t: 'שליחת הודעה', x: 'ב"דואר": "✉ הודעה חדשה". אפשר גם מתוך כרטיס.', tab: 'mail', sel: tourBtn(/הודעה חדשה/) },
+  { k: 'מייל חדש כותבים מייל לכתוב מייל לשלוח מייל הודעה וואטסאפ whatsapp לשלוח הודעה מייל ללקוח לכתוב ללקוח', t: 'שליחת הודעה', x: 'ב"דואר": "✉ הודעה חדשה". אפשר גם מתוך כרטיס.', tab: 'mail', sel: tourBtn(/הודעה חדשה/) },
   { k: 'דואר נכנס מיילים שהגיעו תשובה מלקוח', t: 'דואר נכנס', x: 'במסך "דואר", הלשונית "דואר נכנס".', tab: 'mail', sel: '#view .mt-bar' },
-  { k: 'עדכונים נכנסים אישור בקשה מהטלפון מהאתר עדכון פרטים', t: 'בקשות לעדכון שמחכות', x: 'ב"עדכונים נכנסים": "פתיחה ואישור" ליד כל בקשה.', tab: 'pending', sel: tourBtn(/^פתיחה ואישור$/) },
+  { k: 'עדכונים נכנסים דוחים לדחות דחייה מאשרים לאשר עדכון אישור בקשה מהטלפון מהאתר עדכון פרטים', t: 'בקשות לעדכון שמחכות', x: 'ב"עדכונים נכנסים": "פתיחה ואישור" ליד כל בקשה.', tab: 'pending', sel: tourBtn(/^פתיחה ואישור$/) },
   { k: 'שיחה תיעוד לחזור להתקשר שיחות', t: 'תיעוד שיחה', x: 'ב"תיעוד שיחות": "תיעוד שיחה". אפשר לבקש תזכורת לחזור.', tab: 'calls', sel: tourBtn(/^תיעוד שיחה$/) },
-  { k: 'תזכורת להזכיר תזכורות משימה', t: 'תזכורת', x: 'במסך הראשי: "+ תזכורת".', tab: 'home', sel: tourBtn(/^\+ תזכורת$/) },
+  { k: 'תזכורת להזכיר לי מחר בעוד שבוע לא לשכוח תזכורות משימה', t: 'תזכורת', x: 'במסך הראשי: "+ תזכורת".', tab: 'home', sel: tourBtn(/^\+ תזכורת$/) },
   { k: 'סיווג חדש להוסיף סיווג קטגוריה לשנות שם סיווג רחוב חדש רחובות', t: 'סיווגים ורחובות', x: 'במסך "סיווגים ורחובות": בוחרים רשימה, ואז הוספה, שינוי שם או מיזוג.', tab: 'cats', sel: tourFld(/^רשימה/) },
   { k: 'כפולים טלפון לא תקין בעיות רחוב לא מוכר תיקון', t: 'בעיות לתיקון', x: 'במסך "בעיות": כפולים, טלפונים לא תקינים ורחובות לא מוכרים.', tab: 'dups', sel: '#nav [data-tab=dups]' },
   { k: 'הערה לבעיה להתקשר אחר כך הערות בבעיות', t: 'הערה בשורה של בעיה', x: 'במסך "בעיות", לכל שורה יש הערה, ואפשר לסנן לפיה.', tab: 'dups', sel: tourFld(/סינון לפי הערה/) },
@@ -839,20 +841,34 @@ var HELP = [
   { k: 'גמח חדש להוסיף גמח גמ"ח', t: 'הוספת גמ"ח', x: 'ב"גמ"חים": "הוספת גמ"ח".', tab: 'gemach', sel: tourBtn(/^הוספת גמ"ח$/) },
   { k: 'מוסד חדש בית כנסת ישיבה להוסיף מוסד', t: 'הוספת מוסד', x: 'ב"מוסדות": "הוספת מוסד".', tab: 'institution', sel: tourBtn(/^הוספת מוסד$/) },
   { k: 'סדר טלפונים להזיז טלפון למעלה חצים', t: 'סדר הטלפונים בכרטיס', x: 'בכרטיס, החצים ▲▼ ליד כל טלפון.', card: true, sel: '#dlg[open] .row.ph .mv' },
-  { k: 'היסטוריה מה שונה בכרטיס מי שינה כרטיס', t: 'היסטוריה של כרטיס', x: 'בתחתית הכרטיס, החלק "היסטוריה".', card: true, sel: '#dlg[open] .hist' },
+  { k: 'היסטוריה מה קרה מה שינו מה השתנה מה שונה בכרטיס מי שינה כרטיס', t: 'היסטוריה של כרטיס', x: 'בתחתית הכרטיס, החלק "היסטוריה".', card: true, sel: '#dlg[open] .hist' },
   { k: 'ללא כתובת חשמלאי בלי כתובת', t: 'עסק ללא כתובת', x: 'בכרטיס העסק, ליד הכתובת: "ללא כתובת (למשל חשמלאי)".', card: true, sel: '#dlg[open] .noaddr' },
   { k: 'חיפוש למצוא טלפון לחפש שם', t: 'חיפוש בכל התוכנה', x: 'בשורת החיפוש למעלה: שם, טלפון, רחוב או סיווג.', sel: '#gq' },
+  { k: 'לקוח ביקש תיקון לתקן מודעה תיקון במודעה שינוי במודעה הלקוח לא אישר', t: 'הלקוח ביקש לתקן את המודעה', x: 'בכרטיס העסק, בחלק המודעה, מופיעה תיבה אדומה "✎ הלקוח ביקש לתקן" עם מה שביקש. מתקנים, מעלים מודעה מתוקנת, ולוחצים "שליחה שוב לאישור". רשימת כל מי שביקש תיקון: ב"אישורי לקוחות", המשבצת "ביקשו תיקון".', tab: 'links', sel: tourBtn(/ביקשו תיקון/), need: function () { return canAds(); } },
+  { k: 'לשלוח ללקוח לאישור קישור לאישור אישור מודעה לשלוח מודעה ללקוח', t: 'שליחת מודעה ללקוח לאישור', x: 'בכרטיס העסק, בחלק המודעה: אחרי שהעליתם את המודעה, לוחצים "שליחה לאישור". הלקוח מקבל קישור, ורואים ב"אישורי לקוחות" אם פתח ואישר.', card: true, sel: tourBtn(/^שליחה (שוב )?לאישור$/), need: function () { return canAds(); } },
+  { k: 'גמח לתושב שכבר רשום גמח לאותו תושב לתושב קיים תושב שיש לו גמח לפתוח גמח למשפחה', t: 'גמ"ח לתושב קיים', x: 'פותחים את הכרטיס של התושב. למעלה, ב"להוסיף לאותו אדם", לוחצים "+ גמ"ח". נפתח כרטיס גמ"ח עם השם, הכתובת והטלפונים של התושב, והשניים מקושרים.', card: 'resident', sel: '#dlg[open] .kp.k-gemach', need: function () { return can('gemach'); } },
+  { k: 'עסק לתושב שכבר רשום קיים לתושב יש עסק עסק לאותו אדם תושב שיש לו עסק', t: 'עסק לתושב קיים', x: 'בכרטיס התושב, ב"להוסיף לאותו אדם": "+ עסק". הטלפונים והכתובת עוברים לבד, והכרטיסים מקושרים.', card: 'resident', sel: '#dlg[open] .kp.k-business', need: function () { return can('business'); } },
+  { k: 'מוסד לתושב מוסד לאותו אדם', t: 'מוסד לתושב קיים', x: 'בכרטיס התושב, ב"להוסיף לאותו אדם": "+ מוסד".', card: 'resident', sel: '#dlg[open] .kp.k-institution', need: function () { return can('institution'); } },
+  { k: 'קישור לקשר שני כרטיסים אותו אדם אותה משפחה קשר בין רשומות', t: 'קישור בין שתי רשומות של אותו אדם', x: 'בכרטיס, למעלה: "🔗 קישור לרשומה נוספת של אותו אדם". בוחרים את הרשומה השנייה, ומאז רואים אותן זו מזו.', card: 'resident', sel: tourBtn(/קישור לרשומה נוספת|קישור נוסף/) },
+  { k: 'טלפון נוסף להוסיף טלפון מספר נוסף נייד נוסף', t: 'הוספת טלפון לכרטיס', x: 'בכרטיס, בחלק "טלפונים": "+ הוספת טלפון". ליד כל מספר בוחרים סוג, ואם לפרסם.', card: 'resident', sel: tourBtn(/^\+ הוספת טלפון$/) },
+  { k: 'מייל נוסף להוסיף מייל כתובת מייל', t: 'הוספת מייל לכרטיס', x: 'בכרטיס, בחלק "מייל": "+ הוספת מייל". כותבים את תחילת הכתובת ו-@, ו-gmail.com מתמלא לבד.', card: 'resident', sel: tourBtn(/^\+ הוספת מייל$/) },
+  { k: 'סיווג לעסק להוסיף סיווג לשנות סיווג תחום של עסק', t: 'הוספת סיווג לעסק', x: 'בכרטיס העסק, בתיבה "הוספת סיווג": מקלידים ובוחרים מהרשימה. ✕ על סיווג מוריד אותו.', card: true, sel: '#dlg[open] input[aria-label="חיפוש סיווג"]' },
+  { k: 'למחוק כרטיס מחיקת תושב מחיקת עסק למחוק רשומה', t: 'מחיקת כרטיס', x: 'בכרטיס, בתחתית: "מחיקה". הכרטיס עובר לסל המחזור, ומשם אפשר לשחזר.', card: 'resident', sel: tourBtn(/^מחיקה$/) },
   { k: 'סיור הדרכה מה חדש איך עובדים עם התוכנה הסבר', t: 'סיור בתוכנה', x: 'בכפתור "❓ מדריך" בתפריט: סיור לשונית אחרי לשונית, ו"מה חדש".', sel: '#nav .tourbtn' }
 ];
-function hNorm(t) { return String(t || '').replace(/[\u0591-\u05C7"'״׳.,?!:;()]/g, ' ').replace(/[ךםןףץ]/g, function (c) { return 'כמנפצ'['ךםןףץ'.indexOf(c)]; }).toLowerCase().replace(/\s+/g, ' ').trim(); }
-function hWords(t) { var STOP = ' איך איפה מה אני רוצה צריך יש את של על עם זה זאת לי אפשר רוצה בבקשה מאיפה למה מתי כל גם או '; return hNorm(t).split(' ').filter(function (w) { return w.length > 1 && STOP.indexOf(' ' + w + ' ') < 0; }); }
+function hNorm(t) { return String(t || '').replace(/([\u05D0-\u05EA])["'״׳]([\u05D0-\u05EA])/g, '$1$2').replace(/[\u0591-\u05C7"'״׳.,?!:;()]/g, ' ').replace(/[ךםןףץ]/g, function (c) { return 'כמנפצ'['ךםןףץ'.indexOf(c)]; }).toLowerCase().replace(/\s+/g, ' ').trim(); }
+var HSTOP = ' ' + hNorm('עוד כבר שכבר יותר שלא  ספציפי מסוים מסויים מסוימת מסויימת בבקשה אצל שלו שלה שלהם איזה אפשרי עושים לעשות יכול יכולה אנחנו אתה הוא היא דרך איך איפה מה אני רוצה צריך יש את של על עם זה זאת לי אפשר רוצה בבקשה מאיפה למה מתי כל גם או  כיצד היכן מאיפה בשביל צריכה רציתי רוצה תגיד תסביר תראה לי ') + ' ';
+function hWords(t) { var STOP = HSTOP; return hNorm(t).split(' ').filter(function (w) { return w.length > 1 && STOP.indexOf(' ' + w + ' ') < 0; }); }
 function hStem(w) { return w.length > 3 ? w.replace(/^(וה|שה|וב|ול|ומ|ה|ו|ב|ל|מ|ש|כ)/, '') : w; }
 function hClose(a, b) { if (a === b) return 2; if (a.length > 2 && b.length > 2) { var lo = a.length < b.length ? a : b, hi = lo === a ? b : a; if (hi.indexOf(lo) === 0 && /^(ימ|ות|ה|י|ת|יות)$/.test(hi.slice(lo.length))) return 1.9; } if (a.length > 2 && b.length > 2 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return 1.4; var sa = hStem(a), sb = hStem(b); if (sa.length > 1 && sa === sb) return 1.7;
   if (sa.length > 3 && sb.length > 3 && (sa.indexOf(sb) === 0 || sb.indexOf(sa) === 0)) return 1.2;
   if (Math.abs(a.length - b.length) <= 1 && a.length > 3) { var d = 0, i = 0, j = 0; while (i < a.length && j < b.length) { if (a[i] !== b[j]) { d++; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } else { i++; j++; } } d += (a.length - i) + (b.length - j); if (d <= 1) return 1; }
+  if (a.length > 3 && b.length > 3) { var ra = hRoot(a), rb = hRoot(b); if (ra.length >= 3 && ra === rb) return 1.15; }
   return 0; }
 // פעלים כלליים (להוסיף, לשנות...) שווים פחות: מה שקובע הוא הנושא
-var HLOW = ' להוסיף הוסיף הוספה מוסיפים לשנות שנות שינוי משנים לשלוח שלוח שליחה שולחים חדש חדשה להעביר העביר למצוא לראות רואים לעשות עושים לקוח ללקוח עסק '; HLOW = ' ' + hNorm(HLOW) + ' ';
+var HLOW = ' להוסיף הוסיף הוספה מוסיפים מוסיף לפתוח פותחים פתיחה למחוק לשנות שנות שינוי משנים לשלוח שלוח שליחה שולחים חדש חדשה להעביר העביר למצוא לראות רואים לעשות עושים לקוח ללקוח '; HLOW = ' ' + hNorm(HLOW) + ' ';
+// שורש בקירוב: בלי אותיות שימוש בהתחלה, בלי סיומות ובלי ו/י. "מוחקים", "למחוק", "מחיקת", "מחקתי" = מחק
+function hRoot(w) { if (w.length > 4) w = w.replace(/^(וה|שה|וב|ול|ומ|וכ|ו|ה|ב|ל|כ)/, ''); if (w.length > 3) w = w.replace(/(ותיה|ותי|תי|ימ|ות|ית|ת|ה|י|נו)$/, ''); var r = w.charAt(0) + w.slice(1).replace(/[וי]/g, ''); if (r.length > 3) r = r.replace(/^[מהנת]/, ''); return r; }
 // מילים נרדפות: מילה מקבוצה מוצאת גם את שאר המילים בקבוצה
 var HSYN = ['מייל מיילים דואר אימייל email הודעה הודעות', 'מחירון מחיר מחירים תעריף עלות עולה', 'עובד עובדים משתמש משתמשים הרשאה הרשאות צוות',
   'ביטול לבטל להחזיר החזרה בטעות טעות', 'מחיקה למחוק מחקתי נמחק נמחקו סל', 'שחזור לשחזר', 'טלפון טלפונים מספר נייד פלאפון סלולרי',
@@ -862,6 +878,7 @@ var HSYN = ['מייל מיילים דואר אימייל email הודעה הוד
   'אתר אינטרנט', 'קישור לינק', 'אישור לאשר אישר אישרו', 'תיקון לתקן תיקונים', 'יומן היסטוריה', 'ארכיון לא פעילים'].map(function (g) { return hWords(g); });
 function hSyn(w) { var R = [w]; HSYN.forEach(function (g) { if (g.some(function (x) { return hClose(w, x) >= 1.4; })) g.forEach(function (x) { if (R.indexOf(x) < 0) R.push(x); }); }); return R; }
 // כל הנושאים שהעוזר מכיר: הנושאים בכתב, כל לשונית וכפתור מהסיור, וכל רשימה מסוננת (למשל "עסקים בלי מייל")
+var HSHOWK = { nopub: 'לא להופיע לא רוצה להופיע לא לפרסם מוסתר', noguide: 'לא במדריך לא להדפיס במדריך המודפס', check: 'לבדוק בדיקה', nophone: 'אין טלפון', noemail: 'אין מייל', nocat: 'אין סיווג', unpaid: 'חוב יתרה חייבים', notok: 'לא אישר לא אישרו', archive: 'לא פעילים ישנים', outside: 'מחוץ לעיר עיר אחרת' };
 var HSEC = { resident: 'תושב תושבים משפחה', business: 'עסק עסקים', gemach: 'גמח גמחים', institution: 'מוסד מוסדות' };
 function helpIndex() {
   if (helpIndex.c) return helpIndex.c;
@@ -871,29 +888,34 @@ function helpIndex() {
     (x.kids || []).forEach(function (k) { L.push({ kind: 'topic', tab: x.tab, t: k.t + ' · ' + x.t, x: k.x, k: k.t + ' ' + x.t, sel: k.sel }); });
   });
   Object.keys(SHOW).forEach(function (s) { SHOW[s].forEach(function (o) { if (o[0] === 'all') return;
-    L.push({ kind: 'list', sec: s, show: o[0], t: SEC[s].many + ': ' + o[1], x: '', k: HSEC[s] + ' ' + o[1] + ' רשימה כמה' }); }); });
-  L.forEach(function (h) { h.K = hWords(h.k + ' ' + h.t); h.X = hWords(h.x); });
+    L.push({ kind: 'list', sec: s, show: o[0], t: SEC[s].many + ': ' + o[1], x: '', k: HSEC[s] + ' ' + o[1] + ' רשימה כמה ' + (HSHOWK[o[0]] || '') }); }); });
+  L.forEach(function (h) { h.K = hWords(h.k + ' ' + h.t); h.X = hWords(h.x); h.T = hWords(h.t); });
   return (helpIndex.c = L);
 }
 function helpOk(h) {
   if (h.tab && !document.querySelector('#nav [data-tab="' + (h.tab === 'report' ? 'ads' : h.tab) + '"]')) return false;
-  if (h.card && !can('business')) return false;
+  if (h.card && !can(h.card === true ? 'business' : h.card)) return false;
+  if (h.need && !h.need()) return false;
   if (h.kind === 'list' && (!can(h.sec) || /^(ad|noad|unpaid|paid|notready|notok|renew|unconfirmed)$/.test(h.show) && !canAds())) return false;
   return true;
 }
+function hLow(w) { if (!hLow.c) hLow.c = HLOW.trim().split(' '); if (hLow.m && w in hLow.m) return hLow.m[w]; hLow.m = hLow.m || {};
+  return (hLow.m[w] = hLow.c.some(function (k) { return hClose(w, k) >= 1.7 || hClose(hStem(w), k) >= 1.7 || hClose(w.replace(/(ה|ת|ים|ימ|ות)$/, ''), k) >= 1.9; })); }
 function helpScore(h, W) {
   var sc = 0, hit = 0;
-  W.forEach(function (w) { var best = 0, lw = HLOW.indexOf(' ' + hStem(w) + ' ') >= 0 || HLOW.indexOf(' ' + w + ' ') >= 0 ? 0.35 : 1;
+  W.forEach(function (w) { var best = 0, lw = hLow(w) ? 0.35 : 1;
     hSyn(w).forEach(function (v, n) { var f = n ? 0.85 : 1; h.K.forEach(function (k) { best = Math.max(best, hClose(v, k) * f); }); if (best < 1) h.X.forEach(function (k) { best = Math.max(best, hClose(v, k) * 0.4 * f); }); });
-    if (best >= 1) hit++; sc += best * lw; });
+    if (best >= 1) hit++; sc += best * lw;
+    if (lw === 1 && h.T && h.T.some(function (k) { return hClose(w, k) >= 1.4; })) sc += 0.4; });   // מילה מהכותרת שווה יותר
   if (h.kind === 'list') { if (!h.K.slice(0, 4).some(function (k) { return W.some(function (w) { return hSyn(w).some(function (v) { return hClose(v, k) >= 1.4; }); }); })) return 0; if (hit < 2) return 0; }
+  helpScore.hit = hit;
   return sc / Math.sqrt(W.length) + (hit === W.length && W.length > 1 ? 0.5 : 0);
 }
 function helpFind(q) {
   var W = hWords(q); if (!W.length) return [];
-  var R = helpIndex().filter(helpOk).map(function (h) { var s = helpScore(h, W); return s > 0.9 ? { h: h, s: s } : null; }).filter(Boolean);
+  var R = helpIndex().filter(helpOk).map(function (h) { var s = helpScore(h, W); return s > 0.9 ? { h: h, s: s, hit: helpScore.hit, n: W.length } : null; }).filter(Boolean);
   // כפתורים שנמצאים עכשיו על המסך שלך
-  var here = W.filter(function (w) { return HLOW.indexOf(' ' + w + ' ') < 0 && w.length > 2; });
+  var here = W.filter(function (w) { return !hLow(w) && w.length > 2; });
   if (here.length) [].forEach.call(document.querySelectorAll('#view button, #view label, #dlg[open] button, #dlg[open] h2'), function (b) {
     var tx = (b.textContent || '').replace(/["״]/g, '').replace(/^[^\u0590-\u05FFa-zA-Z0-9+]+/, '').trim(); if (!tx || tx.length > 40 || !b.getClientRects().length) return; var T = hWords(tx);
     var m = here.filter(function (w) { return T.some(function (k) { return hClose(w, k) >= 1.4; }); }).length;
@@ -902,7 +924,7 @@ function helpFind(q) {
   var seen = {};
   return R.sort(function (a, b) { return b.s - a.s; }).filter(function (x) { var k = hNorm(x.h.t); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
 }
-function helpGo(h) { return h.card ? tourCard : h.tab ? async function () { if ($('dlg').open) $('dlg').close(); if (S.tab !== h.tab) await go(h.tab); } : null; }
+function helpGo(h) { return h.card ? function () { return tourCard(h.card === true ? 'business' : h.card); } : h.tab ? async function () { if ($('dlg').open) $('dlg').close(); if (S.tab !== h.tab) await go(h.tab); } : null; }
 function helpShow(h) {
   helpHide();
   if (h.kind === 'list') { if ($('dlg').open) $('dlg').close(); go(h.sec, { show: h.show }); return; }
@@ -965,10 +987,22 @@ function helpBuild() {
     if (/^(סיור|מדריך|הדרכה|סיור בתוכנה)$/.test(n)) { helpHide(); tour(false, 'app'); return; }
     var R = helpFind(t).map(function (x) { return x; }), digits = (t.match(/\d/g) || []).length, wantCard = hNorm(t).split(' ').some(function (x) { return /^(תפתח|פתח|לפתוח|כרטיס|תמצא|מצא|חפש|תחפש)$/.test(x); });
     last = { R: R.map(function (x) { return x.h; }), q: t };
-    if (digits >= 5 || wantCard || !R.length || R[0].s < 1.5) {
-      var got = await cards(t, R.length > 0);
+    var question = /^(איך|איפה|מה|למה|מתי|האם|אפשר|כיצד|מאיפה|היכן|רוצה|צריך|צריכה)( |$)/.test(n) || hNorm(t).split(' ').length > 4;
+    if (digits >= 5 || wantCard || (!question && (!R.length || R[0].s < 1.5))) {
+      var got = await cards(t, true);
       if (got && (!R.length || wantCard || digits >= 5)) return;
-      if (!R.length) { say2('bot', [el('p', {}, 'לא מצאתי. אפשר לנסח אחרת, או במילה אחת (למשל "גיבוי", "מחירון", "סניף").'), el('div', { 'class': 'hp-more' }, chip('🧭 סיור בתוכנה', function () { helpHide(); tour(false, 'app'); }))]); return; }
+    }
+    // רק מילה אחת מתוך שאלה ארוכה מתאימה: לא בטוחים, ושואלים
+    if (R.length && R[0].n >= 3 && (R[0].hit || 0) < 2 && R[0].s < 1.5) {
+      say2('bot', [el('p', {}, 'לא בטוח שהבנתי. התכוונת לאחד מאלה?'), el('div', { 'class': 'hp-more' }, R.slice(0, 4).map(function (x) { return chip(x.h.t, function () { say2('me', x.h.t); answer(x.h); }); }), chip('🧭 סיור בתוכנה', function () { helpHide(); tour(false, 'app'); }))]);
+      return;
+    }
+    if (!R.length) {
+      // אין התאמה ברורה: מציעים את הכי קרובים, במקום "לא מצאתי"
+      var W2 = hWords(t), near = helpIndex().filter(helpOk).map(function (h) { return { h: h, s: helpScore(h, W2) }; }).filter(function (x) { return x.s > 0.35 && x.h.t !== 'סיור בתוכנה'; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 4);
+      say2('bot', [el('p', {}, near.length ? 'לא בטוח שהבנתי. אולי אחד מאלה?' : 'לא מצאתי. אפשר לנסח אחרת, למשל "איך מוסיפים…" או מילה אחת ("גיבוי", "מחירון", "סניף").'),
+        el('div', { 'class': 'hp-more' }, near.map(function (x) { return chip(x.h.t, function () { say2('me', x.h.t); answer(x.h); }); }), chip('🧭 סיור בתוכנה', function () { helpHide(); tour(false, 'app'); }))]);
+      return;
     }
     answer(R[0].h, R.slice(1, 4).map(function (x) { return x.h; }));
   }
