@@ -183,6 +183,7 @@ dialog.tour::backdrop{background:transparent}dialog.tour.dim{background:rgba(15,
 .hp-f{display:flex;gap:8px;padding:10px;border-top:1px solid #e6e8eb}.hp-f input{flex:1;margin:0}.hp-f button{margin:0}
 .tr-opt{display:flex!important;align-items:center;gap:14px;width:100%;text-align:right;padding:14px 16px!important;margin:8px 0 0!important}.tr-opt b{display:block;font-size:17px}.tr-opt small{display:block;color:var(--soft);font-weight:400}.tr-oi{font-size:28px}
 .tr-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tr-b .end{margin-inline-start:auto}
+.pty{margin:12px 0 0;padding:10px 12px;border:2px solid #2e7d32;background:#eef8ef;border-radius:10px}.pty.off{border-color:#c9ccd1;background:#f6f7f9}.pty-h b{display:block;font-size:16px}.pty .pill{margin:8px 0 0}.pty-t{margin-top:8px}.pty-t summary{cursor:pointer;color:var(--soft)}.pty-t textarea{width:100%;margin-top:6px}
 .fixreq{flex-basis:100%;background:#fdeceb;border:1px solid #f1b9b5;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:#7a1d16}.fixreq-t{white-space:pre-wrap;margin:4px 0 6px;font-size:15px;color:#3a0d09}
 .lk-fixq{margin-top:6px;max-width:420px;white-space:pre-wrap;font-size:13px;color:#7a1d16;display:grid;gap:6px;justify-items:start}.lk-fixq button{padding:4px 12px;font-size:13px}
 .tag.arch{background:#ece7dc;color:#5b4a26;border:1px solid #d8ccb2}
@@ -4025,7 +4026,12 @@ function adPanel(a, ctx) {
   // תשלומים
   var amt = el('input', { type: 'number', step: '0.01', value: a.balance > 0 ? a.balance : '' }), how = select([['', 'לא צוין'], ['מזומן', 'מזומן'], ['העברה', 'העברה'], ['צ\'ק', 'צ\'ק'], ['אשראי', 'אשראי'], ['אחר', 'אחר']], ''), on = el('input', { type: 'date', value: today() }), ref = el('input', { placeholder: 'מספר צ\'ק, אסמכתה' });
   var payIn = el('div', { 'class': 'payin', hidden: !(a.balance > 0) }, field('סכום', amt), field('אמצעי', how), field('תאריך', on), field('פרטים', ref), el('button', { type: 'button', onclick: function () { run(this, async function () {
-    if (!Number(amt.value)) throw new Error('חסר סכום'); if (!await ask('לרשום תשלום של ' + money(amt.value) + '?', [how.value, on.value ? day(on.value) : '', ref.value.trim()].filter(Boolean).join(', ') || 'בלי פרטים נוספים', 'רישום')) return; await api('/rest/v1/payments', 'POST', { ad_id: a.id, amount: Number(amt.value), paid_on: on.value || null, method: how.value || null, reference: ref.value.trim() || null }); S.touched = ctx.after; say('התשלום נרשם: ' + money(amt.value)); await ctx.refresh();
+    if (!Number(amt.value)) throw new Error('חסר סכום');
+    var rec = ctx.rec || {}, pt = await payThanks({ bid: rec.id || a.business_id, name: rec.name, price: a.price, paid: a.paid, amount: function () { return amt.value; } });
+    if (!await ask('לרשום תשלום של ' + money(amt.value) + '?', el('div', {}, el('p', {}, [how.value, on.value ? day(on.value) : '', ref.value.trim()].filter(Boolean).join(', ') || 'בלי פרטים נוספים'), pt.node), 'רישום')) return;
+    await api('/rest/v1/payments', 'POST', { ad_id: a.id, amount: Number(amt.value), paid_on: on.value || null, method: how.value || null, reference: ref.value.trim() || null }); S.touched = ctx.after;
+    var mailed = false; try { mailed = await pt.send(); } catch (err) { say('התשלום נרשם, אבל מייל התודה לא נשלח: ' + err.message, true); mailed = true; }
+    if (!mailed) say('✓ התשלום נרשם: ' + money(amt.value) + ' (בלי מייל תודה)'); await ctx.refresh();
   }); } }, 'רישום תשלום'));
   var srcF = field('מקור המודעה', src), textL = field('נוסח המודעה והערות', text), readyL = el('label', {}, ready, 'המודעה מוכנה'), prev = el('div', { 'class': 'lstp', hidden: true });
   paint(); drawPic();
@@ -4560,6 +4566,40 @@ function msgCard(list, kind, back, opt) {
   drawFiles();
   api('/rest/v1/integrations?select=info&name=eq.mail').then(function (r) { FL.ver = Number(((r[0] || {}).info || {}).ver || 1); drawFiles(); }).catch(function () {});
   run(null, async function () { var z = await Promise.all([settings(), mailLive()]); conf = z[0]; kindOpts(); mailOn = z[1].on; noConn.hidden = mailOn; noConn.textContent = z[1].why + ' לכן אי אפשר לשלוח מכאן אוטומטית. בינתיים שולחים ב"טיוטה בג\'ימייל". החיבור נמצא במסך "חיבורים".'; bAll.disabled = !mailOn; bAll.title = mailOn ? '' : z[1].why; await fill(); });
+}
+// ---- מייל תודה על תשלום: משותף לרישום תשלום בכרטיס ולאישור דיווח/אסמכתא
+// בונה בחלון האישור תיבה ברורה: "יישלח מייל תודה אל..." עם הנוסח (אפשר לערוך או לבטל)
+async function payThanks(o) {
+  var biz = (await api('/rest/v1/businesses?select=contact_name,name&id=eq.' + o.bid).catch(function () { return []; }))[0] || {};
+  var to = o.to || ((await api('/rest/v1/emails?select=address&business_id=eq.' + o.bid + '&order=position&limit=1').catch(function () { return []; }))[0] || {}).address || '';
+  var live = await mailLive().catch(function () { return { on: true }; });
+  var who = biz.contact_name || o.name || biz.name || '', ty = el('textarea', { rows: 7, dir: 'auto' }), chk = el('input', { type: 'checkbox', checked: !!to, disabled: !to }), edited = false;
+  function text() { var amt = Number(o.amount()) || 0, left = Number(o.price || 0) - Number(o.paid || 0) - amt;
+    return 'שלום ' + who + ',\nקיבלנו את התשלום שלכם' + (amt ? ' בסך ' + money(amt) : '') + ' עבור הפרסום במדריך קווים' + (S.edition ? ' ' + S.edition : '') + ', והוא נרשם אצלנו.\n' +
+      (o.price && left > 0.5 ? 'נותרה יתרה של ' + money(left) + '.\n' : o.price ? 'התשלום הושלם במלואו.\n' : '') + 'תודה רבה ובהצלחה!\n\nבברכה,\nקווים, 08-9741222'; }
+  ty.value = text(); ty.oninput = function () { edited = true; };
+  var txtBox = el('details', { 'class': 'pty-t' }, el('summary', {}, 'לראות או לערוך את נוסח המייל'), ty);
+  var head = el('b', {}), sub = el('div', { 'class': 'note' });
+  function paint() { head.textContent = !to ? '✉ לא יישלח מייל תודה' : chk.checked ? '✉ אחרי האישור יישלח ללקוח מייל תודה' : '✉ לא יישלח מייל תודה (בוטל)';
+    sub.textContent = !to ? 'לעסק אין כתובת מייל בכרטיס.' : chk.checked ? 'אל ' + to + (live.on ? '' : '. שימו לב: השליחה האוטומטית לא פעילה כרגע, והמייל יחכה בתור.') : 'אפשר לסמן שוב כדי לשלוח.'; txtBox.hidden = !to || !chk.checked; box.className = 'pty' + (to && chk.checked ? '' : ' off'); }
+  var box = el('div', { 'class': 'pty' }, el('div', { 'class': 'pty-h' }, head, sub), to ? el('label', { 'class': 'pill' }, chk, 'לשלוח מייל תודה') : null, txtBox);
+  chk.onchange = paint; paint();
+  return { node: box, refresh: function () { if (!edited) ty.value = text(); paint(); },
+    // שולח אחרי שהתשלום נרשם, ומודיע כשהמייל באמת יצא
+    send: async function () {
+      if (!to || !chk.checked || !ty.value.trim()) return false;
+      var cf = S.conf || (S.conf = await settings().catch(function () { return {}; })), body = ty.value.trim();
+      var row = await api('!/rest/v1/messages', 'POST', { business_id: o.bid, section: 'business', record_id: o.bid, to_name: o.name, channel: 'email', kind: 'payok', address: to, body: body,
+        status: 'queued', subject: 'קווים - התשלום התקבל, תודה!', html: mailHtml(body, 'general', cf.customer_url).outerHTML });
+      var id = row && row[0] ? row[0].id : null, t0 = Date.now();
+      say('✓ התשלום נרשם. מייל התודה יוצא עכשיו אל ' + to + '…');
+      (function poll() { if (!id) return; setTimeout(function () { api('/rest/v1/messages?select=status,error&id=eq.' + id).then(function (r) { var x = r[0] || {};
+        if (x.status === 'sent') say('✓ מייל התודה נשלח בהצלחה אל ' + to);
+        else if (x.status === 'failed') say('מייל התודה לא נשלח: ' + (x.error || 'שגיאה') + '. אפשר לשלוח שוב מהכרטיס, ביומן ההודעות.', true);
+        else if (x.status === 'held') say('מייל התודה מחכה לאישור שליחה במסך "דואר"', true);
+        else if (Date.now() - t0 < 120000) poll();
+        else say('מייל התודה עדיין בתור. המצב שלו מופיע בכרטיס וב"דואר"', true); }).catch(function () {}); }, 3000); })();
+      return true; } };
 }
 // אחרי לחיצה על שליחה: מסך שמראה מה קורה עם כל מייל, עד שהוא יוצא
 function mailWatch(items, skip, onNext, onClose) {
@@ -5282,26 +5322,11 @@ async function linksView() {
       el('div', { 'class': 'acts', style: 'margin:6px 0 0' }, rc,
         el('button', { type: 'button', onclick: function (e) { stop(e); var bt = this; run(bt, async function () {
           var a2 = el('input', { type: 'number', step: '0.01', value: r.amount, dir: 'ltr' });
-          // מייל תודה ללקוח: יוצא לבד אחרי האישור. אפשר לערוך את הנוסח או לבטל
-          var biz = (await api('/rest/v1/businesses?select=contact_name&id=eq.' + x.bid).catch(function () { return []; }))[0] || {};
-          var to = x.mail_to || ((await api('/rest/v1/emails?select=address&business_id=eq.' + x.bid + '&order=position&limit=1').catch(function () { return []; }))[0] || {}).address || '';
-          var who = biz.contact_name || x.name, ty = el('textarea', { rows: 7, dir: 'auto' }), sendTy = el('input', { type: 'checkbox', checked: !!to, disabled: !to });
-          function tyText() { var amt = Number(a2.value) || 0, left = Number(x.price || 0) - Number(x.paid || 0) - amt;
-            return 'שלום ' + who + ',\nקיבלנו את התשלום שלכם' + (amt ? ' בסך ' + money(amt) : '') + ' עבור הפרסום במדריך קווים' + (S.edition ? ' ' + S.edition : '') + ', והוא נרשם אצלנו.\n' +
-              (x.price && left > 0.5 ? 'נותרה יתרה של ' + money(left) + '.\n' : x.price ? 'התשלום הושלם במלואו.\n' : '') + 'תודה רבה ובהצלחה!\n\nבברכה,\nקווים, 08-9741222'; }
-          var tyEdited = false; ty.value = tyText(); ty.oninput = function () { tyEdited = true; }; a2.oninput = function () { if (!tyEdited) ty.value = tyText(); };
-          var tyBox = el('div', { hidden: !to }, field('הנוסח', ty));
-          sendTy.onchange = function () { tyBox.hidden = !sendTy.checked; };
-          if (!await ask('לרשום את התשלום?', el('div', {}, el('p', {}, 'הכסף התקבל? התשלום יירשם במודעה של ' + x.name + ', והיתרה תתעדכן.'), field('סכום שהתקבל', a2),
-              el('label', { 'class': 'pill', style: 'margin:10px 0 6px' }, sendTy, to ? 'לשלוח ללקוח מייל תודה, אל ' + to : 'אין לעסק מייל, אז לא יישלח מייל תודה'), tyBox), 'אישור ורישום')) return;
+          var pt = await payThanks({ bid: x.bid, name: x.name, to: x.mail_to, price: x.price, paid: x.paid, amount: function () { return a2.value; } }); a2.oninput = pt.refresh;
+          if (!await ask('לאשר את התשלום?', el('div', {}, el('p', {}, 'הכסף התקבל? התשלום יירשם במודעה של ' + x.name + ', והיתרה תתעדכן.'), field('סכום שהתקבל', a2), pt.node), 'אישור ורישום')) return;
           await rpc('pay_report_ok', { p_id: r.id, p_amount: Number(a2.value) || null });
-          var mailed = false;
-          if (sendTy.checked && to && ty.value.trim()) { try {
-            var cf = S.conf || (S.conf = await settings().catch(function () { return {}; })), body = ty.value.trim();
-            await api('!/rest/v1/messages', 'POST', { business_id: x.bid, section: 'business', record_id: x.bid, to_name: x.name, channel: 'email', kind: 'payok', address: to, body: body,
-              status: 'queued', subject: 'קווים - התשלום התקבל, תודה!', html: mailHtml(body, 'general', cf.customer_url).outerHTML }); mailed = true;
-          } catch (err) { say('התשלום נרשם, אבל מייל התודה לא נשלח: ' + err.message, true); } }
-          if (mailed || !sendTy.checked || !to) say(mailed ? 'התשלום נרשם, ומייל תודה יוצא ללקוח' : 'התשלום נרשם');
+          var mailed = false; try { mailed = await pt.send(); } catch (err) { say('התשלום נרשם, אבל מייל התודה לא נשלח: ' + err.message, true); mailed = true; }
+          if (!mailed) say('✓ התשלום נרשם (בלי מייל תודה)');
           await linksView(); }); } }, '✓ אישור ורישום'),
         el('button', { type: 'button', 'class': 'sec', onclick: function (e) { stop(e); var bt = this; run(bt, async function () {
           var why = el('input', { placeholder: 'למשל: לא הגיע לחשבון' });
